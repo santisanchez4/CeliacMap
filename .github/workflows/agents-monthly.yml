@@ -2,6 +2,8 @@
 # Runs the CeliacMap agent pipeline (search -> validator -> updater) once per month.
 # Manual runs (workflow_dispatch) can validate the pipeline first - the dry_run
 # toggle gives a no-write rehearsal - before relying on the monthly cron.
+# TEMPORARY PAUSE (2026-11-29, config/google_pause.py): every step that calls Google Maps Platform (Search, Social, Web,
+# suggestions, Updater) is skipped in code; the Validator, outreach and the report sweep still run.
 name: Agents - monthly pipeline
 
 on:
