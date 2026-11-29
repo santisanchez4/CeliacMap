@@ -206,6 +206,9 @@ class DryRunSupabase:
     def update_place(self, place_id: str, patch: dict[str, Any]) -> None:
         logger.info("[dry-run] would update place %s -> %s", place_id, patch)
 
+    def record_field_source(self, place_id: str, field_group: str, source_type: str, **kwargs: Any) -> None:
+        logger.info("[dry-run] would record %s source %s for place %s", field_group, source_type, place_id)
+
     def set_community_warning(self, place_id: str, at: str | None) -> None:
         logger.info("[dry-run] would set community warning on %s -> %s", place_id, at)
 
