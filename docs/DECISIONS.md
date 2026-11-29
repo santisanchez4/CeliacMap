@@ -5506,6 +5506,12 @@ mapa de Google que proponía ADR-013.
 
 **Fecha cercana.** El pipeline mensual vuelve a usar Places el 2026-12-01 a las 09:00 UTC (`agents-monthly.yml`).
 
+### Política de privacidad v1.1.2: sin «calificación» (2026-11-29)
+
+El mapa dejó de mostrar el rating de Google (T9, PR #80). La §3.6 ya no nombra la «calificación» entre los datos de los
+lugares (`docs/legal/politica-de-privacidad.md` primero, después `privacidad.html`). Cambio menor, sin aviso previo (§11).
+Términos de uso sigue en la 1.1.1. Fuentes, Google y reseñas se actualizan al cierre de ADR-012 (T12).
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

@@ -6,10 +6,12 @@ import assert from "node:assert/strict";
 import { SITE_FILES } from "../apps/mobile/scripts/web-bundle.mjs";
 
 const PAGES = [
-  { html: "privacidad.html", md: "docs/legal/politica-de-privacidad.md", title: "Política de privacidad de CeliacMap" },
-  { html: "terminos.html", md: "docs/legal/terminos-de-uso.md", title: "Términos de uso de CeliacMap" },
+  // 1.1.2 (2026-11-29): «calificación» left §3.6 when the map stopped showing the Google rating (ADR-012, T9).
+  { html: "privacidad.html", md: "docs/legal/politica-de-privacidad.md", title: "Política de privacidad de CeliacMap",
+    version: "Versión 1.1.2 · Última actualización: 29 de noviembre de 2026" },
+  { html: "terminos.html", md: "docs/legal/terminos-de-uso.md", title: "Términos de uso de CeliacMap",
+    version: "Versión 1.1.1 · Última actualización: 18 de noviembre de 2026" },
 ];
-const VERSION = "Versión 1.1.1 · Última actualización: 18 de noviembre de 2026";
 
 const squash = (s) => s.replace(/\s+/g, " ").trim();
 
@@ -47,8 +49,8 @@ for (const page of PAGES) {
     const article = document.querySelector("main article.legal");
     const text = squash(article.textContent);
     assert.equal(squash(article.querySelector("h1").textContent), page.title);
-    assert.equal(squash(article.querySelector(".legal-version").textContent), VERSION);
-    assert.ok(md.includes(`**${VERSION}**`));
+    assert.equal(squash(article.querySelector(".legal-version").textContent), page.version);
+    assert.ok(md.includes(`**${page.version}**`));
     const blocks = sourceBlocks(md);
     assert.ok(blocks.length > 40, `${blocks.length} blocks parsed`);
     for (const block of blocks) assert.ok(text.includes(block), `missing from ${page.html}: ${block.slice(0, 80)}`);
