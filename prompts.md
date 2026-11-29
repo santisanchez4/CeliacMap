@@ -2666,3 +2666,21 @@ Los términos de Google Maps Platform no se pudieron leer (página armada con Ja
 El plan se actualizó con las decisiones (§3.2, §5, §6, §8, §12).
 
 Sin llamadas a modelos ni a Google. Sin cambios en la base.
+
+## 48. Términos de Google (L1), T5 en pausa y evaluación de alternativas (2026-11-29)
+
+**Pedido del responsable** (después de leer el §3.2.3 de Maps Platform).
+1. Documentar (a)(iii), (c), (d)(iii) y (e) en `licencias-geocodificacion.md` (L1 cerrado) y en la auditoría, como riesgo
+   abierto.
+2. T5 en pausa; seguir con T3, T4 y T9.
+3. Antes del plan de ADR-013, una evaluación en un documento, sin código:
+   - descubrimiento sin Google: qué aporta cada fuente, y cuántos de los 378 se habrían encontrado sin Places;
+   - mapa de la app con MapLibre + OSM: proveedores, costo, Capacitor / WebView, 3D e inclinación, offline.
+4. No tocar ADR-012 ni ADR-013.
+
+**Resultado.** `docs/plans/EVAL-descubrimiento-y-mapa-app.md`, con:
+- la estimación por `source` y la Fase 1;
+- las páginas de MapLibre, MapTiler, Stadia Maps y Protomaps leídas ese día.
+
+Las cláusulas quedaron en licencias §5 y en la auditoría §9; T5 quedó marcada en pausa en el plan.
+Sin llamadas pagas ni cambios en la base.
