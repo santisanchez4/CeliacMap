@@ -193,7 +193,7 @@ citadas por él:
 | # | Qué | Cuándo |
 |---|---|---|
 | L1 | ~~Texto de los términos de Maps Platform §3.2.3~~ **Cerrado el 2026-11-29**: lo leyó el responsable (§5). Queda el **riesgo abierto (d)(iii)**: pendiente decidir el descubrimiento y el mapa de la app con la evaluación de alternativas | Antes de retomar T5 y antes del plan de ADR-013 |
-| L1b | Confirmar en la lista de servicios de Google (Services Summary) que Places y el SDK nativo de Maps son «Core Services» | Con la evaluación |
+| L1b | Confirmar en la lista de servicios de Google (Services Summary) que Places y el SDK nativo de Maps son «Core Services». **Abierto:** el responsable consulta a Google Maps Platform si un directorio puede usarlos con algún acuerdo; borrador en inglés en [`consulta-google-maps-platform.md`](consulta-google-maps-platform.md) | Con la respuesta de Google |
 | L2 | Licencia de Datos Abiertos de Uruguay: versión y atribución exigida | Antes de T10 |
 | L3 | Ritmo de 4 pedidos/min (15 s) y tope por corrida para los jobs recurrentes de Nominatim | T4 / T5 |
 | L4 | Línea «Ubicaciones: © colaboradores de OpenStreetMap (ODbL)» en el pie y en la metodología | T9 o T10, antes de que se publique la primera coordenada OSM |

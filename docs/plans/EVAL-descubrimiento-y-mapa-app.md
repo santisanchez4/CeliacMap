@@ -140,15 +140,80 @@ MapTiler y Stadia. Hoy la web usa CARTO raster con 1 millón de pedidos gratis p
 3. La misma página dentro del APK de demo (`apps/mobile`): rendimiento en un Android real, gestos, teclado.
 4. El archivo del extracto como asset o descarga de la app, para probar offline.
 5. Registro del resultado en DECISIONS con números (tamaño, FPS o fluidez, memoria) antes del plan de ADR-013.
+6. **Web (agregado 2026-11-29):** la misma página de prueba en Chrome y Safari de escritorio y móvil, comparada con el mapa
+   actual:
+   - peso de la descarga y tiempo hasta el primer mapa;
+   - parecido visual con Positron;
+   - teclado y lector de pantalla;
+   - qué pasa sin WebGL.
+
+### B.6 Un solo mapa: MapLibre + PMTiles también en la web (agregado 2026-11-29)
+
+**Pedido del responsable.** Evaluar reemplazar CARTO en la web por el mismo MapLibre + PMTiles de la app, para tener un
+solo mapa y no mantener un adaptador con dos implementaciones.
+
+**Qué toca hoy el mapa web**
+- Leaflet se usa solo en `js/map.js` (1.421 líneas), con unas diez llamadas a su API: `L.map`, `L.tileLayer`,
+  `L.marker` + `L.divIcon`, `L.layerGroup`, `L.featureGroup`, `L.latLngBounds` y `L.circle` (el radio de «Cerca mío»).
+- Lo demás (filtros, ficha, ranking, chat, «Cerca mío») llega al mapa por eventos (`celiacmap:open-place`) y no conoce
+  Leaflet.
+- Dos tests simulan Leaflet: `frontend_explorer` y `frontend_nearby`.
+
+| | **A. Web con CARTO, app con MapLibre** | **B. Un solo mapa: MapLibre + PMTiles en las dos** |
+|---|---|---|
+| Código | Un adaptador en `js/` con dos implementaciones: Leaflet raster y MapLibre vectorial. Cada función nueva del mapa se hace dos veces | Una implementación. `js/map.js` cambia de motor una vez; no hace falta adaptador |
+| Esfuerzo inicial (orientativo, jornadas de 6 h) | Adaptador + implementación MapLibre para la app: 4–7 | Spike compartido 2–3, más migrar `js/map.js` (pines como `Marker` HTML o capa GeoJSON con clustering, ficha, encuadre, círculo de «Cerca mío») y los mocks de los tests: 5–8 |
+| Mantenimiento | Dos motores, dos estilos y dos juegos de tests; diferencias visuales entre web y app | Uno |
+| Aspecto | La web no cambia; la app se ve distinta (vectorial) | La web cambia de raster Positron a vectorial. El sabor «light» de Protomaps se le parece; el spike lo compara |
+| Peso | Leaflet, unos 150 KB, sin WebGL | MapLibre GL JS, unos 800 KB minificado + CSS, y **necesita WebGL**. Sin WebGL hay que mostrar un aviso y la búsqueda o lista sin mapa (plan B del spike) |
+| Mosaicos | CARTO (web, PWA y APK suman la misma cuota) y PMTiles (app) | PMTiles propio para todo: un archivo UY (+ AR) en Cloudflare R2, servido por un Worker |
+| Offline | Solo la app | La app, y la web podría hacerlo más adelante. El service worker sigue sin cachear mosaicos (regla vigente) |
+| Privacidad | CARTO recibe la IP y la zona que se mira (política §3.9) | Cloudflare, que ya es proveedor por la analítica, recibe esos pedidos. CARTO sale de la política; hay que actualizar §3.9 y §7 |
+| Atribución | «© OpenStreetMap © CARTO» en la web; OSM en la app | «© OpenStreetMap» en todos lados (más Protomaps, opcional). La regla vigente de no quitar la atribución de CARTO/OSM pasa a aplicarse a OSM |
+| Dependencia | La cuota y el precio de CARTO | Solo almacenamiento y Worker propios; no hay un proveedor del que depender |
+
+**Costo mensual de los mosaicos (USD)**
+
+Sumando web, PWA y app. Supuestos:
+- CARTO comercial gratis hasta 1 millón de pedidos por mes y después 500/mes hasta 10 millones
+  ([plan móvil](PLAN-mobile-app.md) §17).
+- Workers: 5/mes con 10 millones de pedidos.
+- Las tarifas de R2 (almacenamiento y lecturas) no se leyeron; con un archivo de pocos GB son centavos, a confirmar.
+
+| Pedidos de mosaicos por mes | A: CARTO en la web + PMTiles en la app | B: PMTiles en las dos |
+|---:|---:|---:|
+| 200.000 | 0 + ~5 | ~5 |
+| 1.000.000 | 0 (al tope) + ~5 | ~5 |
+| 2.000.000 | **500** + ~5 | ~5 |
+| 10.000.000 | 500 + ~5 | ~5–8 |
+
+Los raster de CARTO cuentan más pedidos por vista que los vectoriales: el mismo tráfico llega antes al tope.
+
+**Riesgos de B**
+- **Tamaño del archivo.** Argentina es grande; con z0–z14 y sobre-zoom el archivo baja mucho. Lo mide el spike.
+- **WebGL obligatorio.** Navegadores viejos o sin aceleración quedan con un plan B sin mapa.
+- **Primer mapa más pesado.** Más bytes en la primera carga; después, el navegador los guarda en su caché normal.
+- **Cambio visual en la web.** El sitio público cambia de aspecto: es una decisión del responsable, no un detalle técnico.
+
+**Recomendación:** **B, un solo mapa**, si el spike confirma estas tres cosas:
+1. que el archivo de UY + AR entra en un tamaño razonable;
+2. que el primer mapa carga en un tiempo parecido al actual en un teléfono medio;
+3. que el estilo se acerca a la identidad actual.
+
+Elimina el adaptador y la doble implementación que ADR-013 asumía, deja a la web fuera de la cuota de CARTO y deja todo
+listo para el uso offline. Si el spike falla en alguno de esos puntos, A sigue siendo viable, con un costo de mantenimiento
+mayor.
 
 ## C. Qué decidir
 
 1. **Descubrimiento:** opción A.4-1 (sin Google en el producto) o consulta (A.4-2). Si se elige la primera, en qué orden
    salen Search, Find Place, Updater y las reseñas del Validator. Las reseñas exigen un A/B real.
-2. **Corrida del 2026-12-01:** pausar o no los usos de Places antes de esa fecha.
+2. ~~**Corrida del 2026-12-01:** pausar o no los usos de Places antes de esa fecha.~~ **Decidido el 2026-11-29:** se pausan
+   solo los pasos que usan Google (`config/google_pause.py`, PR #82).
 3. **Mapa de la app:** MapLibre GL JS en la WebView con PMTiles propio (recomendado: offline y costo fijo bajo) o con
    Stadia / MapTiler. Si sí, el spike B.5 va antes del plan de ADR-013.
-4. **Web:** mantener Leaflet/CARTO (sin cambio visual) o migrar también a MapLibre con el mismo motor que la app.
+4. **Web:** mantener Leaflet/CARTO (sin cambio visual) o migrar también a MapLibre con el mismo motor que la app. B.6
+   recomienda un solo mapa si el spike pasa sus tres condiciones.
 5. **ADR-012 y ADR-013:** cuándo se reescriben con estas decisiones. Este documento no los toca.
 
 ## Fuentes
