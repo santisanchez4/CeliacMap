@@ -5506,6 +5506,35 @@ mapa de Google que proponía ADR-013.
 
 **Fecha cercana.** El pipeline mensual vuelve a usar Places el 2026-12-01 a las 09:00 UTC (`agents-monthly.yml`).
 
+### Pausa temporal de los pasos que usan Google (2026-11-29)
+
+**Decisión del responsable.** Antes de la corrida mensual del 2026-12-01 se pausan **solo** los pasos que llaman a Google
+Maps Platform. El motivo es el riesgo abierto del §3.2.3 (d)(iii) (licencias §5, evaluación de alternativas).
+
+**Qué se pausa:**
+- Search (Text Search + Details);
+- Social, Web y el promotor de sugerencias (Find Place), en el pipeline mensual y en `suggestions-weekly.yml`;
+- el Updater (Details).
+
+**Qué sigue corriendo:** el Validator (mensual, de mitad de mes y semanal), el outreach, el barrido de reportes y la purga
+semanal. Las sugerencias quedan en su tabla, sin procesar.
+
+**Cómo:** un interruptor en código, `config/google_pause.py` (`GOOGLE_PAUSED = True`).
+- No lee variables de entorno ni secretos: solo un PR lo apaga.
+- Con la pausa, `run_pipeline` no crea el cliente de Google.
+- `agents.suggestion_agent` termina sin tocar la base.
+- `tests/test_google_pause.py` lo fija.
+
+**Consecuencias aceptadas:**
+- No entran lugares nuevos por descubrimiento automático.
+- No se detectan cierres por Google: el aviso de la comunidad y los reportes siguen.
+- Las reseñas de Google guardadas vencen con la purga de 30 días y no se recargan. El Validator evalúa sin ellas, como ya
+  pasa con los lugares sin reseñas; el RUBRIC y los prompts no cambian.
+- Las herramientas manuales del admin que usan Google (`review_queue` al agregar un lugar, `import_imm_source`) no están
+  bajo el interruptor: no se usan durante la pausa.
+
+**Fin de la pausa:** cuando el responsable decida sobre la evaluación y sobre L1b.
+
 ### Política de privacidad v1.1.2: sin «calificación» (2026-11-29)
 
 El mapa dejó de mostrar el rating de Google (T9, PR #80). La §3.6 ya no nombra la «calificación» entre los datos de los
