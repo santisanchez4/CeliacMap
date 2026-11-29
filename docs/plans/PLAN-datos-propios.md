@@ -78,17 +78,32 @@ select source,
 from sig group by rollup(source) order by source nulls last;
 ```
 
-Solo imprime conteos: nunca `validation_notes` ni datos de negocios. En el mismo archivo va una segunda consulta que cuenta las
-filas **no aprobadas** por `status` y `source`, para dimensionar C8.
+Solo imprime conteos: nunca `validation_notes` ni datos de negocios.
+
+Las filas **no aprobadas**, por `status` y `source`, se cuentan en un archivo aparte, para dimensionar C8. Va aparte porque
+`supabase db query -f` con varias sentencias devolvería solo la última:
+
+```
+node_modules/.bin/supabase db query --linked -f db/checks/2026-11-own-data-phase1-not-approved.sql
+```
 
 ### 3.2 Script de clasificación
 
-`scripts/measure_own_data.py` se escribe y se testea en T1; se corre recién con «dale»:
+`scripts/measure_own_data.py`, implementado en T1, se corre recién con «dale»:
 
 ```
-python scripts/measure_own_data.py --dry-run            # sin red: cuántos pedidos haría y cuánto tardaría
-python scripts/measure_own_data.py --max-calls 1300     # lee la base (service key) + Nominatim público, 1 pedido/s
+python -m scripts.measure_own_data --dry-run --places 417   # sin red ni base: cuántos pedidos haría y cuánto tardaría
+python -m scripts.measure_own_data --max-calls 1300         # lee la base (service key) + Nominatim público, 1 pedido cada 1,1 s
 ```
+
+**Opciones:**
+- `--limit` / `--ids`: corrida chica.
+- `--auto-m` / `--review-m`: umbrales (50 / 200 m).
+- `--radius-deg`: caja con punto, ± 0,01°.
+- `--cache`: respuestas guardadas en `db/checks/own-data/nominatim-cache.json`; una segunda corrida no repite pedidos.
+
+El tope `--max-calls` lo aplica el cliente antes de enviar cada pedido. Un 429 o un 503 detiene la corrida sin reintentar.
+Geocodificador: `agents/clients/geocoder.py`. Tests: `tests/test_geocoder.py` y `tests/test_measure_own_data.py`, sin red.
 
 Por cada lugar aprobado hace estas consultas a Nominatim, que es gratuito:
 
@@ -97,7 +112,7 @@ Por cada lugar aprobado hace estas consultas a Nominatim, que es gratuito:
    y sin el punto de Google (§6, riesgo residual).
 3. Geocodificación estructurada de la dirección (`countrycodes=uy,ar`, `addressdetails=1`).
 
-Unos 1.260 pedidos a 1 por segundo: unos 21 minutos. El script calcula la distancia al punto actual y clasifica cada lugar:
+Con los 417 aprobados de la auditoría: hasta 1.251 pedidos, unos 23 minutos (dry-run). El script calcula la distancia al punto actual y clasifica cada lugar:
 
 - **P — fuente propia de dirección** (comunidad, registro IM, catastro): se re-geocodifica esa dirección.
 - **A — automático**: POI de OSM con nombre coincidente, o dirección a nivel de número de puerta, dentro del umbral.

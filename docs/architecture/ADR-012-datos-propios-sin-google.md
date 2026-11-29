@@ -2,9 +2,9 @@
 
 ## Estado
 
-Propuesto el 2026-11-29. Resuelve la decisión pendiente de la [auditoría de datos Google](../legal/auditoria-datos-google.md)
+**Aceptado el 2026-11-29** por el responsable (propuesto el mismo día). Resuelve la decisión pendiente de la [auditoría de datos Google](../legal/auditoria-datos-google.md)
 (§8). Requisito previo de [ADR-013](ADR-013-app-tiendas-mapa-google.md): ninguna app se publica en tiendas hasta completar
-la Fase 4 de este ADR. Pasa a **Aceptado** cuando el responsable lo apruebe; la implementación se planifica en un plan aparte.
+la Fase 4 de este ADR. La implementación sigue el [plan de datos propios](../plans/PLAN-datos-propios.md).
 
 ## Contexto
 
@@ -55,7 +55,7 @@ problema de licencia del contenido.
 
 ## Aclaraciones del plan (2026-11-29)
 
-El responsable resolvió al aprobar el [plan](../plans/PLAN-datos-propios.md). El estado sigue **Propuesto**.
+El responsable resolvió al aprobar el [plan](../plans/PLAN-datos-propios.md).
 
 - **Candidatos de Search:** como `places.name/lat/lng` son NOT NULL, Search guarda solo la pista (`external_id` + consulta)
   en una tabla server-only `discovery_leads`. La fila en `places` se crea recién con nombre, dirección y coordenada de fuente

@@ -2616,3 +2616,26 @@ redacción logró que el modelo pesara igual las dos palabras), y `VERDICT_SCHEM
 
 Resultado: [`docs/plans/PLAN-datos-propios.md`](docs/plans/PLAN-datos-propios.md). Sin llamadas a modelos ni cambios en la
 base.
+
+## 46. ADR-012 aceptado y T1: medición de datos propios (2026-11-29)
+
+**Pedido del responsable** (después del merge del PR #73):
+1. ADR-012 pasa a Aceptado: actualizar el Estado y la línea del índice de CLAUDE.md, en la rama de T1.
+2. Implementar T1 (`feat/own-data-measure`) según el plan:
+   - `geocoder.py` de solo lectura;
+   - `measure_own_data.py` con `--dry-run` y `--max-calls`;
+   - el SQL 1a y la consulta de no aprobadas para C8;
+   - la entrada en `.gitignore`;
+   - tests offline con fixtures, sin red en CI;
+   - medir el match con y sin la coordenada de Google.
+3. Abrir el PR y mostrar la salida del dry-run y el comando literal de la corrida real.
+4. Nada contra la base ni contra Nominatim sin «dale».
+
+**Resultado:**
+- `agents/clients/geocoder.py`: Nominatim con 1,1 s entre pedidos, User-Agent genérico, caché, tope duro y corte ante
+  429 / 503.
+- `scripts/measure_own_data.py`: tres consultas por lugar (POI sin punto, POI con punto, dirección); buckets P / A / M por
+  variante; reporte local ignorado por git.
+- Dos archivos SQL de solo lectura en `db/checks/`.
+- Dry-run con 417 lugares: hasta 1.251 pedidos, unos 23 minutos, 0 USD.
+- Sin llamadas a modelos, a Google ni a Nominatim. Sin cambios en la base.

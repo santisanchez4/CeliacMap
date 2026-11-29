@@ -64,6 +64,9 @@ class DryRunSupabase:
     def fetch_places_by_status(self, status: str, limit: int = 100) -> list[dict]:
         return self._inner.fetch_places_by_status(status, limit=limit)
 
+    def fetch_all_rows(self, table: str, columns: str, *, eq: dict | None = None, page_size: int = 1000) -> list[dict]:
+        return self._inner.fetch_all_rows(table, columns, eq=eq, page_size=page_size)
+
     def fetch_reviews_for_place(self, place_id: str, limit: int = 5) -> list[dict]:
         return self._inner.fetch_reviews_for_place(place_id, limit=limit)
 
