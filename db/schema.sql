@@ -741,6 +741,62 @@ create table if not exists public.place_evidence (
 create index if not exists place_evidence_place_id_idx on public.place_evidence (place_id);
 -- PLACE-EVIDENCE-END
 
+-- OWN-DATA-PROVENANCE-BEGIN
+-- ---------------------------------------------------------------------
+-- ADR-012 (own data, Google only as a lead): places.location_source, place_field_sources, discovery_leads.
+-- Migration: db/migrations/2026-11-29-own-data-provenance.sql. Both tables are SERVER-ONLY (RLS on, no policy,
+-- revoke all below); location_source is not in the PLACES-PUBLIC-COLUMNS grant.
+-- ---------------------------------------------------------------------
+
+-- Where the published location (name, address, lat/lng, city, country, region) comes from. NULL = not confirmed
+-- from an own source yet. Copy of the latest 'ubicacion' row of place_field_sources, read by the publish gate (T11).
+alter table public.places add column if not exists location_source text;
+alter table public.places drop constraint if exists places_location_source_check;
+alter table public.places add constraint places_location_source_check
+  check (location_source is null
+         or location_source in ('negocio', 'comunidad', 'admin', 'registro_oficial', 'outreach', 'osm'));
+
+-- One row per confirmation of a field group; the newest row of a (place, group) wins. No row = not confirmed.
+create table if not exists public.place_field_sources (
+  id          uuid primary key default gen_random_uuid(),
+  place_id    uuid not null references public.places(id) on delete cascade,
+  field_group text not null
+                check (field_group in ('ubicacion', 'telefono', 'sitio', 'horarios', 'redes')),
+  source_type text not null
+                check (source_type in ('negocio', 'comunidad', 'admin', 'registro_oficial', 'outreach', 'osm')),
+  url         text check (url is null or char_length(url) <= 500),
+  captured_at timestamptz not null,
+  note        text check (note is null or char_length(note) <= 500),
+  created_at  timestamptz not null default now()
+);
+create index if not exists place_field_sources_latest_idx
+  on public.place_field_sources (place_id, field_group, created_at desc);
+
+-- A discovered business before it has own-source data. Holds nothing of Google except external_id (a place_id may be
+-- kept without time limit); own_name / own_address / own_source_url come only from an own source (a post of the
+-- official account, a suggestion, a registry, the admin).
+create table if not exists public.discovery_leads (
+  id              uuid primary key default gen_random_uuid(),
+  external_id     text unique,
+  found_by        text not null check (found_by in ('search', 'social', 'web', 'suggestion', 'imm')),
+  query           text check (query is null or char_length(query) <= 300),
+  target_city     text check (target_city is null or char_length(target_city) <= 120),
+  target_country  text check (target_country is null or char_length(target_country) <= 60),
+  own_name        text check (own_name is null or char_length(own_name) <= 200),
+  own_address     text check (own_address is null or char_length(own_address) <= 300),
+  own_source_url  text check (own_source_url is null or char_length(own_source_url) <= 500),
+  status          text not null default 'new'
+                    check (status in ('new', 'resolved', 'no_own_source', 'not_for_map', 'closed', 'duplicate',
+                                      'discarded')),
+  place_id        uuid references public.places(id) on delete set null,
+  attempts        int not null default 0 check (attempts >= 0),
+  last_checked_at timestamptz,
+  created_at      timestamptz not null default now(),
+  constraint discovery_leads_identifies_something check (external_id is not null or own_name is not null)
+);
+create index if not exists discovery_leads_status_idx on public.discovery_leads (status, created_at);
+-- OWN-DATA-PROVENANCE-END
+
 -- ---------------------------------------------------------------------
 -- Row Level Security
 -- ---------------------------------------------------------------------
@@ -753,6 +809,8 @@ alter table public.place_reports enable row level security;
 alter table public.place_votes enable row level security;
 alter table public.chat_usage enable row level security;
 alter table public.place_evidence enable row level security;
+alter table public.place_field_sources enable row level security;
+alter table public.discovery_leads enable row level security;
 
 -- Table-level privileges (RLS still gates rows).
 -- PLACES-PUBLIC-COLUMNS-BEGIN
@@ -809,6 +867,9 @@ grant insert on public.place_votes to anon, authenticated;
 revoke all on public.chat_usage from anon, authenticated;
 -- place_evidence is server-only: no grant, no policy => fully denied to the public.
 revoke all on public.place_evidence from anon, authenticated;
+-- place_field_sources and discovery_leads (ADR-012) are server-only the same way: no grant, no policy.
+revoke all on public.place_field_sources from anon, authenticated;
+revoke all on public.discovery_leads from anon, authenticated;
 
 -- places: anyone may read ONLY approved rows.
 drop policy if exists "public read approved places" on public.places;

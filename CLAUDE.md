@@ -35,7 +35,7 @@ Create a high-quality landing page that communicates:
 ```txt
 FRONTEND    HTML/CSS/JS + Leaflet. Anon key, read-only: only `status = 'approved'` places.
 DATABASE    Supabase (PostgreSQL + REST + Auth). Core: places, reviews, agent_log. Intake: suggestions, place_reports,
-            place_votes. Server-only: place_evidence, outreach_messages, chat_usage (db/schema.sql).
+            place_votes. Server-only: place_evidence, outreach_messages, chat_usage, place_field_sources, discovery_leads (db/schema.sql).
 AGENTS      Python, one file per agent in agents/, all feeding the same Validator gate:
   search      Google Places (data-driven by config/targets.yaml), dedup by external_id, inserts `pending`.
   social      Tavily (public IG/FB pages) -> claude-haiku-4-5 parse -> Google Find Place geocode; source "social".
@@ -404,7 +404,7 @@ Standing rules taken from the Decisions Log; the incident and reasoning behind e
 
 **Production and security**
 - **Secrets boundary:** only the anon key reaches the browser. Server-only tables (`agent_log`, `reviews`, `place_evidence`,
-  `chat_usage`, `outreach_messages`) get no anon grant. Google Places reviews are purged after 30 days. The legacy Places API **and** the Geocoding API must both be enabled in
+  `chat_usage`, `outreach_messages`, `place_field_sources`, `discovery_leads`) get no anon grant. Google Places reviews are purged after 30 days. The legacy Places API **and** the Geocoding API must both be enabled in
   GCP and allowed in the `GOOGLE_MAPS_API_KEY` restrictions.
 - **Retention and deletion requests** [Privacy phases 1–2]: the weekly purge (`chat-log-purge.yml`) deletes chatbot logs at 30
   days, `chat_usage` at 7 and Google reviews at 30 (Search re-fetches them monthly), `agent_log` at 1 year (deletion-request
