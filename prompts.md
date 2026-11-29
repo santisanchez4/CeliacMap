@@ -2707,3 +2707,22 @@ Sin llamadas pagas ni cambios en la base.
 - EVAL §B.6 y `docs/legal/consulta-google-maps-platform.md`.
 
 Sin llamadas pagas.
+
+## 50. Diseño de la prueba de MapLibre + PMTiles sin teléfono físico (2026-11-29)
+
+**Pedido del responsable.** No hay un Android físico, solo el emulador (`Abrir CeliacMap emulador.bat`). La prueba se arma
+así:
+- funcionalidad, estilo y uso sin señal en el emulador (modo avión);
+- rendimiento en Chrome de escritorio con modo dispositivo y CPU 4x / 6x: carga inicial, FPS al mover y memoria;
+- un procedimiento escrito para repetirla en un teléfono prestado;
+- el informe marca qué sale del emulador o de Chrome y qué queda pendiente del dispositivo real.
+
+**Resultado.** `docs/plans/SPIKE-maplibre-pmtiles.md`:
+- preguntas Q1–Q8 con sus umbrales;
+- entorno: el AVD tiene la GPU apagada, así que primero se comprueba WebGL;
+- preparación con las descargas listadas para pedir OK;
+- pruebas A (emulador: Chrome y WebView, sin señal) y B (Chrome, 5 corridas con la mediana, línea de base Leaflet);
+- procedimiento para el teléfono real;
+- plantilla con las marcas [EMU], [CHR-4x], [CHR-6x], [PC] y [REAL — PENDIENTE].
+
+Nada se ejecutó ni se descargó.
