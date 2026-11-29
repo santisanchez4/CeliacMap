@@ -2587,3 +2587,32 @@ redacción logró que el modelo pesara igual las dos palabras), y `VERDICT_SCHEM
 **Medición:** `db/checks/chat_kitchen_router_check.py` y `db/checks/chat_prompt_ab.py`, dos corridas (logs
 `db/checks/2026-11-18-chat-sin-gluten-run1.md` y `-run2.md`), 488 llamadas a `claude-haiku-4-5`, ~US$1,36. Detalle:
 `docs/DECISIONS.md`, entrada «Chatbot: «sin gluten», sin preguntas de salud ni de cocina».
+
+## 45. Plan de ADR-012 — datos propios, Google solo como pista (2026-11-29)
+
+**Prompt de planificación (Plan Mode).** El texto completo está en
+[`docs/plans/PROMPT-plan-mode-adr-012-013.md`](docs/plans/PROMPT-plan-mode-adr-012-013.md). Pide:
+- leer ADR-012/013, ADR-010, la auditoría Google, los planes móviles, el runbook del APK y los textos legales, y después el
+  código de los agentes, el frontend, el chat y el esquema;
+- avisar qué contradice una regla vigente antes de planificar;
+- escribir `docs/plans/PLAN-datos-propios.md` (medición, procedencia por campo, agentes, ficha / ranking / chat,
+  geocodificación, backfill y tareas);
+- parar antes de planificar ADR-013.
+
+**Decisiones durante la planificación**, preguntadas por las contradicciones encontradas:
+- tabla de pistas `discovery_leads` en lugar de candidatos con datos de Google;
+- el Updater sigue descartando un cierre;
+- reseñas en memoria en el Validator.
+
+**Ajustes del responsable al aprobar:**
+1. «Ver en Google Maps» como Maps URL de búsqueda con datos propios, en el mismo PR que saca el rating.
+2. Tarea T10b: confirmar el contacto con `website_scraper` y las reglas del evidence finder, sin llamadas pagas, más
+   outreach, midiendo antes de vaciar.
+3. Documentar como riesgo residual el uso en memoria del nombre y el punto de Google para elegir el POI de OSM, y medir el
+   match sin la coordenada.
+4. T11 espera el conteo por región de los lugares que quedarían fuera del mapa.
+5. C8: quitar el NOT NULL con un CHECK por `status`, sin `DELETE`.
+6. Agregar «sin ubicación de fuente propia» a `DATA_CORRECTION_PHRASES` en el PR de T11.
+
+Resultado: [`docs/plans/PLAN-datos-propios.md`](docs/plans/PLAN-datos-propios.md). Sin llamadas a modelos ni cambios en la
+base.

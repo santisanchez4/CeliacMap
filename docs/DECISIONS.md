@@ -5412,6 +5412,38 @@ Cambios en `RESPONDER_PROMPT` (y en `index.ts` / `barrios.ts` para lo que necesi
 [`docs/plans/PROMPT-plan-mode-adr-012-013.md`](plans/PROMPT-plan-mode-adr-012-013.md). Los planes
 (`PLAN-datos-propios.md`, `PLAN-app-tiendas.md`) se escriben en la próxima sesión.
 
+### Plan de datos propios (ADR-012) aprobado (2026-11-29)
+
+**Qué se decidió.** El responsable aprobó [`PLAN-datos-propios.md`](plans/PLAN-datos-propios.md). Es solo documentación:
+no hay código ni cambios en la base. ADR-012 sigue Propuesto, con una sección de aclaraciones.
+
+**Contradicciones resueltas antes de planificar** (las reglas vigentes rigen hasta el PR que cambia cada comportamiento):
+- **Candidatos:** `places.name/lat/lng` son NOT NULL, así que «solo `external_id`» no admite candidatos con datos de Google.
+  Search pasa a guardar pistas en `discovery_leads` (server-only); la fila en `places` se crea con fuente propia.
+- **Cierres:** el Updater sigue descartando un `CLOSED_PERMANENTLY`, usando el estado en memoria y sin copiar datos; el
+  resto de las señales va a `agent_log` sin valores.
+- **Reseñas:** el Validator las pide en memoria con tope. Mismo bloque para el modelo: ni RUBRIC nuevo ni A/B.
+- **Filas no aprobadas (Fase 4):** se quita el NOT NULL de `name/lat/lng` con un CHECK por `status` y se pone en NULL su
+  contenido de Google, sin `DELETE`.
+- **`geocode_method`:** pasa a significar solo evidencia de existencia; la fuente de la coordenada va en
+  `places.location_source`, con la tabla `place_field_sources` por grupo de campos.
+- **Región:** el geocodificador arma la dirección en la forma que ya lee `region_from_address`, que sigue siendo el único
+  parser.
+- **Alcance:** las reglas del Updater/registro de contacto, de retención de reseñas y de la Geocoding API se reescriben en
+  sus PRs (T6–T8, T12). El plan suma Suggestion, Web, `import_imm_source.py` y `review_queue.py`, que el ADR no nombraba.
+
+**Ajustes del responsable:**
+- «Ver en Google Maps» por búsqueda con datos propios, sin `external_id`, en el PR que saca el rating.
+- Tarea T10b: confirmar el contacto desde fuentes propias sin llamadas pagas, más outreach, midiendo antes de vaciar.
+- Riesgo residual del uso en memoria del nombre y el punto de Google para elegir el POI de OSM, con la variante sin
+  coordenada medida en T1.
+- T11 espera el conteo por región de lo que quedaría fuera del mapa.
+- «sin ubicación de fuente propia» se suma a `DATA_CORRECTION_PHRASES` en T11.
+
+**Dónde quedó.**
+- Próxima tarea: T1, la medición. Comando literal en el plan, que no se corre sin «dale».
+- El plan de ADR-013 espera la aprobación del responsable.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
