@@ -5476,6 +5476,36 @@ Nominatim, sin cortes. Resultado en [`db/checks/2026-11-own-data-phase1.md`](../
 - **Pendiente L1:** el texto literal del §3.2.3 de los términos de Maps Platform no se pudo leer (la página se arma con
   JavaScript). El responsable lo verifica antes de T5.
 
+### Google en un directorio: §3.2.3 (d)(iii), T5 en pausa y evaluación de alternativas (2026-11-29)
+
+**Qué se leyó.** El responsable leyó el §3.2.3 de los términos de Maps Platform y cerró L1:
+- (a)(iii) prohíbe «copy and save business names, addresses, or user reviews»;
+- (c) prohíbe «create content based on Google Maps Content»;
+- (d)(iii) prohíbe «use the Google Maps Core Services in a listings or directory service»;
+- (e) prohíbe «display or use Places content on a non-Google Map».
+
+**Lo que implica (d)(iii).** CeliacMap es un directorio. ADR-012 resuelve (a)(iii) y (e), pero no (d)(iii), porque prohíbe
+el **uso**. Alcanza al descubrimiento con Places, a Find Place, a los Details del Updater, a las reseñas en memoria y al
+mapa de Google que proponía ADR-013.
+
+**Decisiones del responsable.**
+1. Documentar las cláusulas y el riesgo abierto, en [licencias](legal/licencias-geocodificacion.md) §5 y en la
+   [auditoría](legal/auditoria-datos-google.md) §9.
+2. **T5 en pausa.** T3, T4 y T9 siguen.
+3. Antes del plan de ADR-013, evaluar dos alternativas en
+   [`EVAL-descubrimiento-y-mapa-app.md`](plans/EVAL-descubrimiento-y-mapa-app.md): descubrimiento sin Google, y mapa de la
+   app con MapLibre + tiles OSM.
+4. ADR-012 y ADR-013 no se tocan hasta decidir.
+
+**Lo que dice la evaluación.**
+- **Sin Places**, el descubrimiento habría traído entre 47 y unos 140 de los 378 aprobados (12–37 %). En Uruguay, el 26–29 %;
+  en Argentina, el 7 %.
+- **Hoy ninguna vía es libre de Google:** Social y Suggestion ubican con Find Place.
+- **Mapa de la app:** recomienda MapLibre GL JS en la WebView, sin plugin nativo, con un spike previo de PMTiles propio
+  (offline, costo fijo bajo). Stadia y MapTiler quedan como alternativa paga.
+
+**Fecha cercana.** El pipeline mensual vuelve a usar Places el 2026-12-01 a las 09:00 UTC (`agents-monthly.yml`).
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
