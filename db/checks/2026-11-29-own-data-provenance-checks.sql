@@ -64,7 +64,7 @@ begin
   end;
   select count(*) into n from (
     select id, name, lat, lng, category, country, city, region, address, safety_level, status, source, phone,
-           website, opening_hours, social_url, rating, user_ratings_total, vote_count, community_warning_at
+           website, opening_hours, social_url, vote_count, community_warning_at
     from public.places where status = 'approved' limit 5) s;
   if n > 0 then out := out || 'places public read ok; '; else out := out || 'places public read EMPTY; '; bad := bad + 1; end if;
 
