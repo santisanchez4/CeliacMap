@@ -207,6 +207,14 @@ Si un grupo no tiene fila, no está confirmado.
 
 ### Search
 
+> **En pausa desde el 2026-11-29 (T5).** El §3.2.3 (d)(iii) de los términos de Maps Platform prohíbe usar los Core
+> Services en un directorio: alcanza al uso de Places, no solo a guardar sus datos. Ver
+> [licencias](../legal/licencias-geocodificacion.md) §5 y la
+> [evaluación de alternativas](EVAL-descubrimiento-y-mapa-app.md).
+> - T6 (Find Place en memoria), T7 (reseñas en memoria) y T8 (Details del Updater) también usan Google: se revisan con
+>   esa evaluación.
+> - T3, T4 y T9 siguen.
+
 - Text Search sigue igual.
 - En memoria aplica `to_candidate`, las reglas de alcance (`map_scope`), el filtro de cierre y el de dirección extranjera.
 - Escribe solo la pista: `discovery_leads` con `external_id` + consulta.
@@ -449,7 +457,7 @@ documenta y no se reescribe la historia.
 | T2 | `docs/licencias-geocodificacion` | Nominatim / ODbL / AGESIC + riesgo residual del uso en memoria; variante sin coordenada (decidida) | Revisión del responsable; pendientes L1–L6 del documento con fecha |
 | T3 | `feat/own-data-schema` | Migración, tablas, columna, revocaciones | Tests de esquema y grants; staging → producción con «dale»; 401 en vivo |
 | T4 | `feat/geocoder-osm` | Geocodificador completo + `record_field_source` | Unitarios con fixtures; sin llamadas reales en CI |
-| T5 | `feat/search-leads` | Search → pistas, `lead_resolver`, `review_leads.py`, pipeline | `test_search_agent` reescrito; ningún insert en `places` con datos de Google |
+| T5 ⏸ | `feat/search-leads` | **En pausa (2026-11-29, §3.2.3 (d)(iii)).** Search → pistas, `lead_resolver`, `review_leads.py`, pipeline | `test_search_agent` reescrito; ningún insert en `places` con datos de Google |
 | T6 | `feat/discovery-own-location` | Social / Web / Suggestion / IMM / review_queue con OSM | Tests actualizados; reglas de Geocoding y reseñas reescritas |
 | T7 | `feat/validator-reviews-in-memory` | Reseñas en memoria con tope | El test del hash del RUBRIC pasa; mismo prompt con las mismas reseñas; secreto del workflow |
 | T8 | `feat/updater-signals-only` | Updater sin patch; cierre → discarded | `test_updater_agent`; regla «Updater y contacto manual» reescrita |
