@@ -5447,6 +5447,35 @@ no hay código ni cambios en la base. ADR-012 sigue Propuesto, con una sección 
   real espera el «dale».
 - El plan de ADR-013 espera la aprobación del responsable.
 
+### Fase 1 medida y licencias de geocodificación (2026-11-29)
+
+**Medición (solo lectura, con «dale»).** Dos consultas SQL y `scripts/measure_own_data.py`: 378 aprobados, 1.126 pedidos a
+Nominatim, sin cortes. Resultado en [`db/checks/2026-11-own-data-phase1.md`](../db/checks/2026-11-own-data-phase1.md):
+- **P 9, A 208, M 161**, iguales con y sin el punto de Google.
+- **A sale casi entero de la dirección:** 196 de 208 se ubican por el texto guardado, que en los `google_places` es de Google.
+  Por eso la identidad y la dirección siguen necesitando fuente propia (T10 / T10b).
+- **OSM casi no tiene estos negocios como POI:** 6 % sin punto, 4 % con punto.
+- **No aprobados:** 1.124 filas (540 descartadas, 584 en `needs_review`).
+
+**Decisiones del responsable:**
+1. El resolvedor de pistas busca en OSM **sin la coordenada de Google** (ni para buscar ni para validar distancia).
+2. Se mantienen los umbrales de 50 y 200 m. Las direcciones y los POI a más de 500 m van siempre a M, con la marca «posible
+   dirección distinta».
+3. T10 y T10b se hacen primero para Uruguay completo, por departamento empezando por Montevideo, y después para Argentina por
+   lotes.
+4. Una opción para la próxima versión del plan de ADR-013, sin aplicarla: publicar la app de Uruguay al terminar ADR-012 para
+   los lugares de Uruguay, con Argentina en paralelo.
+5. La dirección de un post atribuible a la cuenta oficial cuenta como fuente propia de tipo `negocio` (T10).
+
+**Licencias (T2).** [`docs/legal/licencias-geocodificacion.md`](legal/licencias-geocodificacion.md):
+- **Nominatim:** 1 pedido/s para tareas únicas; **4 pedidos/min para jobs recurrentes** (el resolvedor mensual).
+- **ODbL:** los resultados de geocodificación son extractos no sustanciales según la guía de la OSMF. Atribución sí;
+  share-alike solo si se distribuye la base.
+- **AGESIC en OSM:** importación de 2019, con licencia y autorización declaradas; su estado no está confirmado.
+- **Riesgo residual de Google:** el nombre en memoria y el punto como referencia durante el backfill.
+- **Pendiente L1:** el texto literal del §3.2.3 de los términos de Maps Platform no se pudo leer (la página se arma con
+  JavaScript). El responsable lo verifica antes de T5.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

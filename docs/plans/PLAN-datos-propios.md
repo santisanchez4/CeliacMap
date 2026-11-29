@@ -123,13 +123,16 @@ conteos (`db/checks/2026-11-own-data-phase1.md`) con:
 - el histograma de distancias;
 - las dos tasas de match (con y sin punto) y en cuántos lugares cambia el POI elegido.
 
-Los umbrales se fijan con esas cifras y con el OK del responsable.
+**Resultado (2026-11-29):** 378 aprobados, 1.126 pedidos; P 9, A 208, M 161, iguales en las dos variantes. Detalle en
+[`db/checks/2026-11-own-data-phase1.md`](../../db/checks/2026-11-own-data-phase1.md).
 
-**Umbral inicial propuesto** (se ajusta con la medición):
+**Umbrales decididos (2026-11-29):**
 
 - ≤ 50 m y match a nivel puerta o POI → automático.
 - 50–200 m → lista de revisión manual (suele ser la diferencia entre una puerta y el centro del edificio).
-- \> 200 m, solo nivel calle, centroide o zona rural → manual, con la marca «posible dirección distinta».
+- \> 200 m, solo nivel calle, centroide o zona rural → manual.
+- **A más de 500 m**, sea dirección (41 en la Fase 1) o POI (9) → siempre M, con la marca **«posible dirección distinta»**.
+  Nunca automático.
 
 ## 4. Procedencia por campo
 
@@ -186,9 +189,13 @@ Si un grupo no tiene fila, no está confirmado.
 
 - **Devuelve:** el punto, la dirección canónica (C7), el nivel del match y la URL del objeto de OSM.
 - **Uso de Nominatim:**
-  - 1 pedido por segundo, un solo hilo.
+  - Un solo hilo. Tareas únicas (backfill): 1 pedido cada 1,1 s.
+  - **Jobs recurrentes (resolvedor del pipeline mensual): 4 pedidos por minuto, es decir 15 s, con tope por corrida.** Es lo
+    que exige la política de Nominatim para scripts que corren a intervalos regulares
+    ([licencias](../legal/licencias-geocodificacion.md) §2).
   - User-Agent genérico `CeliacMap-geocoder/1.0 (+https://celiacmap.org)`, sin datos personales.
   - Caché de resultados en la base.
+  - Proveedor cambiable: Nominatim propio o un proveedor basado en OSM, si la OSMF lo pide.
 - **Reemplaza** `_geocode_address`, el fallback actual por Google Geocoding.
 
 ### `resolve_location`
@@ -211,7 +218,10 @@ Si un grupo no tiene fila, no está confirmado.
 
 - **Por cada pista:**
   - Details en memoria: nombre, dirección, geometría, estado y tipos.
-  - Busca un POI de OSM con `names_match`. La variante (con o sin el punto de Google) se elige con la cifra de T1 (§6).
+  - Busca un POI de OSM con `names_match`, **sin el punto de Google** (decisión del 2026-11-29). La coordenada de Google
+    no se usa ni para buscar ni para validar la distancia.
+  - **Aceptación automática:** solo si el POI queda a ≤ 50 m del punto de la dirección de fuente propia. Sin dirección
+    propia, o un POI a más de 500 m, va a revisión manual: la Fase 1 encontró homónimos lejanos.
 - **Con match:**
   - Inserta un candidato `pending` con `location_source='osm'` y su fila en `place_field_sources`.
   - `geocode_method='find_place'`: la existencia queda confirmada.
@@ -258,16 +268,16 @@ Si un grupo no tiene fila, no está confirmado.
 - **Fuente automática única:** Nominatim/OSM, en Uruguay y en Argentina. En Uruguay, OSM ya contiene los puntos de dirección
   del catastro de AGESIC (`ref:AGESIC`): es el precedente de Ta Bacana y Canela.
 - **Casos manuales:** el admin, con el catastro o el visor de IDEuy, deja una nota con la fuente.
-- **Documento `docs/legal/licencias-geocodificacion.md` (T2), antes de T4:**
-  - política de uso de Nominatim;
-  - obligaciones de la ODbL: atribución, y share-alike si algún día se distribuye la base;
-  - licencia de la importación de AGESIC en OSM.
-- **Riesgo residual que documenta T2:**
-  - El `lead_resolver` y los agentes usan en memoria el nombre y el punto de Google para elegir el POI de OSM. Eso cae bajo
-    los ToS generales (uso de contenido, contenido derivado), aunque no se guarde nada.
-  - Se evalúa la variante **sin coordenada de Google**: comparar con OSM solo por nombre + ciudad/región.
-  - T1 mide la tasa de match de las dos variantes y en cuántos casos cambia el POI elegido. Con esa cifra se decide cuál usa
-    el resolvedor.
+- **Licencias:** [`docs/legal/licencias-geocodificacion.md`](../legal/licencias-geocodificacion.md) (T2, 2026-11-29). Cubre la
+  política de Nominatim, la ODbL (atribución, puerto seguro de la guía de geocodificación, share-alike solo si se distribuye
+  la base) y la importación de AGESIC de 2019 en OSM.
+- **Riesgo residual (T2):**
+  - **Variante sin punto (decidido 2026-11-29).** Con la cifra de T1, el resolvedor usa la variante sin la coordenada de
+    Google: 208 automáticos en las dos variantes, y más POI sin punto (21 contra 15).
+  - **Usos que quedan.** El nombre de Google en memoria para buscar en OSM (pistas de Search) y el punto guardado como
+    referencia de los umbrales durante el backfill (transición; T12 lo borra).
+  - **Términos de Google.** El texto literal del §3.2.3 de los términos de Maps Platform queda por verificar a mano antes de
+    T5 (pendiente L1 del documento).
 - **Atribución pública:**
   - La del mapa ya existe (OSM/CARTO) y nunca se quita.
   - Se suma en el pie «Ubicaciones: © colaboradores de OpenStreetMap (ODbL)», y la misma línea en la metodología.
@@ -303,6 +313,17 @@ Si se invierte, el frontend anterior recibe 401.
 - Un clic real en el navegador sobre una ficha.
 
 ## 8. Backfill (Fase 3)
+
+**Orden de los lotes (decidido 2026-11-29): Uruguay completo primero, después Argentina por lotes.**
+
+1. **Uruguay (110 aprobados en la Fase 1):** T10 y T10b se completan para todo el país antes de empezar con Argentina.
+   - Lotes por departamento, empezando por Montevideo (51: P 5, A 35, M 11).
+   - Siguen los demás departamentos, de mayor a menor (Maldonado 14, Salto 8, Río Negro 7…).
+2. **Argentina (268):** lotes de hasta 50 por provincia, empezando por las de más lugares, cuando Uruguay esté cerrado.
+
+**Cifras de cierre para Uruguay.** Antes de pasar a Argentina se muestran, para Uruguay:
+- cuántos lugares quedaron con ubicación propia y cuántos siguen en M;
+- cuántos campos de contacto se confirmaron.
 
 ### T10 — Ubicación, por lotes
 
@@ -425,7 +446,7 @@ documenta y no se reescribe la historia.
 |---|---|---|---|
 | T0 | `docs/plan-datos-propios` | Este plan; aclaraciones en ADR-012 (sigue Propuesto); prompts.md, DECISIONS, índice de CLAUDE.md | `test_claude_md_size` y suites de sincronización en verde |
 | T1 | `feat/own-data-measure` | `geocoder.py` (solo lectura) + `measure_own_data.py` + SQL de §3.1 + `.gitignore`; mide el match con y sin el punto de Google | Tests offline con fixtures; `--dry-run` sin red; corrida con «dale»; resumen versionado con las dos tasas; umbrales acordados |
-| T2 | `docs/licencias-geocodificacion` | Nominatim / ODbL / AGESIC + riesgo residual del uso en memoria y variante sin coordenada | Revisión del responsable; elección de la variante con la cifra de T1 |
+| T2 | `docs/licencias-geocodificacion` | Nominatim / ODbL / AGESIC + riesgo residual del uso en memoria; variante sin coordenada (decidida) | Revisión del responsable; pendientes L1–L6 del documento con fecha |
 | T3 | `feat/own-data-schema` | Migración, tablas, columna, revocaciones | Tests de esquema y grants; staging → producción con «dale»; 401 en vivo |
 | T4 | `feat/geocoder-osm` | Geocodificador completo + `record_field_source` | Unitarios con fixtures; sin llamadas reales en CI |
 | T5 | `feat/search-leads` | Search → pistas, `lead_resolver`, `review_leads.py`, pipeline | `test_search_agent` reescrito; ningún insert en `places` con datos de Google |
@@ -451,3 +472,14 @@ documenta y no se reescribe la historia.
 
 **Esfuerzo:** 4–8 jornadas de mecanismo (auditoría §7), más la curación manual del bucket M. Esta se estima con la cifra de la
 Fase 1.
+
+## 12. Para el plan de ADR-013 (anotado 2026-11-29, no aplicado)
+
+**Opción a incluir en la próxima versión del plan de ADR-013, que sigue Propuesto:**
+- La publicación de la app de **Uruguay** depende de terminar ADR-012 **para los lugares de Uruguay**: T10, T10b, T11 y la
+  limpieza de T12 sobre las filas uruguayas.
+- Argentina sigue en paralelo, con una fecha límite a definir.
+- Hoy ADR-013 dice que no se publica hasta completar la Fase 4 de ADR-012 entera. Cambiarlo es una decisión del responsable.
+
+**También para ese plan:** el crédito «Ubicaciones: © colaboradores de OpenStreetMap (ODbL)» va junto al mapa nativo de
+Google o en una pantalla inicial, más «Acerca de» ([licencias](../legal/licencias-geocodificacion.md) §3, pendiente L5).
