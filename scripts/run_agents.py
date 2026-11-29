@@ -41,6 +41,7 @@ from agents.suggestion_agent import SuggestionAgent
 from agents.updater_agent import UpdaterAgent
 from agents.validator_agent import ValidatorAgent
 from agents.web_agent import WebAgent
+from config.google_pause import GOOGLE_PAUSE_REASON, GOOGLE_PAUSED
 from config.settings import Settings, get_settings, load_targets
 
 logger = logging.getLogger("celiacmap.agent")
@@ -313,7 +314,9 @@ def run_pipeline(
     )
     db = DryRunSupabase(raw_db) if dry_run else raw_db
 
-    places = GooglePlacesClient(settings.google_maps_api_key)
+    # Every step that calls Google Maps Platform is paused (config/google_pause.py): no client is even built.
+    places = None if GOOGLE_PAUSED else GooglePlacesClient(settings.google_maps_api_key)
+    paused = {"skipped": GOOGLE_PAUSE_REASON}
     llm = LLMClient(settings.anthropic_api_key, settings.validator_model)
     haiku = (
         LLMClient(settings.anthropic_api_key, settings.haiku_model)
@@ -337,26 +340,29 @@ def run_pipeline(
     # 1. Search — bounded by targets.yaml x max_results_per_query; consumes its
     #    Google text-search queries plus one Place Details call per new candidate
     #    (rich panel fields + review enrichment) from the combined budget.
-    search = SearchAgent(
-        db,
-        places,
-        targets,
-        max_results_per_query=settings.max_search_results_per_query,
-        max_review_enrichments=settings.max_review_enrichments_per_run,
-        max_detail_lookups=settings.max_detail_lookups_per_run,
-        # Cap by setting, and never plan into the Validator's reserved slice.
-        max_queries_per_run=min(
-            settings.max_search_queries_per_run,
-            max(0, budget.remaining - VALIDATOR_RESERVE),
-        ),
-        max_review_refresh=settings.max_review_refresh_per_run,
-    )
-    summaries["search"] = search.run()
-    budget.consume(
-        summaries["search"].get("queries", 0)
-        + summaries["search"].get("details_fetched", 0)
-        + summaries["search"].get("reviews_refresh_calls", 0)
-    )
+    if GOOGLE_PAUSED:
+        summaries["search"] = dict(paused)
+    else:
+        search = SearchAgent(
+            db,
+            places,
+            targets,
+            max_results_per_query=settings.max_search_results_per_query,
+            max_review_enrichments=settings.max_review_enrichments_per_run,
+            max_detail_lookups=settings.max_detail_lookups_per_run,
+            # Cap by setting, and never plan into the Validator's reserved slice.
+            max_queries_per_run=min(
+                settings.max_search_queries_per_run,
+                max(0, budget.remaining - VALIDATOR_RESERVE),
+            ),
+            max_review_refresh=settings.max_review_refresh_per_run,
+        )
+        summaries["search"] = search.run()
+        budget.consume(
+            summaries["search"].get("queries", 0)
+            + summaries["search"].get("details_fetched", 0)
+            + summaries["search"].get("reviews_refresh_calls", 0)
+        )
 
     # 2. Social — Tavily search + Find Place geocoding. Query count (SOCIAL_MAX)
     #    and geocode count (settings.social_max_geocodes) are capped
@@ -367,7 +373,9 @@ def run_pipeline(
     geo_cap = min(
         settings.social_max_geocodes, max(0, budget.remaining - VALIDATOR_RESERVE)
     )
-    if soc_cap > 0 and settings.tavily_api_key and haiku:
+    if GOOGLE_PAUSED:
+        summaries["social"] = dict(paused)
+    elif soc_cap > 0 and settings.tavily_api_key and haiku:
         search_client = TavilySearchClient(settings.tavily_api_key)
         social = SocialAgent(
             db,
@@ -393,7 +401,9 @@ def run_pipeline(
     #    Find Place geocode per lead. Capped at WEB_MAX and never planned into
     #    the Validator's reserve.
     web_room = min(WEB_MAX, max(0, budget.remaining - VALIDATOR_RESERVE))
-    if web_room > 0 and settings.anthropic_api_key:
+    if GOOGLE_PAUSED:
+        summaries["web"] = dict(paused)
+    elif web_room > 0 and settings.anthropic_api_key:
         web = WebAgent(
             db,
             places,
@@ -421,7 +431,9 @@ def run_pipeline(
         SUGGEST_MAX,
         max(0, budget.remaining - VALIDATOR_RESERVE),
     )
-    if sug_cap > 0:
+    if GOOGLE_PAUSED:
+        summaries["suggestion"] = dict(paused)
+    elif sug_cap > 0:
         suggestion = SuggestionAgent(db, places, max_per_run=sug_cap)
         summaries["suggestion"] = suggestion.run()
         budget.consume(summaries["suggestion"].get("geocodes", 0))
@@ -440,8 +452,10 @@ def run_pipeline(
         summaries["validator"] = {"skipped": "budget exhausted"}
 
     # 6. Updater — one Google details call per approved place, clamped to budget.
-    upd_cap = budget.allow(settings.max_updates_per_run)
-    if upd_cap > 0:
+    upd_cap = 0 if GOOGLE_PAUSED else budget.allow(settings.max_updates_per_run)
+    if GOOGLE_PAUSED:
+        summaries["updater"] = dict(paused)
+    elif upd_cap > 0:
         updater = UpdaterAgent(
             db,
             places,

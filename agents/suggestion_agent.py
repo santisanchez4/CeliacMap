@@ -233,9 +233,15 @@ class SuggestionAgent(BaseAgent):
 
 def main() -> int:
     """Run the Suggestion promoter standalone (manual pipeline validation)."""
+    from config.google_pause import GOOGLE_PAUSE_REASON, GOOGLE_PAUSED
     from config.settings import get_settings
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if GOOGLE_PAUSED:
+        # The promoter places each suggestion with Google Find Place: paused (config/google_pause.py). Suggestions stay
+        # in their table, unprocessed, until the pause is lifted.
+        print("Suggestion promoter skipped:", GOOGLE_PAUSE_REASON)
+        return 0
 
     settings = get_settings()
     settings.require(
