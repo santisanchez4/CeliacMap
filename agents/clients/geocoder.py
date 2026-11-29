@@ -24,6 +24,9 @@ SEARCH_URL = "https://nominatim.openstreetmap.org/search"
 # Generic on purpose: it identifies the application, never a person (no email, no name).
 USER_AGENT = "CeliacMap-geocoder/1.0 (+https://celiacmap.org)"
 MIN_INTERVAL_S = 1.1  # the policy's ceiling is 1 request/s; a margin keeps us under it
+# Scripts that run at regular intervals (the monthly pipeline) are limited to 4 requests per minute by the same policy
+# (docs/legal/licencias-geocodificacion.md §2).
+RECURRING_INTERVAL_S = 15.0
 TIMEOUT_S = 20
 COUNTRY_CODES = "uy,ar"
 
@@ -54,6 +57,9 @@ class OsmMatch:
     name: str | None
     level: str  # "poi" | "puerta" | "calle" | "zona"
     canonical_address: str | None
+    city: str | None = None
+    state: str | None = None
+    country_code: str | None = None
 
     @property
     def key(self) -> str:
@@ -106,6 +112,7 @@ def to_match(result: dict[str, Any]) -> OsmMatch | None:
     except (KeyError, TypeError, ValueError):
         return None
     osm_id = result.get("osm_id")
+    address = result.get("address") or {}
     return OsmMatch(
         lat=lat,
         lng=lng,
@@ -114,6 +121,9 @@ def to_match(result: dict[str, Any]) -> OsmMatch | None:
         name=(result.get("name") or "").strip() or None,
         level=match_level(result),
         canonical_address=canonical_address(result),
+        city=next((address[k] for k in CITY_KEYS if address.get(k)), None),
+        state=address.get("state"),
+        country_code=(address.get("country_code") or "").lower() or None,
     )
 
 
@@ -245,3 +255,109 @@ class NominatimClient:
             params["country"] = country
         results = self.search(params)
         return to_match(results[0]) if results else None
+
+
+def recurring_client(*, max_calls: int, **kwargs: Any) -> NominatimClient:
+    """A client for a job that runs at regular intervals: 15 s between requests and a hard cap (Nominatim policy)."""
+    return NominatimClient(min_interval=RECURRING_INTERVAL_S, max_calls=max_calls, **kwargs)
+
+
+# --- from a match to the values a place stores --------------------------------------------------------------------------
+
+_COUNTRIES = {"uy": "Uruguay", "ar": "Argentina"}
+_CABA_STATES = {"ciudad autonoma de buenos aires", "ciudad autónoma de buenos aires"}
+
+
+def own_location_patch(match: OsmMatch) -> dict[str, Any] | None:
+    """The location fields of a place, from one OSM match: lat, lng, address and the city / country / region it names.
+
+    None outside Uruguay / Argentina. The region comes from ``GooglePlacesClient.region_from_address`` over the canonical
+    address (the only region parser, CLAUDE.md); a key whose value is unknown is left out, so a patch never clears a
+    stored value with None. C.A.B.A. is filed as city «Buenos Aires» (CLAUDE.md).
+    """
+    from agents.clients.google_places import GooglePlacesClient
+
+    country = _COUNTRIES.get(match.country_code or "")
+    if country is None or not match.canonical_address:
+        return None
+    patch: dict[str, Any] = {"lat": match.lat, "lng": match.lng, "address": match.canonical_address, "country": country}
+    city = match.city
+    if (match.state or "").strip().lower() in _CABA_STATES:
+        city = "Buenos Aires"
+    if city:
+        patch["city"] = city
+    region = GooglePlacesClient.region_from_address(match.canonical_address, country)
+    if region:
+        patch["region"] = region
+    return patch
+
+
+# --- the automatic / manual rule (decided 2026-11-29, docs/plans/PLAN-datos-propios.md §3.2 and §5) ----------------------
+
+AUTO_M = 50.0
+REVIEW_M = 200.0
+FAR_M = 500.0
+DIFFERENT_ADDRESS_FLAG = "posible dirección distinta"
+
+
+@dataclass(frozen=True)
+class LocationDecision:
+    automatic: bool
+    via: str | None  # "poi" | "direccion" | None
+    reason: str
+    flag: str | None  # DIFFERENT_ADDRESS_FLAG when a match lies more than FAR_M away
+    match: OsmMatch | None
+
+
+def decide_location(
+    poi: OsmMatch | None,
+    address: OsmMatch | None,
+    reference: tuple[float, float] | None,
+    *,
+    auto_m: float = AUTO_M,
+    review_m: float = REVIEW_M,
+    far_m: float = FAR_M,
+) -> LocationDecision:
+    """Whether an OSM location can be taken automatically or goes to manual review.
+
+    ``reference`` is the point the match is compared with: the geocoded own-source address when the lead resolver checks a
+    POI, or the stored point during the one-off backfill. Rules:
+    - a POI is automatic only within ``auto_m`` of the reference; without a reference it is never automatic (a name match
+      alone picked far homonyms in phase 1);
+    - an address at house-number level is automatic within ``auto_m`` of the reference, or when there is no reference;
+    - anything beyond ``far_m`` is manual and carries the «posible dirección distinta» flag, never automatic;
+    - street / area level only, or a distance between ``auto_m`` and the far limit, is manual.
+    """
+    def dist(m: OsmMatch | None) -> float | None:
+        return None if m is None or reference is None else haversine_m(reference, (m.lat, m.lng))
+
+    d_poi, d_addr = dist(poi), dist(address)
+    far = any(d is not None and d > far_m for d in (d_poi, d_addr))
+    flag = DIFFERENT_ADDRESS_FLAG if far else None
+
+    if poi is not None and d_poi is not None and d_poi <= auto_m:
+        return LocationDecision(True, "poi", "poi", None, poi)
+    if address is not None and address.level in ("puerta", "poi"):
+        if reference is None:
+            return LocationDecision(True, "direccion", "direccion_sin_referencia", None, address)
+        if d_addr is not None and d_addr <= auto_m:
+            return LocationDecision(True, "direccion", "direccion", None, address)
+
+    candidates = [(d, m) for d, m in ((d_poi, poi), (d_addr, address)) if m is not None]
+    if not candidates:
+        return LocationDecision(False, None, "sin_match", None, None)
+    known = [(d, m) for d, m in candidates if d is not None]
+    distance, best = min(known, key=lambda item: item[0]) if known else (None, candidates[0][1])
+    if best.level == "calle":
+        reason = "nivel_calle"
+    elif best.level == "zona":
+        reason = "nivel_zona"
+    elif distance is None:
+        reason = "poi_sin_referencia"
+    elif distance <= review_m:
+        reason = f"distancia_{auto_m:g}_{review_m:g}"
+    elif distance <= far_m:
+        reason = f"distancia_{review_m:g}_{far_m:g}"
+    else:
+        reason = f"distancia_mayor_{far_m:g}"
+    return LocationDecision(False, None, reason, flag, best)

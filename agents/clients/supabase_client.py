@@ -189,6 +189,31 @@ class SupabaseClient:
                 return rows
             offset += page_size
 
+    def record_field_source(
+        self,
+        place_id: str,
+        field_group: str,
+        source_type: str,
+        *,
+        captured_at: str,
+        url: str | None = None,
+        note: str | None = None,
+    ) -> None:
+        """Record where a field group of a place comes from (ADR-012, place_field_sources). The newest row of a group wins.
+
+        For the 'ubicacion' group it also sets places.location_source, the copy the publish gate reads. Nothing else of
+        the place changes here: the caller writes the values themselves (and never status / safety_level).
+        """
+        from agents.provenance import validate_field_source
+
+        validate_field_source(field_group, source_type, url, note)
+        self._db.table("place_field_sources").insert({
+            "place_id": place_id, "field_group": field_group, "source_type": source_type,
+            "url": url, "note": note, "captured_at": captured_at,
+        }).execute()
+        if field_group == "ubicacion":
+            self._db.table("places").update({"location_source": source_type}).eq("id", place_id).execute()
+
     def fetch_place_by_id(self, place_id: str) -> dict | None:
         res = (
             self._db.table("places")

@@ -16,6 +16,8 @@ REHEARSAL = (ROOT / "db" / "checks" / "2026-10-15-public-grants-rehearsal.sql").
 
 INSERT_ONLY = {"suggestions", "place_reports", "place_votes"}
 SERVER_ONLY = {"reviews", "agent_log", "outreach_messages", "chat_usage", "place_evidence"}
+# ADR-012 (db/migrations/2026-11-29-own-data-provenance.sql): server-only too; checked in the schema, not in the 2026-10-15 migration.
+SERVER_ONLY_LATER = {"place_field_sources", "discovery_leads"}
 
 
 def tables(text: str) -> set[str]:
@@ -43,7 +45,7 @@ def test_public_grants_are_only_the_minimal_ones():
             assert privilege == "insert", (name, privilege)
         else:
             assert privilege == "select" and (name == "places" or name in views(SCHEMA)), (name, privilege)
-    assert not {name for _, name in grants} & SERVER_ONLY
+    assert not {name for _, name in grants} & (SERVER_ONLY | SERVER_ONLY_LATER)
 
 
 def test_migration_resets_every_table_of_the_production_schema():
