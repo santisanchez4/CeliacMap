@@ -130,6 +130,9 @@ MapTiler y Stadia. Hoy la web usa CARTO raster con 1 millón de pedidos gratis p
 
 ### B.5 Spike propuesto (sin publicar nada)
 
+> Diseño detallado (emulador + Chrome con limitación de CPU, procedimiento para un teléfono real y plantilla del informe):
+> [`SPIKE-maplibre-pmtiles.md`](SPIKE-maplibre-pmtiles.md).
+
 1. `pmtiles extract` de Uruguay desde un build de Protomaps (descarga gratuita): tamaño en z0–z12 / z14 / z15.
 2. Página de prueba con MapLibre GL JS + `pmtiles://`, servida localmente:
    - estilo con los colores de marca;
