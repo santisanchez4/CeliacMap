@@ -2684,3 +2684,26 @@ Sin llamadas a modelos ni a Google. Sin cambios en la base.
 
 Las cláusulas quedaron en licencias §5 y en la auditoría §9; T5 quedó marcada en pausa en el plan.
 Sin llamadas pagas ni cambios en la base.
+
+## 49. Pausa de Google, merges, T3/T9 en producción, web con MapLibre y consulta a Google (2026-11-29)
+
+**Pedido del responsable** (seis puntos).
+1. Antes del pipeline del 1/12, pausar por PR solo los pasos que usan Google: Search, Social, la lectura del Updater y la
+   promoción de sugerencias con Find Place. Siguen el Validator, `review_sweep`, el outreach y la purga. Mostrar el diff
+   antes de mergear y documentarlo como pausa temporal.
+2. Mergear #77 → #80 en orden: ya estaban mergeados.
+3. «Dale» a los tres comandos de T3 y confirmar «OWN-DATA PASSED».
+4. Política de privacidad §3.6 sin «calificación»; después, deploy de `chat` + verificación + migración de T9 en staging.
+   La migración en producción espera el APK nuevo.
+5. Evaluar MapLibre + PMTiles también en la web, contra mantener CARTO.
+6. Borrador en inglés de la consulta a Google Maps Platform (L1b).
+
+**Resultado.**
+- PR #82, pausa: interruptor en `config/google_pause.py`, sin mergear.
+- T3: staging estaba pausado (INACTIVE) y no se aplicó; el ensayo en producción dio «OWN-DATA PASSED»; la migración en
+  producción espera.
+- PR #81: política v1.1.2.
+- `chat` v31 desplegado y verificado; la migración de T9 en staging está bloqueada por lo mismo.
+- EVAL §B.6 y `docs/legal/consulta-google-maps-platform.md`.
+
+Sin llamadas pagas.
