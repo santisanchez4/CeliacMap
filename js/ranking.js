@@ -289,10 +289,10 @@
     if (!listEl) return;
     loaded = false;
     setStatus("");
-    var url = REST + "/places?select=id,name,city,country,category,safety_level,vote_count,rating,community_warning_at" +
+    var url = REST + "/places?select=id,name,city,country,category,safety_level,vote_count,community_warning_at" +
       "&status=eq.approved&country=eq." + encodeURIComponent(country) +
       "&vote_count=gt.0" +
-      "&order=vote_count.desc,rating.desc.nullslast,name.asc&limit=" + TOP_N;
+      "&order=vote_count.desc,name.asc&limit=" + TOP_N;
     fetch(url, { headers: AUTH })
       .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
       .then(function (data) { rows = Array.isArray(data) ? data : []; loaded = true; render(); })

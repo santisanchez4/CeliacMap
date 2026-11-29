@@ -100,6 +100,8 @@ def test_revoke_all_precedes_the_column_grant():
 
 
 def test_migration_matches_schema_block():
-    migration = (ROOT / "db" / "migrations" / "2026-09-29-places-public-columns.sql").read_text(encoding="utf-8")
+    # The newest migration that carries the block is the one that set today's grant (2026-11-29: rating out, ADR-012).
     block = re.search(r"-- PLACES-PUBLIC-COLUMNS-BEGIN.*?-- PLACES-PUBLIC-COLUMNS-END", SCHEMA, re.S).group(0)
-    assert block in migration
+    carrying = [m for m in sorted((ROOT / "db" / "migrations").glob("*.sql"))
+                if "-- PLACES-PUBLIC-COLUMNS-BEGIN" in m.read_text(encoding="utf-8")]
+    assert carrying and block in carrying[-1].read_text(encoding="utf-8"), carrying[-1].name if carrying else None

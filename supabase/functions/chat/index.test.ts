@@ -186,6 +186,9 @@ Deno.test("PLACES_SELECT_FIELDS never includes sensitive columns", () => {
     "geocode_method",
     "verified",
     "social_url",
+    // Google ratings left the chat with ADR-012 (Places content is not kept).
+    "rating",
+    "user_ratings_total",
   ];
   for (const field of forbidden) {
     assertEquals(PLACES_SELECT_FIELDS.includes(field as never), false);
@@ -201,8 +204,6 @@ Deno.test("PLACES_SELECT_FIELDS includes every field the map/ranking already sho
       "country",
       "category",
       "safety_level",
-      "rating",
-      "user_ratings_total",
       "opening_hours",
       "website",
       "phone",
@@ -279,7 +280,7 @@ Deno.test("buildPlacesSearchUrl filters by city, status=approved, and orders/lim
   );
   assertEquals(url.searchParams.get("status"), "eq.approved");
   assertEquals(url.searchParams.get("city"), "ilike.*Palermo*");
-  assertEquals(url.searchParams.get("order"), "vote_count.desc,rating.desc.nullslast,name.asc");
+  assertEquals(url.searchParams.get("order"), "vote_count.desc,name.asc");
   assertEquals(url.searchParams.get("limit"), "8");
   assertEquals(url.searchParams.get("address"), null);
   assertEquals(url.searchParams.get("category"), null);

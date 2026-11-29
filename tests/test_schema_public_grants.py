@@ -52,8 +52,20 @@ def test_migration_resets_every_table_of_the_production_schema():
     for name in INSERT_ONLY:
         assert f"grant insert on public.{name} to anon, authenticated" in MIGRATION, name
     assert "grant select on public.community_opinions to anon, authenticated" in MIGRATION
-    schema_places = re.search(r"(grant select \( id, name.*?\) on public\.places to anon, authenticated;)", SCHEMA)
-    assert schema_places and schema_places.group(1) in MIGRATION, "the places column list must match the schema"
+    assert re.search(r"grant select \( id, name.*?\) on public\.places to anon, authenticated;", MIGRATION)
+
+
+def test_the_newest_migration_that_grants_places_matches_the_schema():
+    # The places column list changes over time (2026-11-29: rating / user_ratings_total out, ADR-012): the schema must
+    # match the newest migration that sets it, so applying the migrations in order lands on the schema's grant.
+    pattern = r"(grant select \( id, name.*?\) on public\.places to anon, authenticated;)"
+    schema_places = re.search(pattern, SCHEMA)
+    assert schema_places
+    migrations = sorted((ROOT / "db" / "migrations").glob("*.sql"))
+    granting = [m for m in migrations if "-revert" not in m.name and re.search(pattern, " ".join(m.read_text(encoding="utf-8").split()))]
+    assert granting, "no migration grants the places columns"
+    newest = re.search(pattern, " ".join(granting[-1].read_text(encoding="utf-8").split()))
+    assert newest.group(1) == schema_places.group(1), granting[-1].name
 
 
 def test_rehearsal_is_the_migration_plus_the_checks_and_never_commits():

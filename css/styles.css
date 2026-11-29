@@ -1098,11 +1098,6 @@ h1, h2, h3 {
 }
 .pp-badge--source::before { display: none; }
 
-.pp-rating { margin-top: 14px; display: flex; align-items: center; gap: 8px; }
-.pp-stars { color: var(--color-gold); letter-spacing: 2px; font-size: 1rem; }
-.pp-rating-num { font-weight: 600; font-size: 0.92rem; color: var(--color-text); }
-.pp-rating-count { color: var(--color-text-muted); font-size: 0.8rem; }
-
 .pp-fields { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
 .pp-field { display: flex; flex-direction: column; gap: 2px; }
 .pp-field-label {
@@ -2214,6 +2209,9 @@ h1, h2, h3 {
 .pp-address { margin: 6px 0; font-size: .82rem; color: var(--color-text-muted); }
 .pp-directions { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 15px; margin: 12px 0; background: var(--color-primary); color: white; border-radius: 12px; font-size: .85rem; font-weight: 700; }
 .pp-directions:hover { background: var(--green-deepest); }
+.pp-directions { margin-right: 8px; }
+.pp-gmaps { margin-top: 0; background: transparent; color: var(--color-primary); border: 1.5px solid var(--color-primary); }
+.pp-gmaps:hover { background: var(--color-primary); color: white; }
 .map-legend { padding-top: 4px; font-size: .78rem; }
 .mt3-name[data-map-place] { text-align: left; min-height: 44px; border-radius: 8px; padding: 4px 6px; margin-left: -6px; }
 .mt3-name[data-map-place]:hover, .mt3-name[aria-pressed="true"], .mt3-name.is-map-hover { color: var(--color-primary); background: var(--color-primary-light); }
