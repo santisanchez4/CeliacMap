@@ -1,6 +1,6 @@
 # Política de privacidad de CeliacMap
 
-**Versión 1.1.1 · Última actualización: 18 de noviembre de 2026**
+**Versión 1.1.2 · Última actualización: 29 de noviembre de 2026**
 
 ## 1. Quién es responsable
 
@@ -86,7 +86,7 @@ para dejar constancia de que lo atendimos.
 
 ### 3.6 Datos de negocios
 
-Los datos de los lugares del mapa (nombre, dirección, teléfono, sitio web, horarios y calificación) salen de fuentes
+Los datos de los lugares del mapa (nombre, dirección, teléfono, sitio web y horarios) salen de fuentes
 públicas: Google Maps, el sitio web o las redes del propio negocio, y los aportes de la comunidad.
 
 Para confirmar la información de algunos lugares, les escribimos a la dirección de email que publican en su propio sitio
