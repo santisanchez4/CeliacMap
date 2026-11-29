@@ -179,3 +179,29 @@ Preparación futura sugerida: distinguir dato de negocio propio, contenido Googl
 Preguntas concretas para decidir: ¿conservar rating/horarios externos en la ficha?, ¿priorizar datos propios sobre cobertura inmediata?, ¿aceptar UI Kit o un cambio de mapa?, ¿qué presupuesto y tiempo de curación hay? El permiso de ubicación del piloto es independiente: coordenadas del dispositivo bajo demanda, nunca adjuntadas a backend/modelo.
 
 **Resultado de la auditoría:** conteos reales y limitaciones de procedencia documentados; políticas/alternativas enlazadas; cero cambios en producción. La decisión queda con el responsable.
+
+## 9. Actualización 2026-11-29 — riesgo abierto: Google en un directorio
+
+**Decisión del 2026-11-29.** El responsable eligió la opción B ([ADR-012](../architecture/ADR-012-datos-propios-sin-google.md),
+aceptado): datos propios y Google solo como pista.
+
+**El riesgo.** Al leer el §3.2.3 de los términos de Maps Platform, el responsable encontró que el apartado (d)(iii) prohíbe
+«use the Google Maps Core Services in a listings or directory service». CeliacMap es un directorio, así que el riesgo
+alcanza al **uso** de Google, no solo a guardar sus datos:
+
+- el descubrimiento con Places (Search);
+- Find Place en Social / Web / Suggestion;
+- los Details del Updater;
+- las reseñas en memoria del Validator;
+- el mapa nativo de Google que proponía [ADR-013](../architecture/ADR-013-app-tiendas-mapa-google.md).
+
+**Los demás apartados.** (a)(iii) («copy and save business names, addresses, or user reviews»), (c) («create content based
+on Google Maps Content») y (e) («display or use Places content on a non-Google Map») confirman lo que esta auditoría ya
+señalaba.
+
+**Estado: riesgo abierto.**
+- El pipeline mensual sigue usando Places.
+- T5 está en pausa.
+- La evaluación de alternativas está en [`EVAL-descubrimiento-y-mapa-app.md`](../plans/EVAL-descubrimiento-y-mapa-app.md):
+  descubrimiento sin Google y mapa de la app con MapLibre + OSM.
+- Detalle de las cláusulas en [`licencias-geocodificacion.md`](licencias-geocodificacion.md) §5.

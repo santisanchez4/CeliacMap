@@ -29,8 +29,11 @@ algo no se pudo confirmar, se dice.
     ningún automático.
   - Sigue un riesgo residual: el nombre de Google en memoria para buscar en OSM, y el punto guardado como referencia durante
     el backfill.
-  - El texto literal del §3.2.3 de los términos de Google Maps Platform **no se pudo leer en esta sesión**: hay que
-    verificarlo a mano (§6).
+  - **L1 cerrado (2026-11-29).** El responsable leyó el §3.2.3 de los términos de Maps Platform (§5).
+    - El apartado (d)(iii) prohíbe usar los Core Services en un servicio de listados o directorio, y CeliacMap es un
+      directorio.
+    - Eso pone en riesgo el descubrimiento con Places (T5, en pausa) y el mapa de Google en la app (ADR-013).
+    - **Riesgo abierto.**
 
 ## 2. Nominatim — política de uso
 
@@ -142,31 +145,55 @@ usos en memoria de contenido de Google:
 | Estado de cierre de Google | Updater (C2) | En memoria: descarta el lugar con una nota y no copia datos |
 | Reseñas en memoria | Validator (C3) | Pasan al modelo y no se guardan |
 
-**Términos de Google consultados**
-- La [auditoría del 2026-10-02](auditoria-datos-google.md) §6 leyó los términos generales (§§3.2.2 y 3.2.3) y las
-  condiciones específicas (§14, Places): limitan la extracción, el caché, el uso junto a un mapa que no es de Google y la
-  creación de contenido a partir del contenido de Google.
-- En esta sesión, la página de los términos de Maps Platform no se pudo leer (se arma con JavaScript), así que **no se citan
-  aquí textualmente**.
-- Los términos para usuarios finales de Google Maps (<https://www.google.com/help/terms_maps/>, otro contrato) prohíben
-  usar Google Maps para crear o ampliar otro conjunto de datos cartográficos, «such as a navigation dataset or business
-  listings database», para un servicio que sustituya a Google Maps.
-- Si el §3.2.3 de Maps Platform tiene una cláusula equivalente, descubrir con Google y guardar un catálogo propio de negocios
-  (el núcleo de ADR-012) cae en esa zona, aunque solo se guarde `external_id`.
+**Términos de Google Maps Platform, §3.2.3 (L1 cerrado el 2026-11-29)**
 
-**Acción pendiente del responsable (antes de T5)**
-1. Abrir en el navegador <https://cloud.google.com/maps-platform/terms> y <https://cloud.google.com/maps-platform/terms/maps-service-terms>.
-2. Copiar el texto vigente de §3.2.3 y de la sección de Places a este documento.
-3. Decidir si el descubrimiento por Google (Search + resolvedor) sigue igual, si se reduce a fuentes propias (Social, Web,
-   comunidad, registros oficiales) o si va a una consulta legal.
+El responsable leyó en el navegador <https://cloud.google.com/maps-platform/terms>, §3.2.3 («Restrictions Against Misusing
+the Services»). La página no se pudo leer con la herramienta de esta sesión. Los apartados relevantes, con las frases
+citadas por él:
 
-El resto del plan no depende de esto. La medición, el esquema, la limpieza y la ficha sin rating siguen adelante.
+| Apartado | Qué prohíbe | A qué parte de CeliacMap toca |
+|---|---|---|
+| (a)(iii) | «copy and save business names, addresses, or user reviews» | Lo que hoy guarda `places` (nombre, dirección) y `reviews` cuando salen de Google. ADR-012 lo resuelve dejando solo `external_id` |
+| (c) | «create content based on Google Maps Content» | El catálogo propio armado a partir de lo que Google devuelve. Toca el nombre en memoria para buscar en OSM y el punto guardado como referencia del backfill (tabla de arriba) |
+| (d)(iii) | «use the Google Maps Core Services in a listings or directory service» | **CeliacMap es un directorio.** Alcanza a cualquier uso de Google dentro del producto, guarde o no datos: el descubrimiento con Places (Search, T5), Find Place en Social / Web / Suggestion / IM, los Details del Updater (señales de cierre), las reseñas en memoria del Validator, y el mapa nativo de Google en la app (ADR-013) |
+| (e) | «display or use Places content on a non-Google Map» | El mapa web Leaflet/CARTO con datos de Places: lo resuelve ADR-012 |
+
+**Qué cambia**
+
+- ADR-012 resuelve (a)(iii) y (e) al dejar solo `external_id` y datos propios.
+- No resuelve (d)(iii): ese apartado prohíbe el **uso** de los Core Services en un directorio, no solo guardar sus datos.
+  Que Places y el SDK nativo de Maps sean «Core Services» depende de la lista de servicios de Google (Services Summary):
+  falta confirmarlo.
+
+**Hoy en producción**
+
+- El pipeline mensual (`agents-monthly.yml`, el día 1 a las 09:00 UTC; el próximo, el 2026-12-01) sigue usando Places:
+  Text Search en Search, Find Place en Social, Details en Updater.
+- `suggestions-weekly.yml` (los lunes) usa Find Place para ubicar las sugerencias.
+- La medición de T1 no usó Google.
+- Apagar o reducir esos usos es una decisión del responsable, pendiente de la evaluación de alternativas
+  ([`EVAL-descubrimiento-y-mapa-app.md`](../plans/EVAL-descubrimiento-y-mapa-app.md)).
+
+**Decisiones del 2026-11-29**
+
+1. T5 (Search → pistas con Places) queda **en pausa**.
+2. T3, T4 y T9 siguen: no dependen de Google.
+3. Antes del plan de ADR-013 se evalúan dos alternativas:
+   - descubrimiento sin Google;
+   - mapa de la app con MapLibre y tiles basados en OSM.
+4. ADR-012 y ADR-013 no se tocan hasta esa decisión.
+
+**Otro contrato**
+
+- Los términos para usuarios finales de Google Maps (<https://www.google.com/help/terms_maps/>) prohíben de forma parecida
+  crear o ampliar «a navigation dataset or business listings database» con Google Maps.
 
 ## 6. Pendientes
 
 | # | Qué | Cuándo |
 |---|---|---|
-| L1 | Texto literal de los términos de Maps Platform §3.2.3 y §Places, y decisión sobre el descubrimiento por Google | Antes de T5 |
+| L1 | ~~Texto de los términos de Maps Platform §3.2.3~~ **Cerrado el 2026-11-29**: lo leyó el responsable (§5). Queda el **riesgo abierto (d)(iii)**: pendiente decidir el descubrimiento y el mapa de la app con la evaluación de alternativas | Antes de retomar T5 y antes del plan de ADR-013 |
+| L1b | Confirmar en la lista de servicios de Google (Services Summary) que Places y el SDK nativo de Maps son «Core Services» | Con la evaluación |
 | L2 | Licencia de Datos Abiertos de Uruguay: versión y atribución exigida | Antes de T10 |
 | L3 | Ritmo de 4 pedidos/min (15 s) y tope por corrida para los jobs recurrentes de Nominatim | T4 / T5 |
 | L4 | Línea «Ubicaciones: © colaboradores de OpenStreetMap (ODbL)» en el pie y en la metodología | T9 o T10, antes de que se publique la primera coordenada OSM |
