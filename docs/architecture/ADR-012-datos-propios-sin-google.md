@@ -53,6 +53,23 @@ problema de licencia del contenido.
    migración cambia de dónde salen los datos de contacto y ubicación, no qué lugares se aprueban. Un lugar que no logra una
    coordenada confiable queda fuera del mapa hasta resolverla, con nota `CORRECCIÓN MANUAL` y sin `DELETE`.
 
+## Aclaraciones del plan (2026-11-29)
+
+El responsable resolvió al aprobar el [plan](../plans/PLAN-datos-propios.md). El estado sigue **Propuesto**.
+
+- **Candidatos de Search:** como `places.name/lat/lng` son NOT NULL, Search guarda solo la pista (`external_id` + consulta)
+  en una tabla server-only `discovery_leads`. La fila en `places` se crea recién con nombre, dirección y coordenada de fuente
+  propia.
+- **Cierres (punto 4):** el Updater sigue pasando a `discarded` un lugar que Google marca cerrado definitivamente. Usa ese
+  estado solo en memoria, no copia datos y lo avisa en el digest. Las demás señales (nombre, dirección, mudanza) van a
+  `agent_log` sin los valores nuevos.
+- **Reseñas (punto 4):** el Validator las pide en memoria con un tope por corrida y le pasa al modelo el mismo bloque que
+  hoy. El RUBRIC no cambia.
+- **Filas no aprobadas (Fase 4):** se quita el NOT NULL de `name/lat/lng` con un CHECK por `status` y se pone en NULL su
+  contenido de Google, sin `DELETE`.
+- **Enlace externo (punto 3):** «Ver en Google Maps» es un Maps URL de búsqueda armado con nombre, dirección y ciudad
+  propios, sin `external_id`.
+
 ## Consecuencias positivas
 
 La base pasa a ser de CeliacMap: se puede mostrar en cualquier mapa, usar sin conexión, mostrar en la app y licenciar en el
