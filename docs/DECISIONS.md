@@ -5394,6 +5394,24 @@ Cambios en `RESPONDER_PROMPT` (y en `index.ts` / `barrios.ts` para lo que necesi
 **Desplegado el 2026-11-21 como `chat` v30** (`db/checks/2026-11-21-chat-v30-deploy.md`): la batería de jailbreak dio 37/37,
 0 rupturas, y la limpieza volvió a la línea base. Este cambio de prompt reinicia el conteo del soft-launch. Quedan para cuando responda la ACA: el nombre de la etiqueta del 100% y la mención de la ACA.
 
+### Datos propios y app en tiendas, propuestos (2026-11-29)
+
+**Qué se decidió (solo documentación, sin código ni cambios en producción).**
+- [ADR-012](architecture/ADR-012-datos-propios-sin-google.md): el responsable elige la opción B de la
+  [auditoría Google](legal/auditoria-datos-google.md). Google queda solo para descubrir candidatos; de Google se guarda
+  únicamente `external_id`; cada campo público necesita fuente propia; rating y cantidad de reseñas salen de la ficha, el
+  ranking y el chat; coordenadas re-geocodificadas con fuentes de licencia compatible. Migración en cuatro fases, la
+  primera solo de medición.
+- [ADR-013](architecture/ADR-013-app-tiendas-mapa-google.md): app pública en Play y App Store, gratis y sin cuentas,
+  Uruguay primero. Se mantiene Capacitor (una sola interfaz, ADR-010) y la app usa Google Maps nativo con
+  `@capacitor/google-maps` detrás de un adaptador; la web sigue con Leaflet/CARTO. Se descartó reescribir en Expo.
+  No se publica en tiendas hasta completar ADR-012.
+- La etiqueta y el texto público no cambian: sin «sin TACC», «seguro», «verificado» ni «validado».
+
+**Dónde quedó.** Ambos ADRs en estado Propuesto. Prompt para planificarlos en Claude Code (Plan Mode):
+[`docs/plans/PROMPT-plan-mode-adr-012-013.md`](plans/PROMPT-plan-mode-adr-012-013.md). Los planes
+(`PLAN-datos-propios.md`, `PLAN-app-tiendas.md`) se escriben en la próxima sesión.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
