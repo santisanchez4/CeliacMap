@@ -298,8 +298,6 @@ export const PLACES_SELECT_FIELDS = [
   "country",
   "category",
   "safety_level",
-  "rating",
-  "user_ratings_total",
   "opening_hours",
   "website",
   "phone",
@@ -366,7 +364,8 @@ export function buildPlacesSearchUrl(supabaseUrl: string, params: PlacesQueryPar
   if (params.category) parts.push(`category=eq.${encodeURIComponent(params.category)}`);
   if (params.texto_libre) parts.push(`name=ilike.*${encodeURIComponent(params.texto_libre)}*`);
   if (params.nivel === "100") parts.push("safety_level=eq.gluten_free_100");
-  parts.push("order=vote_count.desc,rating.desc.nullslast,name.asc");
+  // No Google rating (ADR-012): community votes, then the name, like the public ranking.
+  parts.push("order=vote_count.desc,name.asc");
   parts.push(`limit=${params.limit ?? PLACES_SEARCH_LIMIT}`);
   return `${supabaseUrl}/rest/v1/places?${parts.join("&")}`;
 }

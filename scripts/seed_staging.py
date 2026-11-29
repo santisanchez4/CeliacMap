@@ -31,7 +31,7 @@ from scripts.staging_guard import (
 
 PUBLIC_COLUMNS = (
     "id", "name", "lat", "lng", "category", "country", "city", "region", "address", "safety_level", "status",
-    "source", "phone", "website", "opening_hours", "social_url", "rating", "user_ratings_total", "vote_count",
+    "source", "phone", "website", "opening_hours", "social_url", "vote_count",
     "community_warning_at",
 )
 PAGE = 500

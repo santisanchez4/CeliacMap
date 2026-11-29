@@ -51,11 +51,9 @@
       social: { es: "Redes sociales", en: "Social media" },
       visit: { es: "Visitar sitio", en: "Visit website" },
       report: { es: "Reportar un error", en: "Report an error" },
-      reviews: { es: "reseñas", en: "reviews" },
       vote: { es: "Votar", en: "Vote" }
     },
     source: {
-      google_places: { es: "Datos de Google", en: "Google data" },
       social: { es: "Encontrado en redes sociales", en: "Found on social media" },
       manual: { es: "Lugar curado", en: "Curated place" },
       user: { es: "Sugerido por la comunidad", en: "Community suggested" }
@@ -353,11 +351,6 @@
   var panelClose = document.getElementById("place-panel-close");
   var panelAvailable = !!(panelEl && panelBody);
 
-  function stars(rating) {
-    var full = Math.max(0, Math.min(5, Math.round(rating)));
-    return "★★★★★".slice(0, full) + "☆☆☆☆☆".slice(0, 5 - full);
-  }
-
   // Inline SVGs (themeable via currentColor) — no icon library.
   var ICONS = {
     phone:
@@ -408,8 +401,13 @@
     );
   }
 
-  // Renders only the fields present on the row, so phone/hours/website/social/
-  // rating light up automatically once those columns exist and are populated.
+  // A Maps URLs search built only from our own fields (name, address, city): no key and no Google place id (ADR-012).
+  function googleMapsSearchUrl(p) {
+    var query = [p.name, p.address, p.city].filter(function (s) { return s; }).join(" ");
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+  }
+
+  // Renders only the fields present on the row. No Google rating (ADR-012): the community signal is the vote.
   function panelHtml(p) {
     var l = lang();
     var cat = (LABELS.category[p.category] && LABELS.category[p.category][l]) || p.category;
@@ -423,22 +421,13 @@
     html += '<a class="pp-directions" href="https://www.google.com/maps/dir/?api=1&amp;destination=' +
       encodeURIComponent(p.lat + ',' + p.lng) + '" target="_blank" rel="noopener noreferrer">' +
       tr('Cómo llegar ↗', 'Get directions ↗') + '</a>';
+    html += '<a class="pp-directions pp-gmaps" href="' + esc(googleMapsSearchUrl(p)) +
+      '" target="_blank" rel="noopener noreferrer">' + tr('Ver en Google Maps ↗', 'View on Google Maps ↗') + '</a>';
 
     html += '<div class="pp-badges">' +
       '<span class="pp-badge pp-badge--cat">' + esc(cat) + "</span>" +
       '<span class="pp-badge ' + safetyBadgeClass(p.safety_level) + '">' + esc(saf) + "</span>" +
       "</div>" + levelNoteHtml(p) + warningHtml(p);
-
-    if (typeof p.rating === "number" && p.rating > 0) {
-      var num = p.rating.toFixed(1);
-      var count =
-        typeof p.user_ratings_total === "number"
-          ? ' <span class="pp-rating-count">(' + p.user_ratings_total + " " + esc(P.reviews[l]) + ")</span>"
-          : "";
-      html += '<div class="pp-rating" aria-label="' + num + '/5">' +
-        '<span class="pp-stars">' + stars(p.rating) + "</span>" +
-        '<span class="pp-rating-num">' + num + "</span>" + count + "</div>";
-    }
 
     html += '<div class="pp-fields">';
     if (p.phone) {
@@ -1363,7 +1352,7 @@
   var url =
     cfg.SUPABASE_URL.replace(/\/+$/, "") +
     "/rest/v1/places?select=id,name,lat,lng,category,city,safety_level,address,source," +
-    "phone,website,opening_hours,social_url,rating,user_ratings_total,community_warning_at" +
+    "phone,website,opening_hours,social_url,community_warning_at" +
     "&status=eq.approved&order=name.asc,id.asc";
 
   function fetchAllPlaces(start, collected) {

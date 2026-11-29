@@ -826,9 +826,11 @@ alter table public.discovery_leads enable row level security;
 revoke all on public.places from anon, authenticated;
 grant select (
   id, name, lat, lng, category, country, city, region, address, safety_level, status, source,
-  phone, website, opening_hours, social_url, rating, user_ratings_total, vote_count,
+  phone, website, opening_hours, social_url, vote_count,
   community_warning_at
 ) on public.places to anon, authenticated;
+-- rating / user_ratings_total left the grant on 2026-11-29 (ADR-012: Google Places content is not published;
+-- db/migrations/2026-11-29-places-grant-without-rating.sql). The columns stay until T12 drops them.
 -- PLACES-PUBLIC-COLUMNS-END
 -- agent_log is server-only: make sure public roles cannot touch it.
 revoke all on public.agent_log from anon, authenticated;

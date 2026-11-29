@@ -619,3 +619,28 @@ Deno.test("Top 3 names open their map place", async () => {
   await f.click('.mt3-name[data-map-place="AR0"]');
   assert.equal(selected, "AR0");
 });
+
+// ADR-012: no Google rating on the detail, and the link to Google Maps is a search built from our own fields only.
+Deno.test("the place detail has no Google rating and links to a Google Maps search of its own name and city", async () => {
+  const f = await fixture();
+  const body = f.document.getElementById("place-panel-body");
+  f.document.dispatchEvent(new f.window.CustomEvent("celiacmap:open-place", { detail: { id: "place-0" } }));
+  assert.equal(body.querySelector(".pp-rating"), null);
+  const link = body.querySelector("a.pp-gmaps");
+  assert.ok(link, "the Google Maps link");
+  const href = link.getAttribute("href");
+  assert.ok(href.startsWith("https://www.google.com/maps/search/?api=1&query="), href);
+  assert.equal(decodeURIComponent(href.split("query=")[1]), "Place 00 Montevideo");
+  assert.doesNotMatch(href, /place_id|query_place_id/);
+  assert.equal(link.getAttribute("target"), "_blank");
+  assert.match(link.getAttribute("rel"), /noopener/);
+  assert.match(link.textContent, /^Ver en Google Maps/);
+  f.document.documentElement.setAttribute("lang", "en");
+  f.document.dispatchEvent(new f.window.CustomEvent("celiacmap:open-place", { detail: { id: "place-0" } }));
+  assert.match(body.querySelector("a.pp-gmaps").textContent, /^View on Google Maps/);
+
+  const map = await Deno.readTextFile("js/map.js");
+  assert.doesNotMatch(map, /\brating[,.]|user_ratings_total|Datos de Google/);
+  assert.doesNotMatch(await Deno.readTextFile("js/ranking.js"), /\brating[,.]/);
+  assert.doesNotMatch(await Deno.readTextFile("css/styles.css"), /\.pp-rating|\.pp-stars/);
+});
