@@ -321,6 +321,17 @@ Si se invierte, el frontend anterior recibe 401.
 **Bucket M:** tandas por región, con `review_queue` / `review_leads` y la nota `CORRECCIÓN MANUAL: dirección corregida`
 (frase de solo datos, que no protege).
 
+**Dirección de un post de la cuenta oficial (decidido 2026-11-29):** cuenta como fuente propia de tipo `negocio`.
+- **Alcance:** lugares `source=social` con evidencia **atribuible**: una fila de `place_evidence` que no empieza con
+  `UNATTRIBUTED_ROW_PREFIX` y cuyo autor es la cuenta oficial del negocio.
+- **Cuenta oficial:** la del propio lugar (`social_url`), o una a la que enlaza su sitio. Es la misma regla del evidence
+  finder.
+- **Qué se usa:** la dirección que aparece en ese texto. Se geocodifica con OSM y se registra con la URL del post en
+  `place_field_sources`.
+- **Lo que nunca cuenta:** un post sin autor verificado, o el texto de Google Find Place.
+- **Medición:** estos lugares no figuran como P en la Fase 1 (`measure_own_data` no lee esa evidencia). T10 los suma antes de
+  armar los lotes.
+
 ### T10b — Contacto (teléfono, sitio, horarios, redes), antes de T12
 
 1. **Confirmación con fuentes propias.**
