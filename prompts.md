@@ -2639,3 +2639,30 @@ base.
 - Dos archivos SQL de solo lectura en `db/checks/`.
 - Dry-run con 417 lugares: hasta 1.251 pedidos, unos 23 minutos, 0 USD.
 - Sin llamadas a modelos, a Google ni a Nominatim. Sin cambios en la base.
+
+## 47. Medición de la Fase 1, decisiones y T2 — licencias (2026-11-29)
+
+**Pedidos del responsable.**
+1. «Dale» para los dos SQL de solo lectura; ver sus resultados y repetir el dry-run con la cifra real (378).
+2. «Dale» para `python -m scripts.measure_own_data --max-calls 1200`. Ver P / A / M por variante, las tasas de match, los POI
+   distintos, el histograma y los conteos por país y por departamento de Uruguay.
+3. Anotar que la dirección de un post de la cuenta oficial cuenta como fuente `negocio`.
+4. Decisiones sobre la medición:
+   - variante sin punto en T2;
+   - umbrales de 50 / 200 m, y más de 500 m siempre a M;
+   - Uruguay primero en T10 / T10b;
+   - opción para ADR-013: Uruguay depende solo de sus lugares;
+   - borrar la rama mergeada.
+5. Seguir con T2.
+
+**Resultado.** Resumen versionado en `db/checks/2026-11-own-data-phase1.md` (PR #75). Para T2, `docs/legal/licencias-geocodificacion.md`
+se armó con las fuentes oficiales leídas ese día:
+- la política de Nominatim;
+- la página de copyright de OSM, las guías de atribución y la de geocodificación de la OSMF;
+- la página de la importación de AGESIC en la wiki de OSM;
+- los términos de uso de la IDE.
+
+Los términos de Google Maps Platform no se pudieron leer (página armada con JavaScript); quedan como pendiente L1.
+El plan se actualizó con las decisiones (§3.2, §5, §6, §8, §12).
+
+Sin llamadas a modelos ni a Google. Sin cambios en la base.

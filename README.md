@@ -341,6 +341,8 @@ serif display headings over a clean sans body, and generous spacing.
 - **Places:** Google Places (search, details and reviews; reviews are server-only and purged after 30 days) and public
   pages, as described in [Architecture](#architecture) and [`docs/legal/auditoria-datos-google.md`](docs/legal/auditoria-datos-google.md).
 - **Map tiles:** © OpenStreetMap contributors, © CARTO (credited on the map).
+- **Own locations (ADR-012, in progress):** geocoded with Nominatim / OpenStreetMap (ODbL), which includes Uruguay's AGESIC
+  address points. Usage policy, licence and attribution: [`docs/legal/licencias-geocodificacion.md`](docs/legal/licencias-geocodificacion.md).
 - **Barrio boundaries the assistant uses** (`supabase/functions/chat/barrios_data.ts`, built by
   `scripts/build_barrios.py`, simplified to 10 m and rounded; credited in the site footer):
   - Montevideo: «Barrios de Montevideo según INE», Servicio de Geomática, Intendencia de Montevideo, origin Instituto
