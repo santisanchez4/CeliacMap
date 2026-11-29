@@ -172,6 +172,23 @@ class SupabaseClient:
         )
         return res.data or []
 
+    def fetch_all_rows(
+        self, table: str, columns: str, *, eq: dict[str, Any] | None = None, page_size: int = 1000
+    ) -> list[dict]:
+        """Every row of ``table`` (READ-ONLY), in pages of ``page_size`` ordered by id: PostgREST returns at most 1000
+        rows per request. Used by measurement scripts that must see the whole set, not a capped sample."""
+        rows: list[dict] = []
+        offset = 0
+        while True:
+            q = self._db.table(table).select(columns)
+            for column, value in (eq or {}).items():
+                q = q.eq(column, value)
+            page = q.order("id").range(offset, offset + page_size - 1).execute().data or []
+            rows.extend(page)
+            if len(page) < page_size:
+                return rows
+            offset += page_size
+
     def fetch_place_by_id(self, place_id: str) -> dict | None:
         res = (
             self._db.table("places")

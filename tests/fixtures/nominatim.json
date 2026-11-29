@@ -1,0 +1,50 @@
+{
+  "poi_ramona": [
+    {"place_id": 101, "osm_type": "node", "osm_id": 5551, "lat": "-34.9058", "lon": "-56.1913",
+     "category": "amenity", "type": "cafe", "place_rank": 30, "addresstype": "amenity", "name": "Ramona",
+     "display_name": "Ramona, 1234, Avenida 18 de Julio, Centro, Montevideo, 11100, Uruguay",
+     "address": {"amenity": "Ramona", "house_number": "1234", "road": "Avenida 18 de Julio", "suburb": "Centro",
+                 "city": "Montevideo", "state": "Montevideo", "postcode": "11100", "country": "Uruguay", "country_code": "uy"}}
+  ],
+  "poi_other_name_then_road": [
+    {"place_id": 102, "osm_type": "node", "osm_id": 5552, "lat": "-34.9059", "lon": "-56.1914",
+     "category": "amenity", "type": "restaurant", "addresstype": "amenity", "name": "Parrilla El Gaucho",
+     "address": {"road": "Avenida 18 de Julio", "city": "Montevideo", "state": "Montevideo", "country": "Uruguay"}},
+    {"place_id": 103, "osm_type": "way", "osm_id": 7001, "lat": "-34.9060", "lon": "-56.1900",
+     "category": "highway", "type": "primary", "addresstype": "road", "name": "Ramona Street",
+     "address": {"road": "Ramona Street", "city": "Montevideo", "state": "Montevideo", "country": "Uruguay"}}
+  ],
+  "poi_nameless": [
+    {"place_id": 104, "osm_type": "node", "osm_id": 5553, "lat": "-34.9", "lon": "-56.19",
+     "category": "shop", "type": "bakery", "addresstype": "shop", "name": "",
+     "address": {"city": "Montevideo", "state": "Montevideo", "country": "Uruguay"}}
+  ],
+  "house_fray_bentos": [
+    {"place_id": 201, "osm_type": "node", "osm_id": 9001, "lat": "-33.1153995", "lon": "-58.3133631",
+     "category": "place", "type": "house", "addresstype": "place", "name": "",
+     "address": {"house_number": "1125", "road": "18 de Julio", "city": "Fray Bentos", "state": "Río Negro",
+                 "postcode": "65000", "country": "Uruguay", "country_code": "uy"}}
+  ],
+  "road_only": [
+    {"place_id": 202, "osm_type": "way", "osm_id": 9002, "lat": "-33.1180", "lon": "-58.3100",
+     "category": "highway", "type": "residential", "addresstype": "road", "name": "18 de Julio",
+     "address": {"road": "18 de Julio", "city": "Fray Bentos", "state": "Río Negro", "country": "Uruguay"}}
+  ],
+  "city_only": [
+    {"place_id": 203, "osm_type": "relation", "osm_id": 9003, "lat": "-33.12", "lon": "-58.30",
+     "category": "boundary", "type": "administrative", "addresstype": "city", "name": "Fray Bentos",
+     "address": {"city": "Fray Bentos", "state": "Río Negro", "country": "Uruguay"}}
+  ],
+  "house_caba": [
+    {"place_id": 301, "osm_type": "node", "osm_id": 9101, "lat": "-34.5889", "lon": "-58.4306",
+     "category": "place", "type": "house", "addresstype": "place",
+     "address": {"house_number": "4500", "road": "Avenida Santa Fe", "suburb": "Palermo", "city": "Buenos Aires",
+                 "state": "Ciudad Autónoma de Buenos Aires", "postcode": "C1425", "country": "Argentina", "country_code": "ar"}}
+  ],
+  "house_cordoba": [
+    {"place_id": 302, "osm_type": "node", "osm_id": 9102, "lat": "-31.4167", "lon": "-64.1833",
+     "category": "place", "type": "house", "addresstype": "place",
+     "address": {"house_number": "250", "road": "Obispo Trejo", "city": "Córdoba", "state": "Córdoba",
+                 "postcode": "X5000", "country": "Argentina", "country_code": "ar"}}
+  ]
+}

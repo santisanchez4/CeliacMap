@@ -5442,6 +5442,9 @@ no hay código ni cambios en la base. ADR-012 sigue Propuesto, con una sección 
 
 **Dónde quedó.**
 - Próxima tarea: T1, la medición. Comando literal en el plan, que no se corre sin «dale».
+- **ADR-012 aceptado el 2026-11-29** por el responsable, después del merge del PR #73. T1 (rama `feat/own-data-measure`)
+  implementa la medición: `agents/clients/geocoder.py`, `scripts/measure_own_data.py` y el SQL de `db/checks/`. La corrida
+  real espera el «dale».
 - El plan de ADR-013 espera la aprobación del responsable.
 
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
