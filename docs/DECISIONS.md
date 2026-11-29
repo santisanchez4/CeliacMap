@@ -5541,6 +5541,25 @@ El mapa dejó de mostrar el rating de Google (T9, PR #80). La §3.6 ya no nombra
 lugares (`docs/legal/politica-de-privacidad.md` primero, después `privacidad.html`). Cambio menor, sin aviso previo (§11).
 Términos de uso sigue en la 1.1.1. Fuentes, Google y reseñas se actualizan al cierre de ADR-012 (T12).
 
+### T3 en producción y T9 en staging (2026-11-29)
+
+**Contexto.** Staging estaba pausado por inactividad. El responsable lo reactivó y dio el «dale».
+
+**T3, esquema de procedencia.**
+1. Staging: dry-run y después `--apply` de `db/migrations/2026-11-29-own-data-provenance.sql`.
+2. Producción: ensayo con rollback, que dio **«OWN-DATA PASSED»** con los once checks en verde.
+3. Producción: la migración.
+4. Verificación de solo lectura:
+   - 2 tablas con RLS y la columna `location_source`;
+   - 0 privilegios para anon / authenticated, 0 filas y 378 aprobados de 1.502 filas, sin cambios;
+   - en vivo con la anon key: `place_field_sources`, `discovery_leads` y `places.location_source` dan 401 / 42501, y la
+     lectura pública de `places` da 200.
+
+**T9, grant sin rating.**
+- `chat` v31 desplegado: `verify_jwt=false` y la fuente igual a `HEAD`.
+- La migración del grant quedó aplicada en staging (anon lee 18 columnas, sin `rating` ni `user_ratings_total`).
+- **Producción espera** el APK nuevo del responsable: el 0.1.0 todavía pide esas columnas.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
