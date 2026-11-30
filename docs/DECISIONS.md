@@ -5600,6 +5600,44 @@ mitigaciones de la carga en redes lentas. ADR-012 y ADR-013 no se tocan.
 - los gestos de dos dedos;
 - borrar `spike/maplibre/data/` (3,7 GB) cuando lo diga el responsable.
 
+### Decisiones de la prueba MapLibre, T9 en producción y plan de ADR-013 (2026-11-29)
+
+**Decisiones del responsable sobre la prueba (PR #85)**
+1. **App:** MapLibre + PMTiles. **Web:** sigue con Leaflet + CARTO; el cambio se decide con la medición de carga diferida.
+2. **Sin mapa offline en la v1.** El APK no trae mapas y pide los mosaicos a un `.pmtiles` publicado, así que no hace falta
+   el lector nativo por rangos. Solo los lugares y fichas quedan en el teléfono, sin tocar la regla del service worker.
+3. **Estilo:** sin la capa `landcover` (un crédito menos, ESA WorldCover). El crédito del mapa es «Protomaps ©
+   OpenStreetMap», con enlace a `openstreetmap.org/copyright`.
+4. **Q5 (estilo):** lo juzga el responsable con las capturas.
+5. **Corridas con el emulador abierto** (21:04–21:20): solo coincidió un primer intento que no dio resultado y no se usó.
+   No hubo corridas que repetir.
+6. **`spike/maplibre/data/`:** queda hasta la prueba con un teléfono prestado.
+
+**Carga diferida en la web.** [Informe](../db/checks/2026-11-29-spike-maplibre-carga-diferida.md), con Slow 4G, CPU 4x y
+6x, 5 corridas por combinación:
+- cargar MapLibre al aparecer el mapa baja la carga de la página de 4,2 s a 1,4 s;
+- pero quien llega al mapa lo ve vacío **8,3–8,5 s**; con Leaflet, 0 s;
+- precargarlo en segundo plano lo baja a ~3 s solo si la persona tarda 5 s en llegar.
+
+**Recomendación:** la web sigue con Leaflet.
+
+**T9 en producción.** Con el «dale» del responsable, después de que probó el APK nuevo en el emulador:
+- se aplicó `db/migrations/2026-11-29-places-grant-without-rating.sql`;
+- verificación de solo lectura:
+  - anon y authenticated, 18 columnas sin `rating` ni `user_ratings_total`;
+  - con la clave anónima, pedir esas columnas da 401 / 42501;
+  - la lectura del mapa y la del ranking dan 200, con 378 aprobados.
+
+**Plan de ADR-013.** [`PLAN-app-tiendas.md`](plans/PLAN-app-tiendas.md), para revisión, sin código:
+- `app.html` a pantalla completa con barra inferior y hoja inferior;
+- pines por forma;
+- mosaicos en Cloudflare R2;
+- lugares guardados en IndexedDB;
+- propuesta de punto azul continuo solo con el mapa visible (regla, tests y política, sin aplicar);
+- publicación de Uruguay al terminar ADR-012 para Uruguay.
+
+Decisiones abiertas: D1–D8. ADR-013 no se modificó: los cambios propuestos están en el §2 del plan.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

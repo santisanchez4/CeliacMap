@@ -1,7 +1,8 @@
 # Prueba de MapLibre + PMTiles — diseño (web y app)
 
 **Fecha:** 2026-11-29. **Estado:** corrida el 2026-11-29 con [CHR], [EMU] y [PC]; falta [REAL]. Informe:
-[`db/checks/2026-11-29-spike-maplibre.md`](../../db/checks/2026-11-29-spike-maplibre.md).
+[`db/checks/2026-11-29-spike-maplibre.md`](../../db/checks/2026-11-29-spike-maplibre.md). Carga diferida en la web:
+[`db/checks/2026-11-29-spike-maplibre-carga-diferida.md`](../../db/checks/2026-11-29-spike-maplibre-carga-diferida.md).
 **Decide:** la recomendación B.6 de la [evaluación](EVAL-descubrimiento-y-mapa-app.md), un solo mapa con MapLibre + PMTiles en
 la web y en la app, y el mapa de la app de ADR-013.
 **Límite de hardware:** no hay un Android físico. Se usa el emulador `CeliacMap_Pixel` y Chrome de escritorio con modo

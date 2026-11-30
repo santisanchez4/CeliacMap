@@ -2755,3 +2755,34 @@ Sobre el emulador quedaron las dos opciones sin elegir. Como el AVD seguía con 
   `landcover`.
 - **Corrección durante la prueba:** el recorrido de Leaflet iba un nivel más alejado (256 contra 512 px), así que se
   repitieron sus 20 corridas.
+
+## 52. Decisiones de la prueba, T9 en producción, carga diferida y plan de ADR-013 (2026-11-29)
+
+**Pedido del responsable** (resumen; mergeó el PR #85):
+1. App con MapLibre + PMTiles. La web sigue con Leaflet + CARTO hasta medir la carga de MapLibre solo cuando el mapa aparece
+   en pantalla (Slow 4G, CPU 4x / 6x).
+2. Sin mapa offline en la v1: el APK pide el mapa por partes al PMTiles publicado. Solo los lugares y fichas se guardan en
+   el teléfono, respetando la regla del service worker.
+3. Sacar la capa `landcover`. Crédito «Protomaps © OpenStreetMap» con enlace a `openstreetmap.org/copyright`.
+4. El estilo (Q5) lo juzga él.
+5. Revisar si alguna corrida coincidió con el emulador abierto (21:04–21:20) y repetirla.
+6. `spike/maplibre/data/` queda hasta el teléfono prestado.
+7. «Dale» para la migración de T9 en producción y la verificación de solo lectura.
+8. El plan de ADR-013, solo plan, con requisitos de experiencia (referencia iOverlander y Park4night, sin copiar su
+   estilo):
+   - mapa a pantalla completa en Uruguay;
+   - dos pines por forma;
+   - botones flotantes, hoja inferior y barra Mapa · Lista · Sugerir · Más;
+   - ubicación solo en uso, pedida al tocar;
+   - propuesta de punto azul continuo solo con el mapa visible (regla, tests y política, sin aplicar);
+   - sin publicidad;
+   - offline como mejora futura;
+   - la opción del §12 del plan de ADR-012.
+
+**Resultado.**
+- **T9:** aplicado en producción y verificado.
+- **Carga diferida:** `db/checks/2026-11-29-spike-maplibre-carga-diferida.md`. Al aparecer, el mapa se ve vacío 8,3–8,5 s;
+  con Leaflet, 0 s. Recomendación: la web sigue con Leaflet.
+- **Corridas con el emulador:** solo coincidió un intento descartado; no hubo que repetir nada.
+- **Spike:** `landcover` fuera del estilo (rama del spike).
+- **Plan:** `docs/plans/PLAN-app-tiendas.md`, con las decisiones abiertas D1–D8.
