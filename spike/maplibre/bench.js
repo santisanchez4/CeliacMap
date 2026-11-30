@@ -86,7 +86,8 @@
       heap_mb_after_load: window.__heapAfterLoad,
       ua: navigator.userAgent,
       dpr: window.devicePixelRatio,
-      viewport: [innerWidth, innerHeight]
+      viewport: [innerWidth, innerHeight],
+      time_origin: performance.timeOrigin
     };
     if (route) {
       result.fps_bench = fpsStats(route.start, route.end);
@@ -103,6 +104,7 @@
   async function ready(page, steps, extra) {
     mark("useful");
     await wait(1000);
+    if (window.SPIKE_WAIT_FOR) await window.SPIKE_WAIT_FOR;
     window.__heapAfterLoad = heapMb();
     var bench = params.get("bench") === "1";
     if (!bench) { report(page, extra, null); return; }

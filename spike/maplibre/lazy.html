@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Spike, carga diferida del mapa (no publicar)</title>
+  <!--
+    The landing's geometry at the Pixel 7 profile (measured on index.html, 2026-11-29): the map canvas starts 1718 px
+    down and is 412 x 494. ?map=maplibre|leaflet, ?trigger=eager|appear|ahead, ?delay=<ms after load before scrolling>.
+    eager = load at page start (what the site does with Leaflet); appear = when the map enters the viewport;
+    ahead = one screen before it does; idle = in the background once the page has loaded. The scroll is a 1.5 s gradual scroll, like a finger flick.
+  -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css" />
+  <link rel="stylesheet" href="spike.css" />
+  <style>
+    .landing-hero { height: 1718px; padding: 24px 20px; box-sizing: border-box; background: #fdfaf5; }
+    .landing-hero h1 { font: 700 2rem/1.2 Georgia, serif; color: #1a3a2a; margin: 40px 0 16px; }
+    .landing-hero p { font-size: 1.05rem; line-height: 1.6; color: #5e6358; }
+    .landing-map { position: relative; height: 494px; overflow: hidden; background: #f8f4ee; }
+    .landing-map .spike-map { position: absolute; inset: 0; }
+    .landing-rest { height: 3000px; background: #f8f4ee; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "maplibre-gl": "./vendor/maplibre-gl/maplibre-gl.mjs",
+        "pmtiles": "./vendor/pmtiles/index.js",
+        "fflate": "./vendor/fflate/browser.js",
+        "@protomaps/basemaps": "./vendor/basemaps/index.js"
+      }
+    }
+  </script>
+  <script src="bench.js"></script>
+  <script src="route.js"></script>
+  <script src="../../js/config.js"></script>
+</head>
+<body>
+  <header class="landing-hero">
+    <h1>Encontrá lugares sin gluten cerca tuyo</h1>
+    <p>Bloque de altura fija que ocupa el lugar de la portada, «el problema» y el encabezado de la sección del mapa del sitio.</p>
+  </header>
+  <section class="landing-map" id="map-section">
+    <div id="map" class="spike-map" aria-label="Mapa de lugares"></div>
+    <button type="button" id="nearby" class="spike-nearby">Cerca mío</button>
+    <aside id="card" class="spike-card" hidden></aside>
+    <section id="fallback" class="spike-fallback" hidden><p class="spike-notice"></p><ul id="fallback-list"></ul></section>
+  </section>
+  <div class="landing-rest"></div>
+  <script>
+    (function () {
+      "use strict";
+      var B = window.SpikeBench, P = B.params;
+      var kind = P.get("map") || "maplibre", trigger = P.get("trigger") || "appear", delay = Number(P.get("delay") || 0);
+      var el = document.getElementById("map");
+      var started = false;
+
+      function load() {
+        if (started) return;
+        started = true;
+        B.mark("load-start");
+        if (kind === "maplibre") {
+          import("./app.js");
+        } else {
+          var s = document.createElement("script");
+          s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+          s.crossOrigin = "";
+          s.onload = function () { var m = document.createElement("script"); m.src = "leaflet-map.js"; document.body.appendChild(m); };
+          document.body.appendChild(s);
+        }
+      }
+
+      var seen;
+      window.SPIKE_WAIT_FOR = new Promise(function (r) { seen = r; });
+      new IntersectionObserver(function (entries, obs) {
+        if (entries.some(function (e) { return e.isIntersecting; })) { B.mark("visible"); seen(); obs.disconnect(); }
+      }).observe(el);
+
+      if (trigger === "eager") load();
+      else if (trigger === "idle") addEventListener("load", function () { (window.requestIdleCallback || setTimeout)(load); });
+      else new IntersectionObserver(function (entries, obs) {
+        if (entries.some(function (e) { return e.isIntersecting; })) { obs.disconnect(); load(); }
+      }, { rootMargin: trigger === "ahead" ? "100% 0px" : "0px" }).observe(el);
+
+      function scrollToMap() {
+        B.mark("scroll-start");
+        var target = el.getBoundingClientRect().top + scrollY - (innerHeight - el.offsetHeight) / 2;
+        var from = scrollY, t0 = performance.now();
+        (function step(t) {
+          var k = Math.min(1, (t - t0) / 1500);
+          scrollTo(0, from + (target - from) * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) requestAnimationFrame(step);
+        })(t0);
+      }
+      addEventListener("load", function () { B.mark("page-load"); setTimeout(scrollToMap, delay); });
+    })();
+  </script>
+</body>
+</html>

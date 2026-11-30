@@ -44,7 +44,8 @@ function style() {
     sources: {
       protomaps: { type: "vector", url: "pmtiles://" + base + "data/" + file + ".pmtiles", attribution: ATTRIBUTION }
     },
-    layers: layers("protomaps", flavor, { lang: "es" })
+    // No "landcover": it is ESA WorldCover (CC BY 4.0) and would add a credit; decided 2026-11-29.
+    layers: layers("protomaps", flavor, { lang: "es" }).filter((l) => l.id !== "landcover")
   };
 }
 

@@ -28,3 +28,5 @@ Pages ni a la app normal. Lo pesado o descargado (`data/`, `node_modules/`, `ven
   `data/results-<fecha>.json`.
 - Emulador: desde el emulador, `http://10.0.2.2:8765/spike/maplibre/`.
 - App de prueba (solo emulador o teléfono de prueba): ver el encabezado de `make-apk-www.mjs`.
+- Carga diferida en la web (decisión del 2026-11-29): `node spike/maplibre/lazy-runner.mjs --runs 5 --delays 0,5000`, sobre
+  `lazy.html` (geometría del landing; `?map=maplibre|leaflet&trigger=eager|appear|ahead|idle&delay=<ms>`).
