@@ -136,6 +136,10 @@ MapTiler y Stadia. Hoy la web usa CARTO raster con 1 millón de pedidos gratis p
 > **Resultado (2026-11-29):** [`db/checks/2026-11-29-spike-maplibre.md`](../../db/checks/2026-11-29-spike-maplibre.md).
 > Q1 pasa; Q2 pasa justo con CPU 4x, y con Slow 4G tarda 2,6 veces lo que el mapa actual; al mover rinde mejor que hoy.
 > Sin señal funciona leyendo el archivo como Blob: el servidor de Capacitor ignora `Range`. Falta el teléfono real.
+>
+> **Decisión (2026-11-29):** la app usa MapLibre + PMTiles ([plan de ADR-013](PLAN-app-tiendas.md)); la web sigue con
+> Leaflet: con carga diferida, el mapa tarda 8,3–8,5 s en verse con Slow 4G
+> ([medición](../../db/checks/2026-11-29-spike-maplibre-carga-diferida.md)).
 
 1. `pmtiles extract` de Uruguay desde un build de Protomaps (descarga gratuita): tamaño en z0–z12 / z14 / z15.
 2. Página de prueba con MapLibre GL JS + `pmtiles://`, servida localmente:

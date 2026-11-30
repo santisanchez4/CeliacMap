@@ -1,0 +1,348 @@
+# Plan de la app en tiendas (ADR-013)
+
+**Fecha:** 2026-11-29. **Estado:** plan para revisión del responsable; no hay código. ADR-013 sigue **Propuesto**: los
+cambios de texto que pide este plan están en §2 y se aplican con el OK.
+**Base:**
+- [ADR-013](../architecture/ADR-013-app-en-tiendas.md), [ADR-010](../architecture/ADR-010-mobile-strategy.md) y el
+  [plan móvil](PLAN-mobile-app.md);
+- el [plan de datos propios](PLAN-datos-propios.md), §12;
+- la [evaluación](EVAL-descubrimiento-y-mapa-app.md) y el [informe de la prueba MapLibre](../../db/checks/2026-11-29-spike-maplibre.md).
+
+**Decisiones del responsable que este plan toma como dadas (2026-11-29):**
+1. **App:** MapLibre GL JS + PMTiles. **Web:** sigue con Leaflet + CARTO hasta decidir con la medición de carga diferida.
+2. **Sin mapa offline en la v1.** El APK no trae mapas: la app pide los mosaicos por partes a un `.pmtiles` publicado, así
+   que no hace falta un lector nativo por rangos. Solo los lugares y sus fichas quedan en el teléfono para verse con mala
+   señal, respetando la regla del service worker.
+3. Sin la capa `landcover`. El crédito sobre el mapa es «Protomaps © OpenStreetMap», con enlace a
+   `openstreetmap.org/copyright`.
+4. El estilo (Q5) lo juzga el responsable con las capturas del PR #85.
+
+**Referencia de experiencia:** iOverlander y Park4night. Se toman solo como patrón:
+- mapa a pantalla completa;
+- agrupación de pines;
+- botones flotantes;
+- hoja inferior.
+
+No se copian sus colores, íconos ni estilo: la app usa la identidad de CeliacMap (paleta y tipografías de `CLAUDE.md`). Las
+capturas de referencia no entran al repo.
+
+## 1. Requisitos de experiencia (del responsable)
+
+| # | Requisito | Cómo lo cumple el plan |
+|---|---|---|
+| a | Abre directo en el mapa a pantalla completa, centrado en Uruguay, sin portada | §4.1: `app.html` arranca en la pestaña Mapa con los límites de Uruguay |
+| b | Dos tipos de pin distinguibles **por forma o ícono**, no solo por color. Agrupación con número al alejar | §4.2 |
+| c | Botones flotantes (mi ubicación, filtros, lista), ficha en hoja inferior, barra inferior Mapa · Lista · Sugerir · Más | §4.1 y §4.3 |
+| d | Ubicación solo «mientras se usa la app», nunca en segundo plano; el permiso se pide al tocar «Ver lugares cerca tuyo» | §5.1 |
+| e | Punto azul con seguimiento continuo **solo con el mapa visible**: propuesta de regla, tests y privacidad, sin aplicar | §5.2 |
+| f | Sin publicidad | §4.4 |
+| g | Mapa offline por región: mejora futura | §9 |
+
+## 2. Cambios propuestos a ADR-013 (a aplicar con el OK)
+
+| Punto de ADR-013 | Hoy dice | Propuesta |
+|---|---|---|
+| Decisión 1 | Adaptador con Leaflet en la web y Google Maps nativo en la app (`@capacitor/google-maps`) | MapLibre GL JS + PMTiles en la app. La lógica común (filtros, etiquetas, búsqueda, ficha, «Cerca mío», distancias) sale de `js/map.js` a módulos compartidos; la web sigue con Leaflet. **Sin plugin nativo de mapas** |
+| Decisión 2 | Mapa estilo GPS de Google, 3D donde Google lo tenga | Estilo propio sobre Protomaps («light» con la paleta del sitio, sin `landcover`), inclinación y edificios 3D desde OSM (la prueba mostró huecos de altura: se dibujan a 6 m) |
+| Decisión 4 | El mapa base de Google necesita conexión | El mapa base necesita conexión; los lugares y fichas ya cargados se ven con mala señal (§6) |
+| Decisión 5 | «Cerca mío»: una lectura al tocar; la capa de seguimiento de Google, apagada | La propuesta de §5.2, si el responsable la aprueba; si no, una lectura por toque como hoy |
+| Decisión 8 | Google como proveedor del mapa en la política | El servidor de mosaicos (§3) y Protomaps / OSM como fuentes del mapa |
+| Estado | No se publica hasta completar la Fase 4 de ADR-012 | La opción del §12 del plan de ADR-012 (§8 de este plan) |
+| Fases | Fase 0 = spike del plugin de Google | La Fase 0 ya se hizo con MapLibre (informe del 2026-11-29) |
+| Consecuencias | Sin offline; Google recibe el uso del mapa | Sin offline en la v1; el servidor de mosaicos recibe la IP y la zona mirada; no hay costo por carga dentro del plan gratuito (§3) |
+
+## 3. Mosaicos: dónde se publica el `.pmtiles`
+
+GitHub Pages no sirve: tiene un tope de 100 MB por archivo y el extracto no se debe guardar en git.
+
+| Opción | Costo | A favor | En contra |
+|---|---|---|---|
+| **Cloudflare R2 + dominio propio** (p. ej. `mapa.celiacmap.org`) | 0 USD dentro del plan gratuito: 10 GB de almacenamiento y 10 M de lecturas por mes, sin costo de salida | Rango y CORS configurables; UY z15 (201 MB) y UY + AR z15 (2,32 GB) entran; el DNS de `celiacmap.org` ya está en Cloudflare (verificado el 2026-11-29) | Hay que crear una cuenta y una clave de subida (las hace el responsable) |
+| API alojada de Protomaps | Plan gratuito para uso no comercial | Sin infraestructura | El programa de aliados puede volverlo «comercial»; depende de un tercero |
+| MapTiler / Stadia | Desde ~USD 20–30/mes al pasar el plan gratuito | Sin infraestructura | Costo por uso; el estilo es de ellos |
+
+**Recomendación:** R2. Los límites del plan gratuito se revalidan al crear la cuenta.
+- **Contenido:** el extracto **UY z15** (201 MB) para la v1; UY + AR z15 cuando entre Argentina.
+- **Configuración:**
+  - CORS limitado a `https://localhost` (la app de Capacitor) y `https://celiacmap.org`;
+  - `Cache-Control` largo y un nombre versionado por fecha del build (`uy-20261128.pmtiles`);
+  - las fuentes y el sprite van **dentro de la app** (≈ 0,9 MB), así las etiquetas no dependen de la red.
+- **Estimación de uso:** con 1.000 personas × 10 sesiones × 60 pedidos de mosaicos son unos 600.000 pedidos por mes, lejos
+  de los 10 millones gratuitos. Un tope y una alerta de facturación se configuran al crear la cuenta.
+- **Actualización:** un script local (`scripts/update_map_tiles.py`, con `--dry-run`) recorta el build de Protomaps y lo
+  sube. Corre a mano, con OK, cada 3–6 meses; nunca en CI.
+- **Pendiente del responsable:** crear la cuenta y el bucket. La cuenta, la clave y la subida son acciones suyas o con su
+  «dale».
+
+## 4. La app: pantallas y componentes
+
+### 4.1 Estructura
+
+**Una página nueva del sitio, `app.html`** (decisión D2, §10).
+- Es la entrada de la app y reutiliza los módulos de `js/` y `css/`.
+- También se publica en la web (`celiacmap.org/app.html`, sin enlazar desde la portada), así no existe código que solo
+  corra en la app, salvo `native.js`.
+- Cambia la regla «Android app = the site's files … never a second UI» (texto en §7).
+
+**Mapa a pantalla completa**
+- Arranca en los límites de Uruguay.
+- Atribución abajo a la derecha, sin compactar.
+
+**Botones flotantes**
+- Arriba a la derecha, en columna: **Mi ubicación**, **Filtros** y **Lista**.
+- Redondos, de 48 px como mínimo, con la paleta del sitio (`#fffdf9` con borde `#2d6a4f`).
+
+**Barra inferior: Mapa · Lista · Sugerir · Más**
+
+| Pestaña | Qué tiene |
+|---|---|
+| **Mapa** | El mapa con los botones flotantes |
+| **Lista** | Los lugares visibles o filtrados, con la distancia si hay ubicación activa. Mismo orden y etiquetas que la web |
+| **Sugerir** | El formulario A actual (`suggest.js` + `kitchen.js`) |
+| **Más** | Ranking, opiniones, asistente (chat), reportar un dato, idioma, «Cómo leer las etiquetas», privacidad, términos, «Licencias y datos del mapa» y contacto |
+
+- Los aliados no van en la v1: `PARTNER_PROGRAM` sigue en `false` (ver §4.4).
+- **Botón Atrás (Android):** cierra en orden la hoja inferior, los filtros y el teclado, y vuelve a la pestaña Mapa. En
+  Mapa, minimiza la app. Se extiende `native.js`.
+
+**Tipografía:** Playfair Display para títulos y DM Sans para el resto, como el sitio. Las fuentes van dentro de la app; hoy
+el sitio las pide a Google Fonts.
+
+### 4.2 Pines (requisito b)
+
+| Etiqueta pública | Forma | Ícono | Color (refuerzo, no única señal) |
+|---|---|---|---|
+| «Espacio 100% sin gluten» | **cuadrado redondeado** | «100» en blanco, en negrita | verde `#176b4d` |
+| «Tiene opciones sin gluten» | **círculo** | un punto blanco al centro | ámbar `#a4670f` |
+| Aviso de la comunidad (`community_warning_at`) | la forma de su etiqueta | «!» en blanco | rojo `#b42318` |
+| Grupo | círculo más grande | el número | verde `#2d6a4f` |
+
+- **Sin la espiga tachada:** es una marca registrada de asociaciones celíacas y daría a entender una certificación.
+- **Sin escudos ni tildes:** sugieren «seguro» o «verificado».
+- **Sin estrellas:** sugieren una calificación.
+- **Leyenda:** las dos formas aparecen en Filtros y en «Cómo leer las etiquetas», con el alcance de cada etiqueta, como en
+  la web.
+- **Contraste:** ≥ 3:1 contra el fondo del mapa.
+- **Toque:** el área es de 44 px aunque el pin dibuje 24–28 px.
+- **Agrupación:** se mantiene la de la prueba (`clusterMaxZoom` 11, radio 40); los parámetros finales se ajustan en QA.
+- **Dibujo:** los pines son una capa de símbolos con dos íconos, no marcadores DOM; así se mantuvieron los 60 FPS de la
+  prueba.
+
+### 4.3 Ficha como hoja inferior
+
+- Se abre al tocar un pin o un ítem de la lista.
+- Tres alturas: asomada (nombre + etiqueta), media y completa. Se cierra deslizando hacia abajo o con Atrás.
+- Muestra lo mismo que la ficha web:
+  - nombre;
+  - etiqueta con su alcance;
+  - aviso de la comunidad;
+  - dirección;
+  - distancia en línea recta, si hay ubicación;
+  - contacto y horarios, si existen;
+  - votos;
+  - «Cómo llegar» y «Ver en Google Maps» (Maps URLs, sin clave ni `place_id`; L1b sigue abierta);
+  - «Reportar un dato».
+- El texto público sigue sin «seguro», «verificado» ni «validado» (`frontend_public_copy.test.js` se extiende a
+  `app.html`).
+- No tapa la atribución: con la hoja abierta, la atribución sube por encima de ella.
+
+### 4.4 Sin publicidad (requisito f)
+
+- Sin SDK de anuncios, sin banners y sin lugares destacados pagos sobre el mapa.
+- Los aliados (ADR-009) no son publicidad en el mapa, pero la v1 de la app no los muestra. Sumarlos después es una decisión
+  aparte.
+- Test estático: `app.html` no carga scripts de terceros fuera de la lista permitida (hoy, ninguno).
+
+## 5. Ubicación
+
+### 5.1 Permiso al tocar (requisito d)
+
+- **Nada al abrir:** no se pide permiso ni se lee la ubicación.
+- **El pedido:** «Mi ubicación» y «Ver lugares cerca tuyo» (en Lista) abren primero la explicación que ya existe. Recién al
+  confirmar se pide el permiso del sistema.
+- **Android:**
+  - `ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCATION`, el sistema ofrece «Solo esta vez» y «Mientras se usa la app»;
+  - **nunca** `ACCESS_BACKGROUND_LOCATION` ni un servicio en primer plano.
+- **iOS:** solo `NSLocationWhenInUseUsageDescription`, nunca «Always».
+- **Si se rechaza:** el mapa, la lista y la búsqueda funcionan igual, con la opción de elegir una ciudad (como hoy).
+
+### 5.2 Propuesta: punto azul continuo solo con el mapa visible (requisito e, **no se aplica sin OK**)
+
+**Texto propuesto para «Reglas vigentes → Frontend»**, en reemplazo de «Location only on tap, in memory»:
+
+> **Location in memory, foreground only** [«Cerca mío»; app ADR-013]: on the web, one `getCurrentPosition` per tap, no
+> `watchPosition`. In the app, after the person taps «Mi ubicación» / «Ver lugares cerca tuyo» and grants «while using the
+> app», one `watchPosition` may run **only while the Map tab is visible**, only to move the blue dot and recompute
+> straight-line distances on the device. It stops (`clearWatch`) on leaving the Map tab, when the app goes to the
+> background or the screen locks (`visibilitychange` / `pagehide` / Capacitor `pause`), and on «Quitar mi ubicación»;
+> reopening the map does not restart it without a new tap. The position is never stored, sent (backend, chat, model,
+> events, logs) or written to the DOM beyond the dot's on-screen position; no prefetch of tiles around it; never
+> `ACCESS_BACKGROUND_LOCATION` / «Always». `tests/frontend_nearby.test.js` and `tests/frontend_app_location.test.js`
+> guard it.
+
+**Tests nuevos** (`tests/frontend_app_location.test.js`, con linkedom y un `navigator.geolocation` falso, como los de hoy):
+1. Al cargar `app.html`: 0 llamadas a `getCurrentPosition` y a `watchPosition`, y 0 pedidos de permiso.
+2. Antes de la explicación no hay lectura. Después del toque y la confirmación, se abre **un** `watchPosition`.
+3. Nunca hay más de un seguimiento activo (dos toques no abren dos).
+4. Cambiar a Lista, Sugerir o Más, `visibilitychange` a oculto, `pagehide` o el evento `pause` de Capacitor: `clearWatch`
+   con el id correcto, el punto se quita y una posición que llega tarde se ignora.
+5. Volver a la pestaña Mapa **no** reabre el seguimiento sin un toque nuevo.
+6. «Quitar mi ubicación»: `clearWatch`, se borran el punto y las distancias, y el foco vuelve al botón.
+7. Fuga: la posición no aparece en pedidos, almacenamiento, eventos, mensajes del chat ni atributos del DOM. Es la misma
+   batería `LEAK` del test actual, aplicada al camino continuo.
+8. Guardia estática:
+   - `watchPosition` aparece una sola vez y solo en el módulo de mapa de la app;
+   - cada `watchPosition` tiene su `clearWatch`;
+   - `js/map.js` (la web) sigue sin `watchPosition`;
+   - el resto de `js/` no toca `geolocation`.
+9. `frontend_mobile.test.js`: el `AndroidManifest.xml` no tiene `ACCESS_BACKGROUND_LOCATION` ni
+   `FOREGROUND_SERVICE_LOCATION`; el `Info.plist`, cuando exista, no tiene `NSLocationAlways*`.
+
+**Cambio propuesto en la política de privacidad, §3.10** (texto nuevo; va en la próxima versión publicada, coordinada con
+el borrador v1.2 de aliados):
+
+> Solo si tocás «Mi ubicación» o «Ver lugares cerca tuyo» y lo aceptás, tu dispositivo le da tu ubicación a CeliacMap. En
+> la web la usamos **una vez** por toque. En la app, mientras el mapa está en pantalla, tu teléfono la actualiza para mover
+> el punto azul y recalcular las distancias; el seguimiento se apaga al pasar a otra pestaña, al bloquear la pantalla, al
+> salir de la app o al tocar «Quitar mi ubicación», y no vuelve a encenderse sin que lo pidas. La usamos únicamente en tu
+> dispositivo: **no la guardamos** y **no la enviamos** a CeliacMap, al chat ni al sistema de inteligencia artificial. La
+> app nunca usa tu ubicación en segundo plano. Al mostrar el mapa de tu zona, el servidor de las imágenes del mapa recibe
+> los pedidos de esa zona, como con cualquier zona que mires, y por eso puede deducir aproximadamente qué zona estás
+> viendo.
+
+También cambian:
+- **§3.9 y §7:** proveedores. En la app, el servidor de mosaicos (Cloudflare) y Protomaps / OSM como fuente de datos, sin
+  CARTO; Google Fonts, solo en la web.
+- **§3.7:** lo que queda en el teléfono (los lugares guardados, §6).
+
+## 6. Lugares y fichas con mala señal
+
+- **Qué se guarda:** la última lista de aprobados de Uruguay con las **mismas columnas públicas** que lee el mapa, con su
+  fecha, en IndexedDB de la WebView.
+  - Lo hace un módulo nuevo, `js/places-store.js`.
+  - Ningún dato de la persona.
+- **Service worker:** no cambia. La app no lo usa (`WEB_ONLY_FILES`), y en la web la regla sigue: nunca cachea lugares,
+  Supabase, chat, mosaicos ni ubicación.
+- **Al abrir:**
+  1. se muestra lo guardado al instante;
+  2. se pide la lista nueva;
+  3. si llega, se reemplaza.
+
+  Sin señal se ve el aviso «Lugares guardados el <fecha>; pueden no estar al día», y el mapa base puede faltar.
+- **Las opiniones** (`community_opinions`) y el ranking necesitan red en la v1.
+- **Regla propuesta (Reglas vigentes → Frontend):**
+
+  > **App places snapshot** [ADR-013]: the app may keep the last approved-places list — only the `PLACES-PUBLIC-COLUMNS`
+  > it reads, with its date — in IndexedDB via `js/places-store.js`, shown with its date when offline. Never the service
+  > worker, never location, form input, chat or any personal data.
+
+- **Tests:**
+  - lo guardado tiene exactamente las columnas públicas;
+  - la guardia estática de ubicación se extiende: `places-store.js` no toca `geolocation`;
+  - el service worker sigue sin cachear lugares (`frontend_pwa.test.js`).
+- **Pendiente legal nuevo (L7):** el snapshot guarda coordenadas que, después de T10, pueden venir de OSM. Hay que
+  confirmar que guardar esa lista en el teléfono no es «distribuir la base» en el sentido de ODbL (obligación de compartir
+  igual). Se revisa en [licencias](../legal/licencias-geocodificacion.md) antes de publicar en tiendas.
+
+## 7. Reglas vigentes que cambian (textos propuestos, sin aplicar)
+
+1. **Android app = the site's files** → «La app abre `app.html`, una página del sitio publicada también en la web, que
+   reutiliza los módulos de `js/` y `css/`; código solo de la app únicamente en `native.js`. Permisos: internet y ubicación
+   en primer plano. Ningún SDK, plugin ni baliza sin decisión; el APK / AAB se compila localmente, firmado con la clave
+   fuera del repo, nunca en CI.»
+2. **Technical Scope:** MapLibre GL JS + `pmtiles` + `@protomaps/basemaps` (todas BSD-3) pasan a ser excepciones
+   aprobadas, junto a Leaflet y el acceso REST de Supabase.
+   - Van fijadas por versión y copiadas en `assets/vendor/`, con sus licencias.
+   - La app no depende de un CDN para arrancar.
+3. **Atribución** → «La atribución de OpenStreetMap no se quita nunca: en la web, la de CARTO / OSM; en la app,
+   "Protomaps © OpenStreetMap" con enlace a `openstreetmap.org/copyright`, visible sin tocar el mapa, más "Licencias y datos
+   del mapa" en Más.»
+4. **«Cerca mío»** → §5.2, si se aprueba.
+5. **Snapshot de lugares** → §6.
+
+## 8. Publicación por país (opción del §12 del plan de ADR-012)
+
+- **Uruguay:** la app se publica cuando ADR-012 esté terminado **para los lugares de Uruguay**:
+  - T10 (ubicación propia) y T10b (contacto) en todo Uruguay;
+  - T11 (la compuerta de publicación) aplicado, con el conteo por región y el OK;
+  - la limpieza de T12 sobre las filas uruguayas.
+- **Argentina:** sigue en paralelo, con fecha límite a definir. Entra a la app sin cambiar código (lista de países en la
+  configuración) cuando su ADR-012 esté completo.
+- **Pendiente:** cambiar la condición de ADR-013 («hasta completar la Fase 4 entera») es una decisión del responsable. Este
+  plan la propone (D1).
+
+## 9. Fuera de la v1
+
+- **Mapa offline por región:**
+  - descargar «Uruguay» desde Más;
+  - necesita el lector nativo por rangos y `noCompress` (informe §3);
+  - va en una versión posterior.
+- Cuentas, pagos, notificaciones, fotos, analítica con SDK, aliados en la app.
+- Mapas 3D fotorrealistas.
+- «Buscar en esta zona» con consultas al servidor: la lista se filtra en el teléfono.
+
+## 10. Decisiones abiertas del responsable
+
+| # | Decisión | Recomendación |
+|---|---|---|
+| D1 | Publicar Uruguay al terminar ADR-012 para Uruguay (§8) | Sí |
+| D2 | `app.html` como página del sitio, y el cambio de la regla del shell Android (§7.1) | Sí: una sola base de código y nada que corra solo en la app salvo `native.js` |
+| D3 | Dónde publicar el `.pmtiles` (§3) | Cloudflare R2 con `mapa.celiacmap.org` |
+| D4 | Punto azul continuo con el mapa visible (§5.2) | A criterio del responsable; el plan funciona igual con una lectura por toque |
+| D5 | Snapshot de lugares en IndexedDB (§6) y su regla | Sí, después de cerrar L7 |
+| D6 | Formas de los pines (§4.2) | Cuadrado con «100» y círculo con punto; probar con 3–5 personas de la comunidad |
+| D7 | iOS: dónde compilar (runner macOS de GitHub sin firma, o un servicio) | Después de Android; se decide en la Fase 5 |
+| D8 | Estilo del mapa (Q5) | Pendiente del juicio del responsable |
+
+## 11. Tareas
+
+| # | Rama | Qué | Verificación |
+|---|---|---|---|
+| A0 | `docs/adr-013-maplibre` | Aplicar §2 en ADR-013 y §7 en `CLAUDE.md` / DECISIONS, con lo que se apruebe de D1–D6 | Tests de docs y tamaño de `CLAUDE.md` |
+| A1 | (operación) | Cuenta y bucket R2, CORS, subida de `uy-20261128.pmtiles` (D3), con los comandos literales y el «dale» | `curl` con `Range` desde la PC y desde el emulador; CORS con origen `https://localhost` |
+| A2 | `refactor/map-core` | Sacar de `js/map.js` lo común: etiquetas (`safetyGroup`), filtros, búsqueda, ficha, distancias. La web no cambia | Los tests de frontend de hoy pasan sin cambios de comportamiento; prueba en navegador real |
+| A3 | `feat/app-shell` | `app.html`: mapa a pantalla completa, botones flotantes, barra inferior, Atrás en `native.js`, MapLibre en `assets/vendor/` | Tests nuevos de estructura (pestañas, foco, Atrás) y de texto público; prueba en el emulador |
+| A4 | `feat/app-map-pins` | Estilo, pines por forma, agrupación, leyenda y atribución | Tests de capas (filtro por etiqueta, 2 íconos, aviso); capturas para el responsable; contraste |
+| A5 | `feat/app-place-sheet` | Ficha en hoja inferior, lista, enlaces de «Cómo llegar» | Tests de apertura y cierre; prueba con toque real (regla de navegador real) |
+| A6 | `feat/app-location` | §5.1 y, si se aprueba D4, §5.2 con sus tests | `frontend_app_location.test.js`; manifiesto sin permisos de segundo plano; emulador con ubicación simulada |
+| A7 | `feat/app-places-store` | §6, después de L7 | Tests del snapshot; modo avión en el emulador |
+| A8 | `feat/app-more` | Pestaña Más (ranking, opiniones, asistente, idioma, legales, licencias del mapa) | Tests de enlaces; ES / EN |
+| A9 | `docs/legal-app` | Política (§5.2, §3.7, §3.9, §7), términos, «Licencias y datos del mapa», ficha de datos de Play | Revisión del responsable; versión y fecha nuevas |
+| A10 | (QA) | Emulador y teléfono prestado: el §5 de la prueba MapLibre más la lista de la app | Informe con las marcas [EMU] / [REAL] |
+| A11 | (operación) | Cuenta de Play como persona física (USD 25), prueba cerrada (12 personas durante 14 días) y producción para Uruguay, después de D1 | Cada paso con el OK; nada se publica sin «dale» |
+| A12 | — | iOS (D7) y Argentina (§8): fases posteriores | — |
+
+**Orden:**
+1. A0;
+2. A1 y A2 en paralelo;
+3. A3;
+4. A4 y A5;
+5. A6;
+6. A7 y A8;
+7. A9;
+8. A10;
+9. A11.
+
+En paralelo corre ADR-012 para Uruguay (T10, T10b, T11, T12). A11 espera a las dos cosas.
+
+## 12. Costos
+
+| Concepto | Costo |
+|---|---|
+| MapLibre, PMTiles, Protomaps (build), fuentes Noto | 0 (licencias abiertas) |
+| Cloudflare R2 (mosaicos) | 0 dentro del plan gratuito (§3); tope y alerta al crear la cuenta |
+| Google Play | USD 25, una vez |
+| Apple Developer | USD 99 por año, recién en la Fase iOS |
+| Llamadas pagas (Google, Anthropic, Tavily) | Ninguna nueva. El chat de la app usa la misma función y los mismos límites que la web |
+
+## 13. Riesgos
+
+- **Carga en redes lentas:** la prueba dio 9,1 s hasta el primer mapa útil con Slow 4G en Chrome.
+  - En la app pesa menos, porque el JS, las fuentes y el sprite van dentro del APK; solo los mosaicos viajan.
+  - Se mide en A10 contra el umbral de 3 s del plan móvil.
+- **GPU real:** el emulador por software no decide. El rendimiento en un teléfono queda [REAL — PENDIENTE] hasta A10.
+- **Huecos de OSM:** alturas de edificios y nombres de calles en ciudades chicas. Se puede contribuir a OSM, fuera de este
+  plan.
+- **Dependencia de R2:** si el servidor de mosaicos falla, se ven los pines y la lista sin mapa base. Se muestra un aviso y
+  se puede cambiar de proveedor sin tocar la app (la URL va en la configuración).
+- **ODbL del snapshot:** L7 (§6).
