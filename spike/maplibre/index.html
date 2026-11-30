@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Spike MapLibre + PMTiles (no publicar)</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css" />
+  <link rel="stylesheet" href="spike.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "maplibre-gl": "./vendor/maplibre-gl/maplibre-gl.mjs",
+        "pmtiles": "./vendor/pmtiles/index.js",
+        "fflate": "./vendor/fflate/browser.js",
+        "@protomaps/basemaps": "./vendor/basemaps/index.js"
+      }
+    }
+  </script>
+  <script src="bench.js"></script>
+  <script src="route.js"></script>
+</head>
+<body>
+  <main class="spike">
+    <div id="map" class="spike-map" aria-label="Mapa de lugares"></div>
+    <button type="button" id="nearby" class="spike-nearby">Cerca mío</button>
+    <aside id="card" class="spike-card" hidden aria-live="polite"></aside>
+    <section id="fallback" class="spike-fallback" hidden>
+      <p class="spike-notice">Tu dispositivo no puede mostrar el mapa interactivo (WebGL no está disponible). Podés ver los
+        lugares en esta lista.</p>
+      <ul id="fallback-list"></ul>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

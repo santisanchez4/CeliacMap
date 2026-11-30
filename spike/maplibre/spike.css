@@ -1,0 +1,23 @@
+html, body { margin: 0; height: 100%; font-family: "DM Sans", system-ui, sans-serif; color: #26352b; background: #fdfaf5; }
+.spike { position: relative; height: 100%; }
+.spike-map { position: absolute; inset: 0; }
+.spike-nearby {
+  position: absolute; left: 12px; top: 12px; z-index: 2; padding: 10px 14px; border-radius: 999px;
+  border: 1.5px solid #2d6a4f; background: #fffdf9; color: #1a3a2a; font: 600 15px/1 inherit; box-shadow: 0 4px 10px rgba(26,58,42,.2);
+}
+.spike-card {
+  position: absolute; left: 12px; right: 12px; bottom: 34px; z-index: 3; padding: 14px 16px; border-radius: 14px;
+  background: #fffdf9; border: 1px solid #e7ded0; box-shadow: 0 8px 24px rgba(26,58,42,.25);
+}
+.spike-card h2 { margin: 0 0 4px; font-size: 1.05rem; }
+.spike-card p { margin: 2px 0; font-size: .9rem; color: #5e6358; }
+.spike-card .label { color: #176b4d; font-weight: 600; }
+.spike-card button { margin-top: 8px; padding: 8px 12px; border-radius: 10px; border: 1px solid #2d6a4f; background: transparent; color: #2d6a4f; }
+.spike-fallback { position: absolute; inset: 0; overflow: auto; padding: 16px; background: #fdfaf5; z-index: 4; }
+.spike-notice { padding: 12px; border-radius: 10px; background: #f8f4ee; border: 1px solid #e7ded0; }
+.spike-fallback li { padding: 6px 0; border-bottom: 1px solid #e7ded0; }
+.user-dot { width: 16px; height: 16px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 4px rgba(26,115,232,.25); }
+.leaflet-pin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fffdf9; box-shadow: 0 4px 10px rgba(26,58,42,.30); box-sizing: border-box; }
+.leaflet-pin--dedicated { background: #176b4d; }
+.leaflet-pin--options { background: #a4670f; }
+.leaflet-pin--warning { background: #b42318; }

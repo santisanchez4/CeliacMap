@@ -1,0 +1,10 @@
+{
+  "name": "celiacmap-spike-maplibre",
+  "private": true,
+  "description": "MapLibre + PMTiles spike (docs/plans/SPIKE-maplibre-pmtiles.md). Never published.",
+  "dependencies": {
+    "@protomaps/basemaps": "5.7.2",
+    "maplibre-gl": "6.20.0",
+    "pmtiles": "4.5.0"
+  }
+}
