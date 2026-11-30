@@ -5560,6 +5560,46 @@ Términos de uso sigue en la 1.1.1. Fuentes, Google y reseñas se actualizan al 
 - La migración del grant quedó aplicada en staging (anon lee 18 columnas, sin `rating` ni `user_ratings_total`).
 - **Producción espera** el APK nuevo del responsable: el 0.1.0 todavía pide esas columnas.
 
+### Prueba de MapLibre + PMTiles sin teléfono físico (2026-11-29)
+
+**Contexto.**
+- El responsable dio OK para cuatro descargas gratuitas: el CLI `pmtiles`, los extractos de Protomaps, tres librerías de
+  npm y las fuentes y sprites de `basemaps-assets`.
+- También aprobó una lectura de los aprobados con la clave anónima.
+- Condiciones:
+  - nada pesado ni descargado se commitea;
+  - recortes a z14 y z15, con sus tamaños;
+  - la atribución de OSM y Protomaps en el informe.
+- El emulador corrió con `-gpu swiftshader_indirect`, porque el AVD tiene la aceleración apagada.
+
+**Resultado.** [Informe](../db/checks/2026-11-29-spike-maplibre.md); el código está en la rama `spike/maplibre-pmtiles`,
+que no se mergea.
+- **Tamaños:**
+  - Uruguay: 91,9 MB a z14 y 201,4 MB a z15;
+  - Uruguay + Argentina: 1,13 GB a z14 y 2,32 GB a z15.
+- **Primer mapa útil:**
+  - Chrome con CPU 4x y Fast 4G: 2,91 s de mediana, contra 1,13 s del mapa actual (umbral: 3 s);
+  - con 6x: 3,27 s;
+  - con Slow 4G: 9,1 s contra 3,5 s.
+- **Al mover el mapa:** MapLibre rinde mejor que hoy (60 FPS de mediana contra 41) y el heap no pasa de 106 MB.
+- **App en el emulador:**
+  - funcionan la ficha, Atrás, los edificios 3D, el uso sin señal y la atribución visible;
+  - el servidor local de Capacitor ignora `Range` y manda el archivo entero, así que dentro de la app el `.pmtiles` necesita
+    una lectura por rangos del lado nativo y guardarse sin comprimir;
+  - el APK de prueba pesa 94,5 MB.
+- **Atribución:**
+  - OSM es obligatoria: visible sin interacción y con enlace a `openstreetmap.org/copyright`;
+  - Protomaps solo pide crédito;
+  - la capa `landcover` exige crédito a ESA WorldCover (CC BY 4.0), o se saca del estilo.
+
+**Decisión.** Ninguna todavía. Q5 (el estilo) lo juzga el responsable. B.6 en la web queda condicionado a medir
+mitigaciones de la carga en redes lentas. ADR-012 y ADR-013 no se tocan.
+
+**Pendiente:**
+- el teléfono real (§5 del diseño);
+- los gestos de dos dedos;
+- borrar `spike/maplibre/data/` (3,7 GB) cuando lo diga el responsable.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
