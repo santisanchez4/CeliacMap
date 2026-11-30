@@ -132,6 +132,10 @@ MapTiler y Stadia. Hoy la web usa CARTO raster con 1 millón de pedidos gratis p
 
 > Diseño detallado (emulador + Chrome con limitación de CPU, procedimiento para un teléfono real y plantilla del informe):
 > [`SPIKE-maplibre-pmtiles.md`](SPIKE-maplibre-pmtiles.md).
+>
+> **Resultado (2026-11-29):** [`db/checks/2026-11-29-spike-maplibre.md`](../../db/checks/2026-11-29-spike-maplibre.md).
+> Q1 pasa; Q2 pasa justo con CPU 4x, y con Slow 4G tarda 2,6 veces lo que el mapa actual; al mover rinde mejor que hoy.
+> Sin señal funciona leyendo el archivo como Blob: el servidor de Capacitor ignora `Range`. Falta el teléfono real.
 
 1. `pmtiles extract` de Uruguay desde un build de Protomaps (descarga gratuita): tamaño en z0–z12 / z14 / z15.
 2. Página de prueba con MapLibre GL JS + `pmtiles://`, servida localmente:

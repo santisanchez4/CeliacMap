@@ -2726,3 +2726,32 @@ así:
 - plantilla con las marcas [EMU], [CHR-4x], [CHR-6x], [PC] y [REAL — PENDIENTE].
 
 Nada se ejecutó ni se descargó.
+
+## 51. Prueba de MapLibre + PMTiles: descargas, emulador y Chrome (2026-11-29)
+
+**Pedido del responsable.**
+> OK para las cuatro descargas y para leer una vez los lugares aprobados con la clave pública. Tres condiciones:
+> 1. Agregá a .gitignore todo lo pesado o descargado de spike/maplibre/: los .pmtiles, node_modules, las fuentes y el JSON
+>    de lugares. Nada de eso se commitea.
+> 2. Recortá los mapas con zoom máximo 14 y 15 (no más) e informá el tamaño de cada uno, para Uruguay y para Uruguay +
+>    Argentina.
+> 3. En el informe, la atribución que exigen OSM y Protomaps y cómo quedaría en la web y en la app.
+
+Sobre el emulador quedaron las dos opciones sin elegir. Como el AVD seguía con `hw.gpu.enabled = no`, se usó
+`-gpu swiftshader_indirect`.
+
+**Resultado.**
+- **Informe:** `db/checks/2026-11-29-spike-maplibre.md`, con capturas en `db/checks/spike-maplibre/`.
+- **Código:** la rama `spike/maplibre-pmtiles`, que no se mergea:
+  - página MapLibre y línea de base Leaflet;
+  - servidor con `Range`;
+  - medición por DevTools Protocol, revisiones en Chrome y armado del APK de prueba.
+- **Cifras:**
+  - tamaños: Uruguay 91,9 MB / 201,4 MB y Uruguay + Argentina 1,13 GB / 2,32 GB (z14 / z15);
+  - primer mapa útil con CPU 4x y Fast 4G: 2,91 s contra 1,13 s de Leaflet;
+  - 60 FPS al mover, contra 41.
+- **Sin señal:** funciona leyendo el archivo como Blob. El servidor de Capacitor ignora `Range`.
+- **Atribución:** OSM visible y con enlace es obligatoria; el crédito a Protomaps es un pedido; ESA WorldCover, si se usa
+  `landcover`.
+- **Corrección durante la prueba:** el recorrido de Leaflet iba un nivel más alejado (256 contra 512 px), así que se
+  repitieron sus 20 corridas.
