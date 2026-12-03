@@ -1,7 +1,9 @@
 // What goes into the app's www/ folder and how index.html differs from the site's. Pure: no file system, no network.
 // The lists mirror the "Stage static site" step of .github/workflows/deploy-pages.yml (tests/frontend_mobile.test.js).
 
-export const SITE_FILES = ["index.html", "privacidad.html", "terminos.html"];
+export const SITE_FILES = ["index.html", "app.html", "privacidad.html", "terminos.html"];
+// The page the app opens (capacitor.config.json server.appStartPath, ADR-013 D2); also published on the web, noindex.
+export const APP_PAGE = "app.html";
 export const SITE_DIRS = ["css", "js", "assets"];
 // Published on the web, left out of the app: the files are already local, so there is no shell to cache or install.
 export const WEB_ONLY_FILES = ["manifest.webmanifest", "service-worker.js"];
@@ -30,8 +32,17 @@ export function withoutAnalytics(html) {
   return removeEach(html, ANALYTICS);
 }
 
+function withNativeScript(html, page) {
+  if ((html.match(/<\/body>/g) || []).length !== 1) throw new Error(`${page}: expected one </body>`);
+  return html.replace("</body>", `  <script src="${NATIVE_SCRIPT}"></script>\n</body>`);
+}
+
 export function appIndexHtml(html) {
-  const out = removeEach(html, REMOVALS);
-  if ((out.match(/<\/body>/g) || []).length !== 1) throw new Error("index.html: expected one </body>");
-  return out.replace("</body>", `  <script src="${NATIVE_SCRIPT}"></script>\n</body>`);
+  return withNativeScript(removeEach(html, REMOVALS), "index.html");
+}
+
+// app.html carries no beacon and no manifest to remove; the build stops if one ever appears.
+export function appPageHtml(html) {
+  if (/cloudflareinsights|rel="manifest"/i.test(html)) throw new Error(`${APP_PAGE}: analytics or a web manifest found`);
+  return withNativeScript(html, APP_PAGE);
 }

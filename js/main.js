@@ -264,7 +264,29 @@
     "footer.credit": "Made by Santiago Sanchez",
     "footer.sources": "Neighbourhood boundaries the assistant uses (simplified):",
     "footer.sources.mvd": "Montevideo: Intendencia de Montevideo, from INE (free use, Res. 640/10)",
-    "footer.sources.caba": "Buenos Aires: Government of the City of Buenos Aires (GCBA)"
+    "footer.sources.caba": "Buenos Aires: Government of the City of Buenos Aires (GCBA)",
+
+    "app.map.title": "Map of gluten-free places",
+    "app.fabs.label": "Map actions",
+    "app.fab.locate": "My location",
+    "app.fab.filters": "Filters",
+    "app.fab.list": "List",
+    "app.locate.soon": "«My location» arrives in an upcoming version of the app.",
+    "app.filters.title": "Filters",
+    "app.filters.soon": "Filters by label and type of place arrive together with the places, in an upcoming version.",
+    "app.close": "Close",
+    "app.nowebgl": "Your device can't show the interactive map.",
+    "app.list.title": "Places",
+    "app.list.soon": "Here you'll see the places on the map, with their label and the distance if you turn on your location. Arrives in an upcoming version.",
+    "app.suggest.title": "Suggest a place",
+    "app.suggest.soon": "Know a gluten-free place that isn't on the map yet? You'll be able to suggest it from here in an upcoming version.",
+    "app.more.title": "More",
+    "app.more.soon": "The ranking, community opinions, the assistant and the language setting arrive in an upcoming version.",
+    "app.tabs.label": "App sections",
+    "app.tab.map": "Map",
+    "app.tab.list": "List",
+    "app.tab.suggest": "Suggest",
+    "app.tab.more": "More"
   };
 
   var i18nNodes = Array.prototype.slice.call(

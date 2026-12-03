@@ -80,6 +80,18 @@ Deno.test("the manifest and the legal pages' footer are clean", async () => {
   }
 });
 
+Deno.test("app.html (the page the app opens) follows the same copy rules", async () => {
+  const { document } = parseHTML(await Deno.readTextFile("app.html"));
+  assertClean("app.html title", document.querySelector("title").textContent);
+  assertClean("app.html text", document.body.textContent);
+  for (const node of document.querySelectorAll("*")) {
+    for (const attr of TEXT_ATTRIBUTES) {
+      const value = node.getAttribute(attr);
+      if (value) assertClean("app.html [" + attr + "]", value);
+    }
+  }
+});
+
 Deno.test("the hero no longer claims a community validation percentage", async () => {
   const { document } = parseHTML(await Deno.readTextFile("index.html"));
   const stats = Array.from(document.querySelectorAll(".hero-stats li")).map(li => li.textContent.replace(/\s+/g, " ").trim());

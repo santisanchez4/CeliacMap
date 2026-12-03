@@ -5,7 +5,7 @@ import { parseHTML } from "npm:linkedom@0.18.12";
 import vm from "node:vm";
 import assert from "node:assert/strict";
 import {
-  NATIVE_SCRIPT, SITE_DIRS, SITE_FILES, WEB_ONLY_FILES, appIndexHtml,
+  APP_PAGE, NATIVE_SCRIPT, SITE_DIRS, SITE_FILES, WEB_ONLY_FILES, appIndexHtml, appPageHtml,
 } from "../apps/mobile/scripts/web-bundle.mjs";
 
 const MOBILE = "apps/mobile";
@@ -56,7 +56,8 @@ Deno.test("the app ships js/config.js as the site does: the partner program stay
 Deno.test("Capacitor serves the local copy: fixed app id, no remote URL, no bridge logging", () => {
   assert.equal(config.appId, "org.celiacmap.app");
   assert.equal(config.webDir, "www");
-  assert.equal(config.server, undefined, "no server.url / allowNavigation: the WebView only loads the packaged files");
+  assert.deepEqual(config.server, { appStartPath: "/" + APP_PAGE },
+    "only the start page: no server.url / allowNavigation, the WebView only loads the packaged files");
   assert.equal(config.loggingBehavior, "none");
   assert.equal(config.android.allowMixedContent, false);
 });
@@ -144,4 +145,63 @@ Deno.test("native.js does nothing on the website and never touches location, sto
   assert.equal(loadNative({ withApp: false }).registered(), false);
   assert.ok(!/geolocation|localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|sendBeacon/.test(nativeSource));
   assert.ok(!scriptSrcs(html).includes(NATIVE_SCRIPT), "the website does not load native.js");
+});
+
+const appPage = await Deno.readTextFile(APP_PAGE);
+
+Deno.test("the app opens app.html: same scripts as the web page plus native.js, no beacon and no manifest", () => {
+  const packaged = appPageHtml(appPage);
+  assert.deepEqual(scriptSrcs(packaged), [...scriptSrcs(appPage), NATIVE_SCRIPT]);
+  assert.ok(!scriptSrcs(appPage).includes(NATIVE_SCRIPT), "the published app.html does not load native.js");
+  assert.ok(SITE_FILES.includes(APP_PAGE));
+  assert.throws(() => appPageHtml(appPage.replace("</head>", '<link rel="manifest" href="manifest.webmanifest" />\n</head>')),
+    /analytics or a web manifest/);
+});
+
+function loadNativeOnApp() {
+  const { window: page, document } = parseHTML(appPage);
+  page.HTMLElement.prototype.focus = function () { document.focused = this; };
+  page.HTMLElement.prototype.blur = function () { if (document.focused === this) document.focused = null; };
+  Object.defineProperty(document, "activeElement", { get: () => document.focused || document.body });
+  const calls = { minimize: 0 };
+  let back = null;
+  const app = {
+    addListener: (name, fn) => { if (name === "backButton") back = fn; },
+    minimizeApp: () => { calls.minimize += 1; },
+  };
+  const timers = { setTimeout: () => 0, clearTimeout: () => {} };
+  vm.runInNewContext(appShellSource, { window: {}, document, ...timers });
+  vm.runInNewContext(nativeSource, { window: { Capacitor: { Plugins: { App: app } } }, document });
+  return { document, calls, back: () => back() };
+}
+
+const appShellSource = await Deno.readTextFile("js/app-shell.js");
+
+Deno.test("Back in app.html closes the filters, then the keyboard, then returns to Map, and only then leaves", () => {
+  const { document, calls, back } = loadNativeOnApp();
+  document.getElementById("app-tab-suggest").click();
+  document.getElementById("app-tab-map").click();
+  document.getElementById("app-fab-filters").click();
+  assert.equal(document.getElementById("app-filters").hidden, false);
+
+  back();
+  assert.equal(document.getElementById("app-filters").hidden, true, "the filters close first");
+  assert.equal(calls.minimize, 0);
+
+  document.getElementById("app-tab-more").click();
+  const input = document.createElement("input");
+  document.getElementById("app-panel-more").appendChild(input);
+  input.focus();
+  assert.ok(document.activeElement === input);
+  back();
+  assert.ok(document.activeElement !== input, "then the keyboard");
+  assert.equal(document.getElementById("app-tab-more").getAttribute("aria-selected"), "true");
+
+  back();
+  assert.equal(document.getElementById("app-tab-map").getAttribute("aria-selected"), "true", "then back to Map");
+  assert.equal(document.getElementById("app-panel-more").hidden, true);
+  assert.equal(calls.minimize, 0);
+
+  back();
+  assert.equal(calls.minimize, 1, "on Map with nothing open, Back leaves the app");
 });
