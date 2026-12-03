@@ -56,7 +56,7 @@ Las dos páginas usan los mismos `places.json` local, encuadre inicial y recorri
 | Heap JS al cargar / después de 60 s (MB) | 19,6 / 52 (99,5) | 19,3 / 70,8 (106,5) | 2,9 / 5,9 (6,5)³ | 2,9 / 5,9 (6,8)³ | 12,8–13,6⁴ | 13,6 / 13,6 [REAL]⁴; Leaflet 9,5 / 9,5⁴ | ≤ 150 MB | ✅ |
 | Memoria total de la app (PSS, MB) | — | — | — | — | 95,6 al cargar / 199,9 después del recorrido⁵ | **171 / 214** (175 / 217) [REAL]; Leaflet 228 / 458 (229 / 477) | — | ✅ menos de la mitad que Leaflet al mover |
 | Arranque en frío de la app (`am start -W`, s) | — | — | — | — | — | 1,28 (1,30) [REAL]; la app normal 0.1.0: 1,03 (1,55) | — | ✅ el mapa no cambia el arranque nativo |
-| F1–F9 | ver §2 | | | | ver §2 | F1 y F8 ✅ [REAL]; F3, F4, F5 y F7 a mano (§6) | sin bloqueantes | ✅ con 2 pendientes |
+| F1–F9 | ver §2 | | | | ver §2 | F1 y F8 ✅ [REAL]; ficha (F4) y F7 ✅ a mano; F3, F5 y el toque de los pines, en A10 (§6) | sin bloqueantes | ✅ con 2 pendientes |
 | Sin señal (Q7) | — | — | — | — | ✅ con la variante Blob; ❌ servido directo por Capacitor | [REAL — PENDIENTE] | se ve UY | ✅ condicionado (§3) |
 
 1. App de prueba en el emulador, variante Blob. La lectura del archivo entero tarda 2,8 s en frío y 1,4 s en caliente; es
@@ -172,8 +172,8 @@ Las dos páginas usan los mismos `places.json` local, encuadre inicial y recorri
   software dio 22 FPS y no decide);
 - ✅ la memoria total de la app con el mapa: 214 MB después del recorrido, contra 458 MB de Leaflet;
 - ✅ el arranque: 1,28 s, igual que la app normal; el mapa útil llega ~2,6 s después (Wi-Fi);
-- los gestos con dedos reales: la ficha y «Cerca mío» funcionan; falta anotar pellizcar, rotar y el tamaño de los pines
-  (§6), y quedan dos ajustes para A4–A6;
+- los gestos con dedos reales: la ficha y «Cerca mío» funcionan, con ajustes para A4–A6 (§6); pellizcar, rotar y el
+  tamaño de toque de los pines no se evaluaron en la prueba y se prueban en A10 con la app final;
 - pendiente: 4G real (sin SIM con datos), sin señal (Q7) en el teléfono, y batería y temperatura en 5 minutos de uso
   sin USB.
 
@@ -275,11 +275,11 @@ mapa; «desde el ícono» incluye el arranque nativo.
 
 | # | Qué | Resultado |
 |---|---|---|
-| F5 | Pellizcar para acercar y alejar | Sin dato todavía: falta la respuesta del responsable (fluido o con tirones) |
-| F5 | Rotar con dos dedos; la brújula responde | Sin dato todavía: falta la respuesta del responsable (bien o mal) |
-| F4 | Tocar un pin | Sin dato todavía: falta la respuesta del responsable (fácil, o difícil por el tamaño) |
+| F5 | Pellizcar para acercar y alejar | No evaluado en la prueba; se prueba en A10 con la app final |
+| F5 | Rotar con dos dedos; la brújula responde | No evaluado en la prueba; se prueba en A10 con la app final |
+| F4 | Tamaño de toque de los pines | No evaluado en la prueba; se prueba en A10 con la app final |
 | F4 | La ficha se abre y se cierra | ✅ funciona |
-| F7 | «Cerca mío» con la ubicación real | ✅ funciona |
+| F7 | «Cerca mío» con la ubicación real | ✅ funciona, pero la primera lectura tarda ~6 s sin aviso (hallazgo 4) |
 
 **Hallazgos, llevados al [plan de ADR-013](../../docs/plans/PLAN-app-tiendas.md):**
 1. **La ficha queda abierta al alejarse o al tocar «Cerca mío»:** quedó abierta la de un lugar de Montevideo mientras se
@@ -288,6 +288,10 @@ mapa; «desde el ícono» incluye el arranque nativo.
    queda por encima del lienzo del mapa; hay que ajustar el orden de capas o el estilo para que no esconda los grupos ni
    los pines (A4 / A6).
 3. **La tarjeta de la prueba es mínima**: el contenido de la ficha final quedó definido en el §4.3 del plan (A5).
+4. **«Cerca mío» parece no responder.** Funciona (permiso concedido en primer plano, el punto aparece y el mapa va a zoom
+   14), pero la primera lectura tardó 5,9 s, con precisión de 100 m, sin ninguna señal en pantalla. El código de la prueba
+   pide precisión baja con `maximumAge: 0` y descarta el error en silencio. La app final muestra un estado de búsqueda,
+   mensajes de error y acepta una posición reciente del sistema (A6).
 
 **Pendiente**
 - 4G real: repetir 2 corridas de cada mapa con una SIM con datos y el Wi-Fi apagado.
