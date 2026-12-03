@@ -2786,3 +2786,19 @@ Sobre el emulador quedaron las dos opciones sin elegir. Como el AVD seguía con 
 - **Corridas con el emulador:** solo coincidió un intento descartado; no hubo que repetir nada.
 - **Spike:** `landcover` fuera del estilo (rama del spike).
 - **Plan:** `docs/plans/PLAN-app-tiendas.md`, con las decisiones abiertas D1–D8.
+
+## 53. Primera prueba en un Android real y «Cerca mío» fuera de la vista (2026-12-03)
+
+**Pedido del responsable.**
+> tengo un android que lo pude arreglar, necesito descargar android studio?
+
+Después eligió instalar por USB con `adb`, con el sitio actual. Probó la app y reportó:
+> la app funciona, pero el "cerca mío" no funciona […] no pregunta por la ubicación, incluso entré a los ajustes, le di
+> permiso a la ubicación y sigue sin funcionar.
+
+**Resultado.**
+- **Sin Android Studio:** se compiló e instaló `CeliacMap-0.1.2.apk` en un Samsung Galaxy A03 con `adb`.
+- **Diagnóstico:** se usó un APK debug con DevTools por `adb` y toques reales. Se descartó primero que la consulta de permisos
+  quedara colgada. La causa fue que en un celular el panel de «Cerca mío» aparece debajo del mapa, fuera de la pantalla.
+- **Arreglo:** `setNearby()` lleva el panel a la vista, con dos tests nuevos, y se verificó en el teléfono.
+- Detalle en `docs/DECISIONS.md`.

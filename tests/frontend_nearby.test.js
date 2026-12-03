@@ -26,7 +26,8 @@ async function fixture({ permission = "prompt", secure = true, withGeolocation =
   const { window, document } = parseHTML(html);
   window.HTMLElement.prototype.focus = function () { document.focused = this; };
   window.HTMLElement.prototype.getClientRects = function () { return [1]; };
-  window.HTMLElement.prototype.scrollIntoView = function () {};
+  const scrolls = [];
+  window.HTMLElement.prototype.scrollIntoView = function (options) { scrolls.push({ id: this.id, options }); };
   window.HTMLElement.prototype.getBoundingClientRect = function () { return { top: 100, bottom: 600, height: 500 }; };
   Object.defineProperty(document, "activeElement", { get: () => document.focused });
   let visibility = "visible";
@@ -143,7 +144,7 @@ async function fixture({ permission = "prompt", secure = true, withGeolocation =
   const action = (name) => document.querySelector(`[data-nearby-action="${name}"]`);
   const places = () => [...document.querySelectorAll(".nearby-place")];
   return {
-    document, window, browser, map, geoCalls, requests, storageWrites, events, context, click, settle, grant, fail,
+    document, window, browser, map, geoCalls, requests, storageWrites, events, context, click, settle, grant, fail, scrolls,
     nearby, text, action, places, windowListeners, userLayer: () => userLayers[0],
     tick: (ms) => { now += ms; },
     hide: () => { visibility = "hidden"; document.dispatchEvent(new window.Event("visibilitychange")); },
@@ -179,6 +180,34 @@ Deno.test("the first tap explains before the browser asks, and reads nothing yet
   assert.match(f.text(), /proveedor del mapa puede deducir la zona/);
   assert.equal(f.geoCalls.get, 0);
   assert.ok(Boolean(f.action("locate")) && Boolean(f.action("city")));
+});
+
+Deno.test("each step scrolls the panel into view: on a phone it sits below the map, out of sight of the button", async () => {
+  const f = await fixture();
+  const toPanel = () => f.scrolls.filter((s) => s.id === "nearby");
+  f.click("#nearby-button");
+  await f.settle();
+  assert.equal(toPanel().length, 1, "the explanation is scrolled into view");
+  assert.equal(toPanel()[0].options.block, "nearest");
+  f.click(f.action("locate"));
+  await f.settle();
+  assert.equal(toPanel().length, 2, "«Buscando tu ubicación…» is scrolled into view");
+  await f.grant();
+  assert.equal(toPanel().length, 3, "the results are scrolled into view");
+  f.click(f.action("clear"));
+  await f.settle();
+  assert.equal(toPanel().length, 3, "removing the location does not scroll");
+});
+
+Deno.test("«Elegir una ciudad» leaves the scrolling to the city select's focus", async () => {
+  const f = await fixture();
+  f.click("#nearby-button");
+  await f.settle();
+  const before = f.scrolls.filter((s) => s.id === "nearby").length;
+  f.click(f.action("city"));
+  await f.settle();
+  assert.equal(f.scrolls.filter((s) => s.id === "nearby").length, before);
+  assert.equal(f.document.activeElement && f.document.activeElement.id, "city-select");
 });
 
 Deno.test("one tap is one reading: getCurrentPosition once, never watchPosition, 10 s timeout, no cached fix", async () => {

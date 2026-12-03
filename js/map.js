@@ -1212,6 +1212,9 @@
   function setNearby(state) {
     nearbyState = state;
     renderNearby();
+    if (state && nearbyEl && nearbyEl.scrollIntoView) {
+      nearbyEl.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "nearest" });
+    }
   }
 
   function drawUser() {
@@ -1291,7 +1294,8 @@
   }
 
   function chooseCity() {
-    setNearby(nearbyPosition ? "results" : null);
+    nearbyState = nearbyPosition ? "results" : null;
+    renderNearby();
     var filters = document.getElementById("explorer-filters");
     if (filters) filters.open = true;
     if (citySelect) citySelect.focus();

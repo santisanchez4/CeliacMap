@@ -5638,6 +5638,34 @@ mitigaciones de la carga en redes lentas. ADR-012 y ADR-013 no se tocan.
 
 Decisiones abiertas: D1–D8. ADR-013 no se modificó: los cambios propuestos están en el §2 del plan.
 
+### Primera prueba en un Android real: «Cerca mío» se desplaza a la vista (2026-12-03)
+
+**Teléfono.** El responsable consiguió un Samsung Galaxy A03 (Android 13, gama de entrada) y lo conectó por USB con la
+depuración activada. Se instaló un APK release nuevo (`CeliacMap-0.1.2.apk`, el sitio igual a `main`). Sin Android Studio:
+alcanzan el SDK por línea de comandos y `adb` que ya estaban instalados.
+
+**Hallazgo.** La app funciona, pero «Cerca mío» parecía no hacer nada: Android nunca pedía el permiso. La ubicación no estaba
+rota. Se inspeccionó un APK debug con DevTools por `adb` y se probó con toques reales (`adb shell input tap`):
+- la consulta de permisos del WebView responde (`prompt`) y `getCurrentPosition` devuelve la posición con la pantalla prendida;
+- en un celular, el panel `#nearby` está **debajo del mapa**: el botón quedaba a ~1.540 px y la explicación a ~2.090 px, con
+  781 px de pantalla;
+- como nada llevaba la vista al panel, nunca se veía «Usar mi ubicación», que es el paso que dispara el pedido de Android.
+
+Pasaba igual en la web desde cualquier celular.
+
+**Arreglo** (`js/map.js`, rama `fix/nearby-scroll-into-view`):
+- `setNearby()` lleva el panel a la vista (`scrollIntoView`, `block: "nearest"`, sin animación si se pide movimiento reducido)
+  cada vez que muestra algo: explicación, «Buscando…», resultados o error;
+- en escritorio, con el panel ya visible, no se mueve nada;
+- «Elegir una ciudad» no se desplaza: el foco ya lleva la vista al selector de ciudad.
+
+Dos tests nuevos en `tests/frontend_nearby.test.js`. Verificado en el A03 con toques reales: explicación a la vista, permiso
+y los 6 lugares más cercanos con su distancia. La regla de ubicación no cambia: una lectura por toque y solo en memoria.
+
+**Pendiente.** El teléfono quedó con el APK debug. Después del merge se compila e instala la release `0.1.3`, desinstalando
+antes la debug porque tienen firmas distintas. Falta revisar el resto de la lista del
+[runbook](runbooks/apk-demo.md): teclado, enlaces externos y Atrás.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
