@@ -198,6 +198,14 @@ Deno.test("the map is 2D with north up, keeps the attribution open, and the comp
   assert.ok(css.includes(".app-map:not(.is-rotated) .maplibregl-ctrl-top-left .maplibregl-ctrl-group { display: none; }"));
 });
 
+Deno.test("an open panel never covers the map attribution (it sits above it, as seen on the Galaxy A03)", () => {
+  const css = Deno.readTextFileSync("css/app.css");
+  const sheet = css.match(/\.app-sheet \{[^}]*\}/)[0];
+  assert.ok(sheet.includes("bottom: var(--app-attribution-clearance);"), sheet);
+  const clearance = Number(css.match(/--app-attribution-clearance: (\d+)px;/)[1]);
+  assert.ok(clearance >= 40, "the attribution line is about 24 px tall plus its margin");
+});
+
 Deno.test("the app's modules read no location, store nothing and call no API", () => {
   for (const [name, source] of [["app-shell.js", shellSource], ["app-map.js", mapSource], ["app-map-style.js", styleSource]]) {
     assert.ok(!/geolocation|getCurrentPosition|watchPosition/.test(source), `${name} touches location`);

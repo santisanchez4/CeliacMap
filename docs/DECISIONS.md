@@ -5817,6 +5817,24 @@ bucket solo admite `https://localhost` (la app) y `https://celiacmap.org`; el ma
 servir `.mjs` en local hace falta el tipo `text/javascript`: el `http.server` de Python en Windows lo sirve como
 `text/plain`, y el navegador rechaza el módulo. Pages y la app lo sirven bien.
 
+**Galaxy A03 [REAL], 2026-12-03, APK debug de esta rama** (capturas en `db/checks/app-shell/`):
+- **Instalación:** la app no estaba instalada en el teléfono, así que no hubo nada para respaldar. Queda el respaldo anterior
+  (`a6a9ef629b5ef1abb87708a051e65b81`).
+- **Arranque y mosaicos:** abre `app.html` directamente (`am start -W`: 2,25 s la primera vez, 1,37 s la segunda). Los
+  mosaicos llegan desde R2 con el origen `https://localhost`.
+- **Vistas:**
+  - Uruguay entra completo, con nombres en español y la atribución abierta abajo a la derecha;
+  - Montevideo muestra barrios (Aguada, Cordón, Palermo…) y ningún ícono del mapa base (zoom < 16);
+  - Fray Bentos muestra su cuadrícula y sus barrios.
+- **Pestañas:** las cuatro muestran su panel con un toque real.
+- **Filtros:** se abre y se cierra con Atrás.
+- **Atrás:** vuelve de Más a Mapa, y en Mapa minimiza la app.
+- **«Mi ubicación»:** muestra el aviso y no pide permiso.
+- **Corregido en la misma rama:** el panel de Filtros tapaba la atribución. Ahora queda 44 px por encima
+  (`--app-attribution-clearance`), con un test que lo vigila.
+- **Visto, para A4:** los botones flotantes tapan algún nombre del mapa en el borde derecho (p. ej. «Barrio J3»). Es
+  esperable; se revisa con los pines.
+
 **Sigue A4** (pines de D6, leyenda y capturas de Montevideo, Ciudad Vieja y Fray Bentos), después de la revisión del
 responsable.
 
