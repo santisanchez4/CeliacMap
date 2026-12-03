@@ -331,7 +331,7 @@ quedan), medido el 2026-12-03:
 | A7 | `feat/app-places-store` | §6, después de L7 | Tests del snapshot; modo avión en el emulador |
 | A8 | `feat/app-more` | Pestaña Más (ranking, opiniones, asistente, idioma, legales, licencias del mapa) | Tests de enlaces; ES / EN |
 | A9 | `docs/legal-app` | Política (§5.2, §3.7, §3.9, §7), términos, «Licencias y datos del mapa», ficha de datos de Play | Revisión del responsable; versión y fecha nuevas |
-| A10 | (QA) | Emulador y teléfono prestado: el §5 de la prueba MapLibre más la lista de la app. Rendimiento y memoria ya medidos en un Galaxy A03, el peor caso (informe §6, 2026-12-03); faltan 4G real, sin señal y batería sin USB | Informe con las marcas [EMU] / [REAL] |
+| A10 | (QA) | Emulador y teléfono prestado: el §5 de la prueba MapLibre más la lista de la app. Rendimiento y memoria ya medidos en un Galaxy A03, el peor caso (informe §6, 2026-12-03); faltan 4G real, sin señal y batería sin USB. **Gestos con la app final en un teléfono real** (no se evaluaron en la prueba): pellizcar para acercar y alejar sin tirones, rotar con dos dedos con la brújula respondiendo y volviendo al norte, y tamaño de toque de los pines (se aciertan con el dedo, también con varios juntos) | Informe con las marcas [EMU] / [REAL]; una fila por gesto con ✅ / ❌ |
 | A11 | (operación) | Cuenta de Play como persona física (USD 25), prueba cerrada (12 personas durante 14 días) y producción para Uruguay, después de D1 | Cada paso con el OK; nada se publica sin «dale» |
 | A12 | — | iOS (D7) y Argentina (§8): fases posteriores | — |
 
