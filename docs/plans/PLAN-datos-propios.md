@@ -3,7 +3,8 @@
 **Fecha:** 2026-11-29. **Estado:** plan aprobado por el responsable el 2026-11-29; ADR-012 sigue **Propuesto**. Sin código ni
 cambios en la base todavía: cada tarea de abajo es su propia rama y su propio PR.
 **Decisión:** [ADR-012](../architecture/ADR-012-datos-propios-sin-google.md). Requisito de
-[ADR-013](../architecture/ADR-013-app-tiendas-mapa-google.md): ninguna app se publica en tiendas antes de la Fase 4.
+[ADR-013](../architecture/ADR-013-app-tiendas-mapa-google.md): la app de Uruguay se publica al terminar este plan para
+los lugares de Uruguay (D1, 2026-12-03; §12).
 **Antecedente:** [auditoría de datos Google](../legal/auditoria-datos-google.md).
 
 ## 1. Contradicciones encontradas y cómo se resolvieron
@@ -446,7 +447,8 @@ documenta y no se reescribe la historia.
 - Inventario de datos.
 - Auditoría Google: sección «Resolución».
 - `CLAUDE.md`: reglas de retención, secretos y Updater, y el riesgo Google.
-- ADR-012 → Completado. Eso destraba la Fase 4 de ADR-013.
+- ADR-012 → Completado. Eso destraba la publicación de Argentina en ADR-013. Uruguay se destraba antes, al cerrar sus
+  lugares (§12).
 
 ## 10. Tareas (una rama y un PR cada una)
 
@@ -481,9 +483,10 @@ documenta y no se reescribe la historia.
 **Esfuerzo:** 4–8 jornadas de mecanismo (auditoría §7), más la curación manual del bucket M. Esta se estima con la cifra de la
 Fase 1.
 
-## 12. Para el plan de ADR-013 (anotado 2026-11-29, no aplicado)
+## 12. Para el plan de ADR-013 (anotado 2026-11-29; aplicado el 2026-12-03 con D1)
 
-**Opción a incluir en la próxima versión del plan de ADR-013, que sigue Propuesto:**
+**Decidido el 2026-12-03 (D1):** ADR-013 quedó Aceptado con esta opción. El crédito de OSM en la app va como
+«Protomaps © OpenStreetMap» sobre el mapa de MapLibre, no junto a un mapa de Google. Texto original:
 - La publicación de la app de **Uruguay** depende de terminar ADR-012 **para los lugares de Uruguay**: T10, T10b, T11 y la
   limpieza de T12 sobre las filas uruguayas.
 - Argentina sigue en paralelo, con una fecha límite a definir.

@@ -1,9 +1,10 @@
 # Plan de la app en tiendas (ADR-013)
 
-**Fecha:** 2026-11-29. **Estado:** plan para revisión del responsable; no hay código. ADR-013 sigue **Propuesto**: los
-cambios de texto que pide este plan están en §2 y se aplican con el OK.
+**Fecha:** 2026-11-29. **Estado:** **aprobado el 2026-12-03** con las decisiones D1–D8 (§10). ADR-013 pasó a
+**Aceptado** con los cambios de §2, ajustados por D8 (2D, sin edificios 3D). A0 aplicado; sigue A1. Lo que dicen los §2–§7
+como propuesta quedó decidido como indica §10.
 **Base:**
-- [ADR-013](../architecture/ADR-013-app-en-tiendas.md), [ADR-010](../architecture/ADR-010-mobile-strategy.md) y el
+- [ADR-013](../architecture/ADR-013-app-tiendas-mapa-google.md), [ADR-010](../architecture/ADR-010-mobile-strategy.md) y el
   [plan móvil](PLAN-mobile-app.md);
 - el [plan de datos propios](PLAN-datos-propios.md), §12;
 - la [evaluación](EVAL-descubrimiento-y-mapa-app.md) y el [informe de la prueba MapLibre](../../db/checks/2026-11-29-spike-maplibre.md).
@@ -43,7 +44,7 @@ capturas de referencia no entran al repo.
 | Punto de ADR-013 | Hoy dice | Propuesta |
 |---|---|---|
 | Decisión 1 | Adaptador con Leaflet en la web y Google Maps nativo en la app (`@capacitor/google-maps`) | MapLibre GL JS + PMTiles en la app. La lógica común (filtros, etiquetas, búsqueda, ficha, «Cerca mío», distancias) sale de `js/map.js` a módulos compartidos; la web sigue con Leaflet. **Sin plugin nativo de mapas** |
-| Decisión 2 | Mapa estilo GPS de Google, 3D donde Google lo tenga | Estilo propio sobre Protomaps («light» con la paleta del sitio, sin `landcover`), inclinación y edificios 3D desde OSM (la prueba mostró huecos de altura: se dibujan a 6 m) |
+| Decisión 2 | Mapa estilo GPS de Google, 3D donde Google lo tenga | Estilo propio sobre Protomaps («light» con la paleta del sitio, sin `landcover`). ~~Inclinación y edificios 3D desde OSM~~: **D8 lo dejó en 2D**, sin edificios 3D ni inclinación por defecto |
 | Decisión 4 | El mapa base de Google necesita conexión | El mapa base necesita conexión; los lugares y fichas ya cargados se ven con mala señal (§6) |
 | Decisión 5 | «Cerca mío»: una lectura al tocar; la capa de seguimiento de Google, apagada | La propuesta de §5.2, si el responsable la aprueba; si no, una lectura por toque como hoy |
 | Decisión 8 | Google como proveedor del mapa en la política | El servidor de mosaicos (§3) y Protomaps / OSM como fuentes del mapa |
@@ -240,9 +241,12 @@ También cambian:
   - lo guardado tiene exactamente las columnas públicas;
   - la guardia estática de ubicación se extiende: `places-store.js` no toca `geolocation`;
   - el service worker sigue sin cachear lugares (`frontend_pwa.test.js`).
-- **Pendiente legal nuevo (L7):** el snapshot guarda coordenadas que, después de T10, pueden venir de OSM. Hay que
-  confirmar que guardar esa lista en el teléfono no es «distribuir la base» en el sentido de ODbL (obligación de compartir
-  igual). Se revisa en [licencias](../legal/licencias-geocodificacion.md) antes de publicar en tiendas.
+- **L7, replanteado y analizado el 2026-12-03** ([licencias](../legal/licencias-geocodificacion.md) §3.1). Las coordenadas
+  ya se publican por la web y la API pública, así que la pregunta es si publicar coordenadas geocodificadas con OSM obliga
+  al share-alike, por cualquier vía.
+  - **Conclusión:** entra en el puerto seguro de la guía de la OSMF, con tres condiciones: de OSM solo nombres,
+    direcciones y coordenadas; nunca un barrido de todos los objetos de un tipo; y atribución.
+  - **No bloquea A7.**
 
 ## 7. Reglas vigentes que cambian (textos propuestos, sin aplicar)
 
@@ -281,28 +285,43 @@ También cambian:
 - Mapas 3D fotorrealistas.
 - «Buscar en esta zona» con consultas al servidor: la lista se filtra en el teléfono.
 
-## 10. Decisiones abiertas del responsable
+## 10. Decisiones del responsable (tomadas el 2026-12-03)
 
-| # | Decisión | Recomendación |
+| # | Decisión | Qué se decidió |
 |---|---|---|
-| D1 | Publicar Uruguay al terminar ADR-012 para Uruguay (§8) | Sí |
-| D2 | `app.html` como página del sitio, y el cambio de la regla del shell Android (§7.1) | Sí: una sola base de código y nada que corra solo en la app salvo `native.js` |
-| D3 | Dónde publicar el `.pmtiles` (§3) | Cloudflare R2 con `mapa.celiacmap.org` |
-| D4 | Punto azul continuo con el mapa visible (§5.2) | A criterio del responsable; el plan funciona igual con una lectura por toque |
-| D5 | Snapshot de lugares en IndexedDB (§6) y su regla | Sí, después de cerrar L7 |
-| D6 | Formas de los pines (§4.2) | Cuadrado con «100» y círculo con punto; probar con 3–5 personas de la comunidad |
-| D7 | iOS: dónde compilar (runner macOS de GitHub sin firma, o un servicio) | Después de Android; se decide en la Fase 5 |
-| D8 | Estilo del mapa (Q5) | Pendiente del juicio del responsable |
+| D1 | Publicación por país (§8) | **Sí.** Uruguay se publica al terminar ADR-012 para los lugares de Uruguay; Argentina sigue en paralelo |
+| D2 | `app.html` como página del sitio (§7.1) | **Sí**, con `<meta name="robots" content="noindex">` |
+| D3 | Dónde publicar el `.pmtiles` (§3) | **Cloudflare R2** con `mapa.celiacmap.org`. La cuenta y la alerta de facturación las crea el responsable |
+| D4 | Punto azul continuo (§5.2) | **Sí**, con las condiciones de §5.2: solo con el mapa visible, nunca sale del teléfono, no se guarda, se apaga al salir del mapa |
+| D5 | Lugares guardados en IndexedDB (§6) | **Sí.** L7 replanteado y analizado: no bloquea A7 (§6) |
+| D6 | Pines (§4.2) | **Sí:** cuadrado verde `#176b4d` con «100» y círculo ámbar `#a4670f` con punto. El ámbar se mantiene para que las dos etiquetas se distingan claramente. Excepción a «no amber» en `CLAUDE.md`: el ámbar solo para la etiqueta «Tiene opciones sin gluten» (pines, leyenda y su chip o etiqueta, en web y app). La web ya lo usaba así. Contraste ≥ 3:1 verificado (mínimo 3,16:1) |
+| D7 | iOS | **Después de Android**; el entorno de build se decide en la Fase 5 |
+| D8 | Estilo del mapa (Q5) | **El de la prueba**: capturas `chr-cerca-mio`, `chr-buenosaires`, `chr-ciudadvieja`, `chr-montevideo` y `emu-sin-senal`. 2D, sin edificios 3D y sin inclinación por defecto, norte arriba (rotación permitida con brújula). Íconos de puntos de interés **solo con zoom alto, a nivel cuadra** (opción B). Pines de CeliacMap siempre por encima de cualquier ícono del mapa, con las formas de D6. **Antes de cerrar A4:** capturas de Montevideo, Ciudad Vieja y Fray Bentos para el responsable |
+
+**Contraste de los pines contra el estilo efectivo** (los colores que redefinió la prueba más los de «light» 5.7.2 que
+quedan), medido el 2026-12-03:
+
+| Pin | Mínimo sobre superficies | Sobre agua `#cfe0e3` | Sobre líneas finas (límites, vías) |
+|---|---|---|---|
+| 100 `#176b4d` | 4,41 (túneles `#d5d5d5`) | 4,75 | 2,95–3,07 |
+| Opciones `#a4670f` | **3,16** (túneles) | 3,41 | 2,12–2,21 |
+| Aviso `#b42318` | 4,48 (túneles) | 4,83 | 3,00–3,12 |
+| Grupo `#2d6a4f` | 4,35 (túneles) | 4,69 | 2,92–3,04 |
+
+- Todos superan 3:1 sobre todas las superficies.
+- Sobre las líneas finas, el borde `#fffdf9` de 2 px del pin lo separa del fondo. Se mantiene en A4.
+- El texto blanco sobre el pin da 4,64:1 sobre el ámbar y más de 6:1 sobre los demás.
+- Sin edificios 3D (D8), la extrusión `#e4d9c8` de la prueba sale del estilo.
 
 ## 11. Tareas
 
 | # | Rama | Qué | Verificación |
 |---|---|---|---|
-| A0 | `docs/adr-013-maplibre` | Aplicar §2 en ADR-013 y §7 en `CLAUDE.md` / DECISIONS, con lo que se apruebe de D1–D6 | Tests de docs y tamaño de `CLAUDE.md` |
+| A0 ✅ | `docs/adr-013-maplibre` | Aplicar §2 en ADR-013 y §7 en `CLAUDE.md` / DECISIONS, con D1–D8 (2026-12-03) | Tests de docs y tamaño de `CLAUDE.md` |
 | A1 | (operación) | Cuenta y bucket R2, CORS, subida de `uy-20261128.pmtiles` (D3), con los comandos literales y el «dale» | `curl` con `Range` desde la PC y desde el emulador; CORS con origen `https://localhost` |
 | A2 | `refactor/map-core` | Sacar de `js/map.js` lo común: etiquetas (`safetyGroup`), filtros, búsqueda, ficha, distancias. La web no cambia | Los tests de frontend de hoy pasan sin cambios de comportamiento; prueba en navegador real |
 | A3 | `feat/app-shell` | `app.html`: mapa a pantalla completa, botones flotantes, barra inferior, Atrás en `native.js`, MapLibre en `assets/vendor/` | Tests nuevos de estructura (pestañas, foco, Atrás) y de texto público; prueba en el emulador |
-| A4 | `feat/app-map-pins` | Estilo, pines por forma, agrupación, leyenda y atribución | Tests de capas (filtro por etiqueta, 2 íconos, aviso); capturas para el responsable; contraste |
+| A4 | `feat/app-map-pins` | Estilo de D8 (2D, norte arriba con brújula, íconos del mapa base solo con zoom alto), pines de D6 por encima de todo, agrupación, leyenda y atribución | Tests de capas (filtro por etiqueta, 2 íconos, aviso, orden de capas); contraste ≥ 3:1; **capturas de Montevideo, Ciudad Vieja y Fray Bentos para el responsable antes de cerrar** |
 | A5 | `feat/app-place-sheet` | Ficha en hoja inferior, lista, enlaces de «Cómo llegar» | Tests de apertura y cierre; prueba con toque real (regla de navegador real) |
 | A6 | `feat/app-location` | §5.1 y, si se aprueba D4, §5.2 con sus tests | `frontend_app_location.test.js`; manifiesto sin permisos de segundo plano; emulador con ubicación simulada |
 | A7 | `feat/app-places-store` | §6, después de L7 | Tests del snapshot; modo avión en el emulador |

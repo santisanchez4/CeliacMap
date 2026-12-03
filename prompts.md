@@ -2802,3 +2802,31 @@ Después eligió instalar por USB con `adb`, con el sitio actual. Probó la app 
   quedara colgada. La causa fue que en un celular el panel de «Cerca mío» aparece debajo del mapa, fuera de la pantalla.
 - **Arreglo:** `setNearby()` lleva el panel a la vista, con dos tests nuevos, y se verificó en el teléfono.
 - Detalle en `docs/DECISIONS.md`.
+
+## 54. Decisiones D1–D8 y A0: ADR-013 aceptado con MapLibre (2026-12-03)
+
+**Pedido del responsable** (resumen; revisó el plan de ADR-013):
+1. **D1:** Uruguay se publica al terminar ADR-012 para sus lugares; Argentina en paralelo.
+2. **D2:** `app.html` como página del sitio, con `noindex`.
+3. **D3:** R2 con `mapa.celiacmap.org`. La cuenta y la alerta de facturación las crea él.
+4. **D4:** punto azul continuo con las condiciones del §5.2.
+5. **D5:** sí. Además, replantear L7: las coordenadas ya se publican por la web y la API, así que la pregunta de ODbL es
+   general. Analizarla con la guía de geocodificación de la OSMF. No bloquea A7 salvo que el análisis diga otra cosa.
+6. **D6:** cuadrado verde con «100» y círculo ámbar con punto. Registrar una excepción acotada a «no amber» y verificar
+   contraste ≥ 3:1.
+7. **D7:** iOS después de Android.
+8. **D8:** el estilo de la prueba en 2D, norte arriba con brújula, pines por encima de todo, y capturas de Montevideo,
+   Ciudad Vieja y Fray Bentos antes de cerrar A4.
+
+Pidió aplicar A0 y avisar qué hace falta para A1.
+
+**Preguntas al responsable durante A0**
+- La web ya usaba el ámbar para «Tiene opciones sin gluten». La excepción quedó para esa etiqueta, en web y app.
+- Íconos de puntos de interés: quedó la opción B, solo con zoom alto.
+
+**Resultado.**
+- ADR-013 Aceptado y reescrito.
+- Reglas nuevas en `CLAUDE.md`, que quedó debajo del límite al pasar dos líneas viejas del índice a DECISIONS.
+- L7: se leyeron la guía de la OSMF y la ODbL. Entra en el puerto seguro con tres condiciones y no bloquea A7.
+- Contraste mínimo del ámbar: 3,16:1.
+- Detalle en `docs/DECISIONS.md`.

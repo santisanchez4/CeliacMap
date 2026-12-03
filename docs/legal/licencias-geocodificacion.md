@@ -21,7 +21,10 @@ algo no se pudo confirmar, se dice.
 - **Atribución**:
   - **Web**: el mapa ya acredita a OpenStreetMap con enlace a `openstreetmap.org/copyright`. Se suma la línea de
     ubicaciones en el pie y en la metodología.
-  - **App de ADR-013** (mapa de Google): necesita su propio crédito a OSM junto al mapa.
+  - **App de ADR-013** (MapLibre + mosaicos de Protomaps desde 2026-12-03): «Protomaps © OpenStreetMap» sobre el mapa, más la
+    línea de ubicaciones en «Licencias y datos del mapa».
+  - **Publicar las coordenadas** (web, API pública y app): entra en el puerto seguro de la guía con tres condiciones. Es L7,
+    analizado el 2026-12-03 en §3.1.
 - **AGESIC en OSM**: hay una importación documentada de 2019 que declara la Licencia de Datos Abiertos y una autorización
   escrita para OSM. No se pudo confirmar el estado de la importación ni el texto de esa autorización.
 - **Google**:
@@ -60,7 +63,7 @@ Nominatim la tomó el responsable en ADR-012 y en el plan, con esta política a 
 Fuentes: <https://www.openstreetmap.org/copyright>, <https://osmfoundation.org/wiki/Licence/Attribution_Guidelines> y la
 [guía de geocodificación](https://osmfoundation.org/wiki/Licence/Community_Guidelines/Geocoding_-_Guideline), aprobada por
 la OSMF el 2017-08-24. El texto legal de la ODbL 1.0 (<https://opendatacommons.org/licenses/odbl/1-0/>) no se leyó en esta
-sesión: las definiciones de abajo vienen de las guías.
+sesión: las definiciones de abajo vienen de las guías. Se leyó el 2026-12-03 para L7 (§3.1).
 
 **Qué pide la licencia**
 - Citar a OpenStreetMap y dejar claro que los datos están bajo la ODbL, por ejemplo con un enlace a
@@ -99,8 +102,65 @@ sesión: las definiciones de abajo vienen de las guías.
 | Mapa web (Leaflet/CARTO) | `© OpenStreetMap` (enlace a `/copyright`) `© CARTO`, en el mapa | Nada: ya cubre los datos de OSM del mapa. Nunca se quita (regla vigente) |
 | Pie del sitio | Créditos de barrios (IM; GCBA, CC BY 2.5 AR) | «Ubicaciones: © colaboradores de OpenStreetMap (ODbL)», con enlace a `openstreetmap.org/copyright` (T9 o T10) |
 | Metodología pública | — | La misma línea, más la mención del catastro de AGESIC vía OSM |
-| App de ADR-013 (mapa de Google) | — | El mapa base es de Google: el crédito de OSM por las ubicaciones va **junto al mapa** o en una pantalla inicial, más «Acerca de». Se anota para el plan de ADR-013 |
+| App de ADR-013 (MapLibre + Protomaps, decidido el 2026-12-03) | — | «Protomaps © OpenStreetMap» sobre el mapa, con enlace a `/copyright` y visible sin tocar. En Más, «Licencias y datos del mapa» con la línea de ubicaciones de OSM |
 | Exportación de datos (si alguna vez existe) | — | Atribución + ODbL en los datos / README, con la revisión de share-alike previa |
+
+### 3.1 Publicar coordenadas geocodificadas con OSM: web, API y app (L7, 2026-12-03)
+
+**La pregunta, replanteada por el responsable.** El plan de ADR-013 (§6) preguntaba si guardar la lista de lugares en el
+teléfono es «distribuir la base». Pero esas coordenadas ya se publican hoy:
+- en el mapa web;
+- por la API REST pública: con la anon key, cualquiera puede leer todas las filas aprobadas con `lat` / `lng`.
+
+La pregunta real es si **publicar una colección de coordenadas geocodificadas con OSM** obliga al share-alike de la ODbL,
+por cualquier vía.
+
+**Fuentes leídas el 2026-12-03.** La [guía de geocodificación](https://osmfoundation.org/wiki/Licence/Community_Guidelines/Geocoding_-_Guideline)
+(revisión 4907, «Endorsed by the OSMF board 2017-08-24») y el texto de la [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+Citas textuales:
+
+| Fuente | Texto |
+|---|---|
+| Guía | «Individual Geocoding Results are insubstantial database extracts» |
+| Guía | «Geocoding Results may be stored (either permanently or temporarily) together with the external data used for querying.» |
+| Guía, puerto seguro | «A collection of Geocoding Results is not a substantial extract of the OSM database provided:» (1) «only names, addresses, and/or latitude/longitude information are included in the Geocoding Results» y (2) «the collection is not a systematic attempt to aggregate all or substantially all Primary Features of a given type» «within a geographic area city-sized or larger.» |
+| Guía | «A collection of Geocoding Results will be considered a systematic attempt to aggregate data if it is used as a general purpose geodatabase» |
+| Guía | Pueden usarse «together with other proprietary or third party data without having a share-alike impact on such other data», «provided the Geocoding Results have not been aggregated to create a new database that contains the whole or a substantial part of the original OSM database.» |
+| Guía, ejemplo de la cadena de locales | «The Geocoded Results added to the store location database are not subject to the share-alike requirements» |
+| Guía, FAQ | «Applications that incorporate a geocoder must credit OpenStreetMap» |
+| ODbL 4.4 | «Any Derivative Database that You Publicly Use must be only under the terms of:» esta licencia o una compatible |
+| ODbL 4.4 c | Una base derivada se usa públicamente «if a Produced Work created from the Derivative Database is Publicly Used.» |
+| ODbL, «Substantial» | «The repeated and systematic Extraction or Re-utilisation of insubstantial parts of the Contents may amount to» una parte sustancial |
+
+**Análisis**
+1. **El share-alike depende de qué es la colección, no del canal.** La ODbL lo exige a una base derivada que se usa
+   públicamente. Si la colección fuera derivada, el mapa web ya la «usa públicamente»: un mapa es una «Produced Work» (4.4
+   c), y la API la entrega entera. El guardado en el teléfono no cambia nada: es el mismo conjunto que ya está público. Si
+   la colección **no** es derivada, ninguno de los tres canales dispara el share-alike.
+2. **Condición 1 (campos): se cumple.** De OSM se toman solo `lat`, `lng`, la dirección y la ciudad / país / región que esa
+   dirección nombra (`own_location_patch()` en `agents/clients/geocoder.py`). El nombre, la categoría, la etiqueta, la
+   evidencia y el contacto son propios: el contacto de T10b sale de `website_scraper`, del evidence finder o de outreach,
+   nunca de etiquetas de OSM.
+3. **Condición 2 (no sistemática): se cumple.** Son unos cientos de negocios elegidos por un criterio propio: oferta sin
+   gluten evaluada por el Validator y el admin, más el alcance del mapa. No es «todos los restaurantes o cafés» de ninguna
+   ciudad, y la base no se usa ni se ofrece como geobase de uso general. Su contenido es temático y la API pública solo
+   expone las columnas del mapa.
+4. **Es el caso del ejemplo de la guía.** Una cadena geocodifica las direcciones de sus locales y los resultados «are not
+   subject to the share-alike requirements». CeliacMap hace lo mismo con los locales que evalúa.
+5. **Límite.** La guía no da cifras ni límite geográfico para una lista de alcance nacional. La otra guía de la OSMF, la de
+   extractos sustanciales con su umbral de 100 objetos, es para otro caso. La conclusión es razonable, no una certeza. No
+   es asesoramiento legal.
+
+**Conclusión: L7 no bloquea A7.** Tampoco bloquea el mapa web ni la API. Para que siga valiendo, quedan tres condiciones:
+- **De OSM solo se toman nombres, direcciones y coordenadas.** Nunca etiquetas como `opening_hours`, `phone`, `website`,
+  `cuisine` o `diet:gluten_free`, ni geometrías. Tomar cualquiera de esas saca la colección del puerto seguro y pide una
+  revisión nueva.
+- **Nunca un barrido.** No se geocodifican ni se importan todos los objetos de un tipo de OSM en un área (por ejemplo,
+  «todos los cafés de Montevideo» para filtrarlos después). Cada lugar entra por su propia pista y su evaluación.
+- **Atribución.** Web: el crédito del mapa más la línea de ubicaciones en el pie (L4). App: «Protomaps © OpenStreetMap»
+  sobre el mapa y «Licencias y datos del mapa» en Más, con la línea de ubicaciones (L5).
+
+Si algún día la base se exporta o se licencia como datos, vale L6.
 
 ## 4. Catastro de AGESIC dentro de OSM
 
@@ -197,5 +257,6 @@ citadas por él:
 | L2 | Licencia de Datos Abiertos de Uruguay: versión y atribución exigida | Antes de T10 |
 | L3 | Ritmo de 4 pedidos/min (15 s) y tope por corrida para los jobs recurrentes de Nominatim | T4 / T5 |
 | L4 | Línea «Ubicaciones: © colaboradores de OpenStreetMap (ODbL)» en el pie y en la metodología | T9 o T10, antes de que se publique la primera coordenada OSM |
-| L5 | Crédito de OSM junto al mapa nativo de la app | Plan de ADR-013 |
+| L5 | Crédito de OSM en la app: «Protomaps © OpenStreetMap» sobre el mapa y la línea de ubicaciones en «Licencias y datos del mapa» (ADR-013, decisión 11) | A4 / A8 del plan de la app |
 | L6 | Revisión de la ODbL (share-alike) antes de distribuir o licenciar la base | Si alguna vez se decide |
+| L7 | ~~¿Guardar la lista en el teléfono es distribuir la base?~~ Replanteado: publicar coordenadas geocodificadas con OSM por la web, la API y la app. **Analizado el 2026-12-03 (§3.1):** entra en el puerto seguro con tres condiciones (de OSM solo nombres / direcciones / coordenadas, nunca un barrido, atribución). No bloquea A7 | Revisar si cambian las condiciones |

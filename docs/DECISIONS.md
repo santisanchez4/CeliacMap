@@ -5666,6 +5666,67 @@ y los 6 lugares más cercanos con su distancia. La regla de ubicación no cambia
 antes la debug porque tienen firmas distintas. Falta revisar el resto de la lista del
 [runbook](runbooks/apk-demo.md): teclado, enlaces externos y Atrás.
 
+### ADR-013 aceptado: app con MapLibre + PMTiles, decisiones D1–D8 (2026-12-03)
+
+El responsable revisó el [plan de la app](plans/PLAN-app-tiendas.md) y decidió D1–D8. Con eso, A0 deja
+[ADR-013](architecture/ADR-013-app-tiendas-mapa-google.md) **Aceptado** y aplica las reglas de §7 en `CLAUDE.md`.
+
+**Decisiones**
+- **D1, publicación por país:** Uruguay se publica al terminar ADR-012 para los lugares de Uruguay (T10, T10b, T11 y T12
+  sobre sus filas). Argentina sigue en paralelo. ADR-012 y su plan quedan con esa condición.
+- **D2, `app.html`:** una página del sitio con `<meta name="robots" content="noindex">`. Cambia la regla del shell Android:
+  la app ya no es «una copia sin segunda interfaz», sino `app.html` construida con los mismos módulos. El código solo de la
+  app sigue en `native.js`.
+- **D3, mosaicos:** Cloudflare R2 en `mapa.celiacmap.org`. La cuenta y la alerta de facturación las crea el responsable
+  (A1).
+- **D4, punto azul continuo:** con las condiciones de §5.2 del plan. Solo con el mapa visible; nunca sale del teléfono, no
+  se guarda y se apaga al salir del mapa. La regla «Location only on tap» pasa a «Location in memory, foreground only». En
+  la web no cambia nada. El código y `frontend_app_location.test.js` llegan con A6; hasta entonces la guardia estática de
+  `frontend_nearby.test.js` (sin `watchPosition` en el frontend) sigue en pie.
+- **D5, lugares guardados:** sí, con la regla «App places snapshot».
+- **L7, replanteado por el responsable:** las coordenadas ya se publican por la web y la API pública, así que la pregunta
+  de ODbL es si publicar coordenadas geocodificadas con OSM obliga al share-alike, por cualquier vía.
+  - Se leyeron la guía de geocodificación de la OSMF y la ODbL 1.0
+    ([licencias](legal/licencias-geocodificacion.md) §3.1).
+  - Conclusión: entra en el puerto seguro, porque de OSM se toman solo coordenadas y direcciones (`own_location_patch()`) y
+    la colección es una selección propia, no un barrido.
+  - Para que siga valiendo, quedan tres condiciones: de OSM solo nombres, direcciones y coordenadas (nunca horarios,
+    teléfono, sitio ni `diet:*`); nunca importar todos los objetos de un tipo en un área; y atribución.
+  - **No bloquea A7.**
+- **D6, pines:** cuadrado verde `#176b4d` con «100» y círculo ámbar `#a4670f` con punto.
+  - El ámbar se mantiene para que las dos etiquetas se distingan claramente.
+  - **La web ya usaba ese ámbar** para «Tiene opciones sin gluten» (marcadores, leyenda, chips y etiqueta de la ficha,
+    `--color-options` en `css/styles.css`), sin registro previo.
+  - Preguntado el responsable, la excepción a «Green-first accents (no amber)» quedó así: el ámbar solo para esa etiqueta
+    (sus pines, su leyenda y su chip o etiqueta, en web y app), nunca en botones, fondos, títulos ni otro elemento.
+  - Contraste contra el estilo efectivo de la prueba (los colores redefinidos más los de «light» 5.7.2 que quedan): el
+    ámbar da **3,16:1 como mínimo** sobre cualquier superficie (túneles; agua 3,41). Sobre líneas finas (límites, vías de
+    tren) baja a 2,1–2,2:1, y el borde `#fffdf9` de 2 px lo separa. Tabla completa en §10 del plan.
+- **D7, iOS:** después de Android.
+- **D8, estilo:** el de la prueba, en 2D: sin edificios 3D, sin inclinación por defecto y con el norte arriba (rotación con
+  brújula).
+  - Íconos de puntos de interés del mapa base **solo con zoom alto, a nivel cuadra** (opción B, elegida al preguntarle).
+  - Pines de CeliacMap siempre por encima de todo.
+  - Antes de cerrar A4: capturas de Montevideo, Ciudad Vieja y Fray Bentos.
+
+**Reglas que cambian en `CLAUDE.md`**
+- Technical Scope: MapLibre GL JS, `pmtiles` y `@protomaps/basemaps` pasan a ser excepciones aprobadas, solo en la app,
+  fijadas en `assets/vendor/`.
+- Diseño: la excepción del ámbar.
+- Frontend:
+  - «Location in memory, foreground only»;
+  - «Android app» con `app.html`;
+  - «App places snapshot», nueva;
+  - la atribución de la app junto a la de CARTO / OSM.
+- Para quedar debajo del límite de 50.000 caracteres, las líneas «Mobile, PWA and location» y «Data quality, dedup and
+  scope» del índice pasaron, con todos sus enlaces, a «Índice por tema» de este archivo. En `CLAUDE.md` quedan con un →.
+
+**Docs que se actualizan:** ADR-013 reescrito (Aceptado; el nombre del archivo se conserva por los enlaces, y la historia
+del mapa de Google queda al final), ADR-012 y su plan (condición de D1), licencias (§3.1, L5 y L7) y el plan de la app
+(estado, §6, §10 y A0 / A4; se arregló el enlace a ADR-013, que apuntaba a un archivo inexistente).
+
+**Sigue A1** (R2), con los pasos del responsable.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
@@ -6313,6 +6374,8 @@ every link, and its one-line-per-phase list of the finished phases. CLAUDE.md ke
 - **Chatbot (2026-09-19 → 11-18)** — writes, widget, no gluten figures + guard, search by name and by region, 0 jailbreak breaks on v18; the next prompt edit carries the 2c contradiction, the Bienestar example and the "sin gluten" glossary. [C](#chatbot-fase-c--módulo-2-reportarrecomendar--módulo-4-confirmar-design-decisions) · [D](#chatbot-fase-d--widget-flotante-jschatjs-design-decisions) · [E](#chatbot-fase-e--revisión-de-prompts-f4-cifra-de-tolerancia--f3-falsos-positivos-de-cortesía) · [by name](#chatbot--named-place-retrieval-2026-09-23) · [battery](#chatbot-jailbreak-battery-re-run-on-chat-v18-2026-09-25) · [region](#department--province-search--placesregion-2026-09-26) · [`category_zero`](#category_zero-telemetry--a-category-that-finds-nothing-2026-09-27) · [sin gluten](#chatbot-sin-gluten-sin-preguntas-de-salud-ni-de-cocina--tanda-de-prompts-2026-11-18) · [draft amend](#chatbot-un-dato-contado-después-del-borrador-lo-completa-y-un-lugar-nuevo-puede-ir-sin-comentario-2026-11-19) · [barrios](#barrios-del-chat-por-coordenadas-2026-11-20)
 - **Public site and design (s/f → 2026-09-28)** — green-first editorial redesign, Top 3 explorer with two safety labels, roadmap removed, one cookieless analytics beacon, partners labeled and separate from safety (ADR-009). [redesign](#editorial-redesign-visual--content) · [base landing](#chatbot--named-place-retrieval-2026-09-23) · [design audit](#frontend-design-audit-frontend-design--web-design-guidelines--ui-ux-pro-max) · [cursor](#map-drag-cursor-cm-mapleaflet-grab) · [explorer](#map-explorer--results-list-and-chat-prompts-removed-2026-09-20) · [roadmap](#public-site--roadmap-section--github-links-removed-2026-09-01) · [`#suggest` copy](#suggest-section--card-titles-and-copy-2026-09-24) · [analytics](#cloudflare-web-analytics--the-first-third-party-measurement-script-2026-09-28) · [sponsorships](#sponsorships--visible-and-separate-from-the-safety-evaluation-2026-09-28)
 - **Agents and platform (Jan 2026 → 09-16)** — landing to product, Social and Web agents, three-tier rubric with code gates 0.85 / 0.7 / 0.5 + MCP server, outreach and its reply webhook, Pages deploy. [product](#product-evolution-landing--functional-product) · [social](#social-agent-design-decisions) · [web v3](#web-discovery-agent-v3-design-decisions) · [AI Toolkit](#ai-toolkit-prompts--skill--mcp-server-design-decisions) · [outreach](#outreach-agent-design-decisions) · [reply webhook](#outreach-reply-webhook-etapa-2-design-decisions) · [Pages](#github-pages-deploy-decision) · [build status](#build-status-phases)
+- **Mobile, PWA and location (2026-10-01 → 10-05)** — PWA first, Capacitor Android for demos (first real phone 2026-12-03: «Cerca mío» scrolls into view), location only on tap, branch + PR workflow, runners on `ubuntu-24.04` (debt: move to 26). [pilot](#mobile-demo-pilot-and-pr-workflow-2026-10-02) · [ADR-010](architecture/ADR-010-mobile-strategy.md) · [plan](plans/PLAN-mobile-app.md) · [Android](#android-demo-app-with-capacitor-2026-10-03) · [«Cerca mío»](#cerca-mío--location-on-tap-in-memory-only-2026-10-02) · [PWA](#pwa-shell-installable-app-network-first-2026-10-02) · [icons](#favicon-and-app-icons-unified-with-the-header-logo-2026-10-02) · [polish](#assistant-and-map-interaction-polish-2026-10-01) · [runners](#ci-runners-pinned-to-ubuntu-2404-2026-10-05) · [teléfono real](#primera-prueba-en-un-android-real-cerca-mío-se-desplaza-a-la-vista-2026-12-03)
+- **Data quality, dedup and scope (2026-09-01 → 10-13)** — IM Montevideo's licensed-premises layer as evidence (never an approval), one Google place one row, a social profile is not a website, UY+AR bounding box, Brazil / Chile rows discarded, address geocode fallback. [dedup](#one-google-place-one-row--dedup-across-sources-2026-09-27) · [social profile](#a-social-profile-is-not-a-website-2026-10-01) · [monthly review](#monthly-run-review-and-admin-decisions-2026-10-01) · [data pass](#audit-data-quality-pass-2026-09-25--fictional-seed-places-wrong-countrycity-non-business-rows) · [Brazil](#brazil-out-of-scope-places--curitiba-cluster-2026-09-01) · [scope guard](#geographic-scope-guard--insert_place_candidate-bounding-box-2026-09-01) · [geocode-gate](#geocode-gate--address-fallback-resolve_location) · [ranking seed](#community-ranking-seed--data-quality-findings-adr-005-fase-d-2026-09-02) · [IM Montevideo](#im-montevideo-as-an-evidence-source-2026-10-13) · [Updater location](#el-updater-no-reescribe-ciudad-país-ni-región-2026-11-20)
 
 ### Finished phases (✅)
 
