@@ -279,7 +279,7 @@ mapa; «desde el ícono» incluye el arranque nativo.
 | F5 | Rotar con dos dedos; la brújula responde | Sin dato todavía: falta la respuesta del responsable (bien o mal) |
 | F4 | Tocar un pin | Sin dato todavía: falta la respuesta del responsable (fácil, o difícil por el tamaño) |
 | F4 | La ficha se abre y se cierra | ✅ funciona |
-| F7 | «Cerca mío» con la ubicación real | ✅ funciona |
+| F7 | «Cerca mío» con la ubicación real | ✅ funciona, pero la primera lectura tarda ~6 s sin aviso (hallazgo 4) |
 
 **Hallazgos, llevados al [plan de ADR-013](../../docs/plans/PLAN-app-tiendas.md):**
 1. **La ficha queda abierta al alejarse o al tocar «Cerca mío»:** quedó abierta la de un lugar de Montevideo mientras se
@@ -288,6 +288,10 @@ mapa; «desde el ícono» incluye el arranque nativo.
    queda por encima del lienzo del mapa; hay que ajustar el orden de capas o el estilo para que no esconda los grupos ni
    los pines (A4 / A6).
 3. **La tarjeta de la prueba es mínima**: el contenido de la ficha final quedó definido en el §4.3 del plan (A5).
+4. **«Cerca mío» parece no responder.** Funciona (permiso concedido en primer plano, el punto aparece y el mapa va a zoom
+   14), pero la primera lectura tardó 5,9 s, con precisión de 100 m, sin ninguna señal en pantalla. El código de la prueba
+   pide precisión baja con `maximumAge: 0` y descarta el error en silencio. La app final muestra un estado de búsqueda,
+   mensajes de error y acepta una posición reciente del sistema (A6).
 
 **Pendiente**
 - 4G real: repetir 2 corridas de cada mapa con una SIM con datos y el Wi-Fi apagado.
