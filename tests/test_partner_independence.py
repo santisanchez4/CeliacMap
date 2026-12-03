@@ -71,7 +71,7 @@ def test_partners_js_only_talks_to_its_two_endpoints():
 
 
 def test_map_ranking_and_chat_never_mention_partners():
-    files = [ROOT / "js" / f for f in ("map.js", "ranking.js", "chat.js", "geo.js")]
+    files = [ROOT / "js" / f for f in ("map.js", "map-core.js", "ranking.js", "chat.js", "geo.js")]
     files += sorted((ROOT / "supabase" / "functions" / "chat").glob("*.ts"))
     assert len(files) > 4
     for path in files:

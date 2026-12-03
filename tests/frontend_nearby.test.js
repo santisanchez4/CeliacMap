@@ -120,6 +120,7 @@ async function fixture({ permission = "prompt", secure = true, withGeolocation =
     setTimeout, clearTimeout, AbortController,
   };
   vm.runInNewContext(await Deno.readTextFile("js/geo.js"), context);
+  vm.runInNewContext(await Deno.readTextFile("js/map-core.js"), context);
   vm.runInNewContext(await Deno.readTextFile("js/map.js"), context);
   await settle();
 
@@ -433,7 +434,8 @@ Deno.test("the chat shortcut only opens the map flow: no model call, no reading 
 Deno.test("static guard: no stored, watched or sent location anywhere in the frontend", async () => {
   const map = await Deno.readTextFile("js/map.js");
   const geo = await Deno.readTextFile("js/geo.js");
-  for (const source of [map, geo]) {
+  const core = await Deno.readTextFile("js/map-core.js");
+  for (const source of [map, geo, core]) {
     assert.ok(!/watchPosition|localStorage|sessionStorage|indexedDB/.test(source));
   }
   assert.equal((map.match(/getCurrentPosition/g) || []).length, 1);

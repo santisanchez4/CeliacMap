@@ -68,6 +68,7 @@ async function fixture(mobile = false, reducedMotion = false) {
       ? { reply: "Found a place", places: [rows[0]], pending_submission: null, scope_note: "Fixed scope sentence." } : rows }; },
     setTimeout, clearTimeout,
   };
+  vm.runInNewContext(await Deno.readTextFile("js/map-core.js"), context);
   vm.runInNewContext(source, context);
   await new Promise(resolve => setTimeout(resolve, 0));
   function click(selector) {
@@ -490,7 +491,7 @@ Deno.test("the place detail says «sin gluten», never «apto» / «suitable», 
 });
 
 Deno.test("the map popup carries the scope under the label", async () => {
-  const map = await Deno.readTextFile("js/map.js");
+  const map = await Deno.readTextFile("js/map-core.js");
   assert.match(map, /esc\(saf\) \+ "<\/span>" \+\s+'<div class="cm-popup-scope">' \+ esc\(scopeText\(p\.safety_level\)\)/);
   assert.match(map, /es: "Según lo que declara el local\. CeliacMap no inspecciona ni certifica\."/);
   assert.match(map, /es: "Según el local o sus clientes\. CeliacMap no inspecciona ni certifica\."/);
@@ -639,7 +640,7 @@ Deno.test("the place detail has no Google rating and links to a Google Maps sear
   f.document.dispatchEvent(new f.window.CustomEvent("celiacmap:open-place", { detail: { id: "place-0" } }));
   assert.match(body.querySelector("a.pp-gmaps").textContent, /^View on Google Maps/);
 
-  const map = await Deno.readTextFile("js/map.js");
+  const map = await Deno.readTextFile("js/map.js") + await Deno.readTextFile("js/map-core.js");
   assert.doesNotMatch(map, /\brating[,.]|user_ratings_total|Datos de Google/);
   assert.doesNotMatch(await Deno.readTextFile("js/ranking.js"), /\brating[,.]/);
   assert.doesNotMatch(await Deno.readTextFile("css/styles.css"), /\.pp-rating|\.pp-stars/);

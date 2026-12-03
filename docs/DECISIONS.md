@@ -5727,6 +5727,36 @@ del mapa de Google queda al final), ADR-012 y su plan (condición de D1), licenc
 
 **Sigue A1** (R2), con los pasos del responsable.
 
+### A2: lo común del mapa sale a `js/map-core.js` (2026-12-03)
+
+**Qué.** Tarea A2 del [plan de la app](plans/PLAN-app-tiendas.md): lo que comparten el mapa de la web (Leaflet) y el de la
+app (MapLibre, A3–A6) sale de `js/map.js` a un módulo nuevo, `js/map-core.js` (`window.CeliacMapCore`):
+- etiquetas y textos (`LABELS`), `safetyGroup()`, la clase de la etiqueta, el texto de alcance, la nota del nivel y el aviso
+  de la comunidad;
+- la búsqueda por nombre con errores de tipeo (`normalize`, `nameScore`) y los filtros (`matchesFilters`);
+- la ficha (`panelHtml`, que ahora recibe la distancia ya formateada) y el popup;
+- el enlace de Maps URLs.
+
+**Cómo.** Movido sin cambios: cada función y cada tabla quedó idéntica byte a byte (comparado con un script), salvo la firma
+de `panelHtml`. El módulo no usa la librería del mapa, la ubicación, el almacenamiento ni la red; del DOM solo lee
+`<html lang>`. `js/map.js` se queda con Leaflet, los pines, el panel, el explorador, «Cerca mío» y la carga de lugares, y
+no arranca si falta el módulo. `index.html` lo carga antes de `map.js` y el service worker lo suma a `SHELL`.
+`js/geo.js` (distancias) ya estaba aparte.
+
+**Tests.** Decidido con el responsable: ninguna aserción cambia. Los fixtures de `frontend_explorer` y `frontend_nearby`
+cargan también `map-core.js`, y las guardas estáticas que leían el texto de `map.js` (textos de alcance, sin rating de
+Google, sin almacenamiento de ubicación, sin mención de aliados) pasan a leer también `map-core.js`. 188 tests de frontend
+y 1492 de Python pasan.
+
+**Verificación en Chrome real**, con `main` y la rama servidas lado a lado y los lugares aprobados de producción (lectura
+anónima, como el sitio): 378 pines en las dos; con clic real en un pin, la ficha es idéntica (mismo HTML en español y en
+inglés); la búsqueda «matlde» encuentra Matilde Gluten Free; el filtro «100%» deja 60 pines en las dos versiones; sin
+errores en la consola al cargar.
+
+**Regla que cambia:** `safetyGroup()` sigue siendo la única regla de las dos etiquetas, ahora en `js/map-core.js`.
+
+**Sigue A3** (`app.html`), después de la revisión del responsable.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

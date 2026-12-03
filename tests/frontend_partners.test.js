@@ -123,7 +123,7 @@ Deno.test("the invitation sits outside the partner card, with its mailto subject
 // supabase/functions/chat/prompts.ts is left out on purpose: it has used Bienestar as a few-shot
 // example since before the partnership, and a prompt change needs the jailbreak battery (ADR-009).
 Deno.test("the map and the chat code never mention the partner", async () => {
-  for (const file of ["js/map.js", "js/chat.js", "supabase/functions/chat/index.ts", "supabase/functions/chat/regions.ts"]) {
+  for (const file of ["js/map.js", "js/map-core.js", "js/chat.js", "supabase/functions/chat/index.ts", "supabase/functions/chat/regions.ts"]) {
     const source = (await Deno.readTextFile(file)).toLowerCase();
     assert.ok(!source.includes("bienestar"), `${file} mentions the partner`);
   }
