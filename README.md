@@ -283,7 +283,8 @@ serif display headings over a clean sans body, and generous spacing.
 │   ├── main.js                 # i18n, nav, reveal
 │   ├── config.js               # Supabase URL + anon key (public)
 │   ├── geo.js                  # «Cerca mío»: pure straight-line distance helpers
-│   ├── map.js                  # Leaflet + Supabase data + filters + place panel
+│   ├── map-core.js             # shared by the web and app maps: labels, search, filters, place details
+│   ├── map.js                  # Leaflet + Supabase data + explorer + place panel
 │   ├── kitchen.js              # "Sobre la cocina" block of the "add a place" form
 │   ├── suggest.js              # public "Suggest a Place" form → suggestions table
 │   ├── report.js               # public "recommend / report" form → place_reports
