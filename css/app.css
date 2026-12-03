@@ -15,6 +15,8 @@
 @font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 500; font-display: swap; src: url("../assets/vendor/fonts/playfair-display-latin-500-italic.woff2") format("woff2"); }
 
 /* ------------------------------- Layout ---------------------------- */
+:root { --app-attribution-clearance: 44px; }
+
 html, body.app { height: 100%; }
 
 body.app {
@@ -142,11 +144,12 @@ body.app {
 
 .app-status[hidden] { display: none; }
 
+/* Sits above the map attribution, which stays visible (OSM / Protomaps credit). */
 .app-sheet {
   position: absolute;
   left: 12px;
   right: 12px;
-  bottom: 12px;
+  bottom: var(--app-attribution-clearance);
   z-index: 3;
   max-height: 60%;
   overflow-y: auto;
