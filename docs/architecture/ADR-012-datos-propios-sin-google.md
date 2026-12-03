@@ -3,8 +3,9 @@
 ## Estado
 
 **Aceptado el 2026-11-29** por el responsable (propuesto el mismo día). Resuelve la decisión pendiente de la [auditoría de datos Google](../legal/auditoria-datos-google.md)
-(§8). Requisito previo de [ADR-013](ADR-013-app-tiendas-mapa-google.md): ninguna app se publica en tiendas hasta completar
-la Fase 4 de este ADR. La implementación sigue el [plan de datos propios](../plans/PLAN-datos-propios.md).
+(§8). Requisito previo de [ADR-013](ADR-013-app-tiendas-mapa-google.md): la app de un país se publica en tiendas recién
+cuando este ADR esté completo para los lugares de ese país (decisión D1 del 2026-12-03; antes decía «hasta completar la
+Fase 4»). La implementación sigue el [plan de datos propios](../plans/PLAN-datos-propios.md).
 
 ## Contexto
 
@@ -15,7 +16,7 @@ longitud por 30 días; el `place_id` es lo único que se puede conservar sin pla
 expiración, y el Updater mantiene los valores indefinidamente.
 
 La auditoría dejó cinco caminos (A–E). El responsable decide el **B: catálogo propio verificable**, con Leaflet/CARTO en la
-web. Con datos propios, el mapa que muestre cada lugar (CARTO en la web, Google en la app de ADR-013) deja de ser un
+web. Con datos propios, el mapa que muestre cada lugar (CARTO en la web, MapLibre + Protomaps en la app de ADR-013) deja de ser un
 problema de licencia del contenido.
 
 ## Decisión

@@ -1,66 +1,103 @@
-# ADR-013 — App en tiendas: Capacitor con mapa nativo de Google, sin cuentas, Uruguay primero
+# ADR-013 — App en tiendas: Capacitor con MapLibre + PMTiles, sin cuentas, Uruguay primero
 
 ## Estado
 
-Propuesto el 2026-11-29. Amplía [ADR-010](ADR-010-mobile-strategy.md) (piloto PWA + Capacitor Android) y adelanta la
-publicación en tiendas que ese ADR dejaba para después de una financiación. Depende de
-[ADR-012](ADR-012-datos-propios-sin-google.md): no se publica en tiendas hasta completar su Fase 4.
+**Aceptado el 2026-12-03** por el responsable, con las decisiones D1–D8 del
+[plan de la app](../plans/PLAN-app-tiendas.md) (§10). Propuesto el 2026-11-29 con el mapa nativo de Google; ese mapa se
+descartó por el §3.2.3 (d)(iii) de los términos de Maps Platform y por la [prueba de MapLibre](../../db/checks/2026-11-29-spike-maplibre.md)
+(ver «Historia»). El nombre del archivo se conserva para no romper enlaces.
+
+Amplía [ADR-010](ADR-010-mobile-strategy.md) (piloto PWA + Capacitor Android). La publicación de Uruguay depende de
+[ADR-012](ADR-012-datos-propios-sin-google.md) **para los lugares de Uruguay** (decisión 9).
 
 ## Contexto
 
 El piloto de ADR-010 ya empaqueta el sitio en `apps/mobile/` para APKs de demo. El objetivo ahora es una app pública en
-Google Play y App Store, gratuita y sin cuentas, para sumar usuarios y aportes de la comunidad. La referencia de
-experiencia es iOverlander: un mapa protagonista, lindo y rápido, con los mismos lugares que la web.
+Google Play y App Store, gratuita y sin cuentas, para sumar usuarios y aportes de la comunidad. Las referencias de
+experiencia son iOverlander y Park4night: mapa a pantalla completa, pines agrupados, botones flotantes y ficha en hoja
+inferior. Se toma solo el patrón, no sus colores, íconos ni estilo.
 
 Se evaluó reescribir la app en Expo / React Native con `react-native-maps`. Se descarta: duplicaría la interfaz (chat,
-ranking, opiniones, formularios, aliados, bilingüe) y rompería la regla «Android app = the site's files» para un responsable
-que trabaja solo. Se conserva Capacitor y se cambia solo la capa de mapa dentro de la app.
+ranking, opiniones, formularios, bilingüe) para un responsable que trabaja solo. Se conserva Capacitor.
 
 ## Decisión
 
-1. **Una sola interfaz.** La app sigue usando los archivos del sitio (regla vigente). El mapa pasa a un adaptador en `js/`
-   con dos implementaciones: Leaflet/CARTO en la web y **Google Maps nativo** en la app, mediante el plugin oficial
-   `@capacitor/google-maps`. Esta decisión es la que la regla del shell Android exige para sumar un plugin.
-2. **Mapa estilo GPS.** Estilo propio (colores de marca, menos puntos de interés de Google), cámara inclinada y edificios en
-   3D donde Google los tenga. El SDK nativo de Maps no tiene costo por carga. Quedan afuera los mapas 3D fotorrealistas
-   (Map Tiles API, de pago). Si el spike muestra que el plugin no cubre algo necesario (clustering, inclinación, convivencia
-   con la WebView), la app sigue con Leaflet y se registra el resultado.
-3. **Solo datos propios sobre el mapa.** La app nunca llama a Places API. Muestra lo que la web muestra desde Supabase, con
-   la anon key, las mismas columnas públicas y las dos etiquetas públicas («Espacio 100% sin gluten» / «Tiene opciones sin
-   gluten»), sin «seguro», «verificado» ni «validado».
-4. **Alcance de la v1.** Sin cuentas, sin pagos, sin push, sin fotos, sin SDK de analítica. Mapa, búsqueda, filtros, ficha,
-   «Cómo llegar», «Cerca mío», sugerir y reportar lugares (formularios anónimos existentes), ranking y opiniones como en la
-   web. Los lugares y fichas ya cargados se pueden consultar sin señal si el plan encuentra una forma que respete la regla
-   del service worker (sin cachear lugares en él); el mapa base de Google necesita conexión.
-5. **Ubicación.** Se mantiene «Cerca mío»: una lectura al tocar, en memoria, nunca enviada ni guardada. La capa nativa de
-   «mi ubicación» de Google (seguimiento continuo) queda desactivada salvo una decisión posterior.
-6. **Uruguay primero.** La app abre en Uruguay y muestra solo lugares de Uruguay, con la lista de países en configuración.
-   Argentina se habilita en una versión posterior, después de revisar sus datos, sin cambiar código. La web no cambia.
-7. **Publicación.** Cuentas de desarrollador a nombre del responsable como persona física. El AAB / IPA se firma con claves
-   fuera del repo, nunca en CI (regla vigente). Android primero (prueba cerrada de Play, después producción); iOS después,
-   con un build en macOS (runner macOS de GitHub Actions sin firma, o un servicio de build) que el plan elige.
-8. **Privacidad y tiendas.** Antes de publicar: política de privacidad actualizada (Google como proveedor del mapa en la app),
-   fichas de privacidad de Play y App Store, aviso visible de que CeliacMap informa y no certifica.
+1. **Una sola base de código (D2).** La app abre `app.html`, una página nueva del sitio que también se publica en la web
+   (`celiacmap.org/app.html`, sin enlace desde la portada y con `<meta name="robots" content="noindex">`). Reutiliza los
+   módulos de `js/` y `css/`. El único código solo de la app sigue siendo `native.js`. La lógica común de `js/map.js`
+   (etiquetas, filtros, búsqueda, ficha, «Cerca mío», distancias) pasa a módulos compartidos; la web sigue con Leaflet.
+2. **Mapa de la app: MapLibre GL JS + PMTiles**, sin plugin nativo de mapas. Las librerías (`maplibre-gl`, `pmtiles`,
+   `@protomaps/basemaps`, todas BSD-3) van fijadas por versión en `assets/vendor/`, con sus licencias, igual que las fuentes
+   y el sprite (≈ 0,9 MB). La app no depende de un CDN para arrancar.
+3. **Mosaicos en Cloudflare R2 (D3)**, en `mapa.celiacmap.org`. La v1 publica el extracto de Uruguay z15
+   (`uy-<fecha>.pmtiles`, ~201 MB), con CORS limitado a `https://localhost` y `https://celiacmap.org`. La cuenta, la clave
+   y la alerta de facturación las crea el responsable. Cada actualización es local, con `--dry-run` y su «dale»; nunca en
+   CI.
+4. **Estilo (D8).** El de la prueba: Protomaps «light» con la paleta del sitio y sin `landcover`. Mapa **2D**, sin
+   edificios 3D y sin inclinación por defecto, con el norte arriba (se puede rotar y hay brújula para volver). Los íconos
+   de puntos de interés del mapa base aparecen solo con zoom alto, a nivel cuadra. Los pines de CeliacMap van siempre por
+   encima de cualquier ícono o etiqueta del mapa base.
+5. **Pines (D6).** Las dos etiquetas públicas se distinguen **por forma**, no solo por color:
+   - «Espacio 100% sin gluten»: cuadrado redondeado verde `#176b4d` con «100» en blanco;
+   - «Tiene opciones sin gluten»: círculo ámbar `#a4670f` con un punto blanco.
+
+   El aviso de la comunidad (`community_warning_at`) usa la forma de su etiqueta, en rojo `#b42318` y con «!». Los grupos
+   son círculos verdes `#2d6a4f` con el número. Contraste ≥ 3:1 contra todas las superficies del mapa (medido el
+   2026-12-03: mínimo 3,16:1 para el ámbar). Sin espiga tachada, escudos, tildes ni estrellas.
+6. **Solo datos propios sobre el mapa.** La app nunca llama a Places API. Muestra lo que muestra la web desde Supabase,
+   con la anon key, las mismas columnas públicas y las dos etiquetas públicas, sin «seguro», «verificado» ni «validado».
+7. **Alcance de la v1.** Sin cuentas, pagos, push, fotos, SDK de analítica, publicidad ni aliados. Barra inferior Mapa ·
+   Lista · Sugerir · Más, con mapa, búsqueda, filtros, ficha en hoja inferior, «Cómo llegar», «Cerca mío», sugerir y
+   reportar (formularios anónimos existentes), ranking y opiniones. Sin mapa offline: el mapa base necesita conexión.
+8. **Lugares con mala señal (D5).** La app guarda la última lista de aprobados (solo las columnas públicas que lee, con su
+   fecha) en IndexedDB (`js/places-store.js`) y la muestra con su fecha sin conexión. Nunca en el service worker; nunca
+   ubicación, formularios, chat ni datos personales. La revisión de ODbL de esas coordenadas (L7) concluyó que no bloquea:
+   [licencias](../legal/licencias-geocodificacion.md) §3.1.
+9. **Publicación por país (D1).** Uruguay se publica cuando ADR-012 esté completo **para los lugares de Uruguay**: T10,
+   T10b, T11 y la limpieza de T12 sobre las filas uruguayas. Argentina sigue en paralelo y entra después sin cambiar
+   código (lista de países en la configuración).
+10. **Ubicación (D4).** El permiso se pide solo al tocar «Mi ubicación» o «Ver lugares cerca tuyo», después de la
+    explicación, y solo «mientras se usa la app». Después de ese toque, un `watchPosition` mueve el punto azul y recalcula
+    distancias **solo con la pestaña Mapa visible**. Se apaga al salir del mapa, al pasar a segundo plano o bloquear la
+    pantalla, y con «Quitar mi ubicación». No vuelve a encenderse sin un toque nuevo. Nunca sale del teléfono ni se
+    guarda. Nunca hay ubicación en segundo plano (`ACCESS_BACKGROUND_LOCATION`, «Always»). La web sigue con una lectura
+    por toque.
+11. **Atribución.** «Protomaps © OpenStreetMap» sobre el mapa, con enlace a `openstreetmap.org/copyright`, visible sin
+    tocar el mapa (no se compacta). Con la hoja inferior abierta, el crédito sube por encima de ella. En Más hay «Licencias
+    y datos del mapa», que incluye el crédito de las ubicaciones de OSM (L4 / L5).
+12. **Publicación en tiendas (D7).** Cuentas de desarrollador a nombre del responsable como persona física. El AAB / IPA
+    se firma con claves fuera del repo, nunca en CI. Primero Android (prueba cerrada de Play y después producción para
+    Uruguay); iOS después de Android, con el entorno de build a decidir en esa fase.
+13. **Privacidad.** Antes de publicar: política de privacidad actualizada (punto azul continuo en la app, servidor de
+    mosaicos como proveedor, lugares guardados en el teléfono), fichas de privacidad de Play y App Store, y el aviso
+    visible de que CeliacMap informa y no certifica.
 
 ## Fases
 
-0. **Spike** del plugin en Android: estilo, inclinación, marcadores, clustering y convivencia con la interfaz. Resultado
-   documentado antes de seguir.
-1. **Adaptador de mapa** en `js/` con tests; la web sigue con Leaflet sin cambios visibles.
-2. **App Android** con el mapa nativo, configuración de países y QA en dispositivo físico.
+0. **Prueba** de MapLibre + PMTiles: hecha el 2026-11-29 ([informe](../../db/checks/2026-11-29-spike-maplibre.md)).
+1. **Módulos compartidos** extraídos de `js/map.js`; la web no cambia (A2).
+2. **App Android** (`app.html`, mapa, pines, hoja, ubicación, lugares guardados, Más) y QA en el teléfono real (A3–A10).
 3. **Prueba cerrada en Play** con personas de la comunidad de Uruguay.
-4. **Publicación en Play** (Uruguay), con ADR-012 completo.
+4. **Publicación en Play** (Uruguay), con ADR-012 completo para Uruguay.
 5. **iOS** y App Store.
 6. **Argentina** en la app.
 
 ## Consecuencias positivas
 
-Se reutiliza todo lo construido (interfaz, reglas, tests, pipeline de deploy) y la app tiene un mapa nativo, familiar y sin
-costo por uso. Web y app comparten datos y backend.
+Se reutiliza todo lo construido (interfaz, reglas, tests, deploy) y la app tiene un mapa propio, rápido (60 FPS en la
+prueba) y sin costo por uso dentro del plan gratuito de R2. No depende de los términos de Google para el mapa. Web y app
+comparten datos, backend y la lógica del explorador.
 
 ## Consecuencias negativas / trade-offs
 
-Dos implementaciones de mapa para mantener detrás de un adaptador. El plugin dibuja el mapa nativo por debajo de la WebView,
-lo que necesita QA real (gestos, teclado, superposiciones). Sin mapa base offline: la experiencia completa estilo
-iOverlander requeriría otra decisión (por ejemplo MapLibre con datos propios). iOS necesita un entorno macOS para compilar.
-Google recibe el uso del mapa en la app, lo que debe constar en la política de privacidad.
+Dos motores de mapa (Leaflet en la web, MapLibre en la app) detrás de módulos comunes. El extracto de mosaicos hay que
+actualizarlo a mano cada 3–6 meses. OSM tiene huecos (nombres de calles en ciudades chicas). Si R2 falla, se ven los pines
+y la lista sin mapa base. El servidor de mosaicos recibe la IP y la zona mirada, y eso consta en la política. Sin mapa base
+offline en la v1. iOS necesita un entorno macOS para compilar.
+
+## Historia
+
+La versión propuesta del 2026-11-29 usaba Google Maps nativo (`@capacitor/google-maps`) con estilo GPS e inclinación 3D.
+Se descartó porque el §3.2.3 (d)(iii) de los términos de Maps Platform prohíbe usar los Core Services en un directorio
+([licencias](../legal/licencias-geocodificacion.md) §5) y porque la prueba de MapLibre cubrió lo necesario. El plan
+también proponía edificios 3D e inclinación; D8 los dejó afuera.
