@@ -275,9 +275,10 @@ serif display headings over a clean sans body, and generous spacing.
 ```txt
 /
 ├── index.html                  # frontend shell + Leaflet map
+├── app.html                    # the page the Android app opens (noindex): full-screen MapLibre map + tab bar
 ├── manifest.webmanifest        # PWA manifest (installable app)
 ├── service-worker.js           # PWA: network-first app shell, never data/chat/tiles
-├── css/styles.css
+├── css/styles.css · css/app.css   # site styles · app.html only (local fonts, layout)
 ├── apps/mobile/                # Android demo app (Capacitor): packages the files above into an APK
 ├── js/
 │   ├── main.js                 # i18n, nav, reveal
@@ -285,6 +286,9 @@ serif display headings over a clean sans body, and generous spacing.
 │   ├── geo.js                  # «Cerca mío»: pure straight-line distance helpers
 │   ├── map-core.js             # shared by the web and app maps: labels, search, filters, place details
 │   ├── map.js                  # Leaflet + Supabase data + explorer + place panel
+│   ├── app-shell.js            # app.html: tab bar (Mapa · Lista · Sugerir · Más) + floating buttons
+│   ├── app-map.js              # app.html: MapLibre over the PMTiles of Uruguay (R2)
+│   ├── app-map-style.js        # app.html: base map style (2D, map icons only at block zoom)
 │   ├── kitchen.js              # "Sobre la cocina" block of the "add a place" form
 │   ├── suggest.js              # public "Suggest a Place" form → suggestions table
 │   ├── report.js               # public "recommend / report" form → place_reports
@@ -293,6 +297,7 @@ serif display headings over a clean sans body, and generous spacing.
 │   ├── chat.js                 # floating assistant widget → `chat` Edge Function
 │   └── pwa.js                  # registers the service worker + offline notice
 ├── assets/{images,icons}/
+├── assets/vendor/              # pinned MapLibre, pmtiles, basemaps, map fonts/icons, site fonts, with licences
 ├── agents/                     # Python agents
 │   ├── base.py                 # shared base + agent_log helper
 │   ├── search_agent.py         # Google Places → pending candidates (+ reviews)

@@ -5757,6 +5757,69 @@ errores en la consola al cargar.
 
 **Sigue A3** (`app.html`), después de la revisión del responsable.
 
+### A3: `app.html`, el esqueleto de la app (2026-12-03)
+
+**Qué.** Tarea A3 del [plan de la app](plans/PLAN-app-tiendas.md). La app abre `app.html` en lugar de la portada; la web
+(`index.html`) no cambia.
+- `app.html`: página del sitio con `noindex`, sin baliza de analítica ni manifiesto. Se publica en Pages, sin enlace desde
+  la portada.
+- Mapa MapLibre a pantalla completa, arrancando en los límites de Uruguay, con los mosaicos de
+  `https://mapa.celiacmap.org/uy-20261128.pmtiles` (A1).
+- Botones flotantes arriba a la derecha: Mi ubicación, Filtros y Lista.
+- Barra inferior con las pestañas Mapa, Lista, Sugerir y Más: pestañas ARIA, con flechas, Inicio y Fin.
+- `css/app.css` y tres módulos nuevos: `js/app-shell.js` (pestañas y botones), `js/app-map.js` (el mapa) y
+  `js/app-map-style.js` (el estilo, puro y testeable).
+
+**Esqueleto, a propósito.** Lista, Sugerir y Más muestran un título y una frase de «llega en una próxima versión»
+(A5, A8). Más ya enlaza Privacidad y Términos.
+- Filtros abre un panel que se cierra con su botón, con Escape o al cambiar de pestaña.
+- «Mi ubicación» muestra un aviso de 4 s y **no lee la ubicación**; llega en A6.
+- Sin lugares ni pines: llegan en A4.
+
+**Estilo (D8).**
+- 2D: sin edificios 3D, con `maxPitch: 0` y sin inclinación con dos dedos.
+- Norte arriba, con rotación permitida. La brújula aparece **solo cuando el mapa está rotado**, y al tocarla vuelve al
+  norte.
+- Íconos de puntos de interés del mapa base desde el **zoom 16**, nivel cuadra (opción B).
+- Sin la capa `landcover`, como en la prueba.
+- Paleta de la prueba y nombres en español.
+- El paneo se limita a un margen alrededor de Uruguay, porque los mosaicos cubren solo Uruguay.
+- Atribución «Protomaps © OpenStreetMap» abierta, abajo a la derecha.
+
+**Todo dentro de la app (`assets/vendor/`, 2,9 MB).** Cada librería, las fuentes y los íconos van con su licencia:
+- MapLibre GL JS 6.20.0, `pmtiles` 4.5.0 (con `fflate` 0.8.3) y `@protomaps/basemaps` 5.7.2, las mismas versiones de la
+  prueba, copiadas de sus paquetes de npm;
+- fuentes del mapa Noto Sans (Regular, Medium, Italic; rangos 0-255, 256-511 y 8192-8447) y sprite `light` v4, de
+  `protomaps/basemaps-assets`;
+- fuentes del sitio DM Sans (400, 500, 600) y Playfair Display (500, 600, 700, itálica 500), subconjunto latino, de
+  `@fontsource` 5.3.0 (SIL OFL). `app.html` no pide nada a Google Fonts ni a un CDN, y un test lo vigila.
+- Licencias: BSD-3 (MapLibre, pmtiles, basemaps), MIT (fflate; íconos derivados de `tangrams/icons`) y OFL (fuentes),
+  tomadas de cada paquete o de su repositorio oficial.
+
+**Cómo abre la app.** `capacitor.config.json` pasa a tener `server.appStartPath: "/app.html"`; Capacitor 8 lo soporta
+desde 7.3. No hay `server.url` ni `allowNavigation`, y el test permite solo esa clave. `sync-web` copia `app.html` con
+`native.js` agregado, y el deploy de Pages lo publica.
+
+**Atrás (`native.js`).** En `app.html`, Atrás cierra en orden los filtros, después el teclado, y vuelve a la pestaña
+Mapa. En Mapa, sin nada abierto, minimiza la app. En la portada sigue como antes. La hoja del lugar (A5) va a ir primera.
+
+**Tests nuevos.**
+- `frontend_app_shell.test.js` (13): estructura, pestañas y foco, teclado, Filtros, Lista, «Mi ubicación», traducción de
+  cada texto, sin CDN, archivos y licencias de `assets/vendor/`, el estilo D8 construido con el módulo real, 2D y
+  brújula, sin ubicación, almacenamiento ni red.
+- `frontend_mobile`: la app abre `app.html` con `native.js`, y el orden de Atrás.
+- `frontend_public_copy`: se extiende a `app.html`.
+- Resultado: 202 tests de frontend y 1492 de Python.
+
+**Verificación en Chrome** con clics reales: el mapa se crea, la brújula queda oculta, y Filtros y las pestañas muestran y
+ocultan sus paneles (por CSS, no solo por el atributo). Los mosaicos no cargan desde `http://localhost`, porque el CORS del
+bucket solo admite `https://localhost` (la app) y `https://celiacmap.org`; el mapa real se prueba en el teléfono. Para
+servir `.mjs` en local hace falta el tipo `text/javascript`: el `http.server` de Python en Windows lo sirve como
+`text/plain`, y el navegador rechaza el módulo. Pages y la app lo sirven bien.
+
+**Sigue A4** (pines de D6, leyenda y capturas de Montevideo, Ciudad Vieja y Fray Bentos), después de la revisión del
+responsable.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

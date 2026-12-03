@@ -3,6 +3,9 @@
   "appName": "CeliacMap",
   "webDir": "www",
   "loggingBehavior": "none",
+  "server": {
+    "appStartPath": "/app.html"
+  },
   "android": {
     "allowMixedContent": false
   }
