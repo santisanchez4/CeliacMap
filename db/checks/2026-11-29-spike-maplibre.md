@@ -15,7 +15,9 @@ producción fue un `GET` de los aprobados con la clave anónima, el mismo que ha
 | **[PC]** | Medido en la PC: tamaños de archivo y KB transferidos |
 | **[CHR-4x] / [CHR-6x]** | Chrome 158 de escritorio con modo dispositivo Pixel 7 (412 × 915, DPR 2,625, táctil) y la CPU limitada a 4x o 6x |
 | **[EMU]** | Emulador `CeliacMap_Pixel` (Android 16, WebView 133). **GPU por software:** `-gpu swiftshader_indirect`, porque el AVD tiene la aceleración apagada; WebGL corre en «Google SwiftShader». Es solo referencia |
-| **[REAL — PENDIENTE]** | Necesita un teléfono real ([procedimiento](../../docs/plans/SPIKE-maplibre-pmtiles.md#5-pendiente-de-un-teléfono-real-procedimiento-para-cuando-haya-uno-prestado)) |
+| **[REAL]** | Teléfono real, 2026-12-03: Samsung Galaxy A03 (SM-A035M), **gama baja, referencia del peor caso**. App de prueba en la WebView, mapa leído de R2, Wi-Fi sin limitar. Detalle en §6 |
+| **[REAL + red simulada]** | El mismo teléfono y la misma app, con el throttling de DevTools («Fast 4G» / «Slow 4G») aplicado a la WebView desde la PC. No es una red 4G de verdad: falta repetir con una SIM con datos |
+| **[REAL — PENDIENTE]** | Necesita un teléfono real ([procedimiento](../../docs/plans/SPIKE-maplibre-pmtiles.md#5-pendiente-de-un-teléfono-real-procedimiento-para-cuando-haya-uno-prestado)) y todavía no se midió |
 
 **PC:** AMD Ryzen 7 7730U con Radeon Graphics integrada, 15,3 GB de RAM.
 
@@ -44,16 +46,17 @@ Las dos páginas usan los mismos `places.json` local, encuadre inicial y recorri
 |---|---|---|---|---|---|---|---|---|
 | Archivo UY z14 / UY z15 [PC] | 91,9 MB / 201,4 MB | | — | — | — | — | UY z14 ≤ 150 MB | ✅ |
 | Archivo UY + AR z14 / z15 [PC] | 1,13 GB / 2,32 GB | | — | — | — | — | UY + AR z14 ≤ 1,5 GB | ✅ |
-| Primer mapa útil, Fast 4G (s) | **2,91** (2,98) | 3,27 (3,55) | 1,13 (1,15) | 1,33 (1,35) | 5,46 en frío / 3,92 en caliente¹ | [REAL — PENDIENTE] | ≤ 3 s con 4x | ✅ justo (❌ con 6x) |
-| Primer mapa útil, Slow 4G (s) | 9,12 (9,28) | 9,51 (9,71) | 3,50 (3,51) | 3,67 (3,71) | — | [REAL — PENDIENTE] | — | 2,6 veces más lento que hoy |
+| Primer mapa útil, Fast 4G (s) | **2,91** (2,98) | 3,27 (3,55) | 1,13 (1,15) | 1,33 (1,35) | 5,46 en frío / 3,92 en caliente¹ | **2,69** (3,10) [REAL + red simulada]; Leaflet 1,16 (1,25). Con Wi-Fi: 2,58 (3,17) [REAL]⁶ | ≤ 3 s con 4x | ✅ justo (❌ con 6x); ✅ en la app [REAL] |
+| Primer mapa útil, Slow 4G (s) | 9,12 (9,28) | 9,51 (9,71) | 3,50 (3,51) | 3,67 (3,71) | — | **3,68** (3,72) [REAL + red simulada]; Leaflet 3,36 (3,38) | — | web: 2,6 veces más lento que hoy; app: casi igual que Leaflet⁶ |
 | KB transferidos para la primera vista [PC]² | 721: JS 340, mosaicos 158, fuentes 143, lugares 38, otros 42 | igual | 250: JS 45, mosaicos 160, lugares 38, otros 7 | igual | — | — | — | — |
 | KB de mosaicos en el recorrido de 60 s [PC] | 7.961 | 7.243 | 12.084 | 13.472 | — | — | — | menos que hoy |
-| FPS al mover: mediano / p5 | **60 / 33** (60 / 29) | 55 / 22 (51 / 18) | 41 / 27 (36 / 24) | 24 / 15 (23 / 15) | 22 / 15 | [REAL — PENDIENTE] | mediana ≥ 30 | ✅ (mejor que hoy) |
-| Tareas largas al mover: cantidad / máx. (ms) | 0 / 99 | 5 / 104 | 14 / 99 | 158 / 190 | 20 / 81 | [REAL — PENDIENTE] | ≤ 200 ms | ✅ |
-| Tareas largas al cargar: cantidad / máx. (ms) | 5 / 268 | 8 / 407 | 4 / 142 | 4 / 211 | 6 / 846 | [REAL — PENDIENTE] | — | carga más pesada |
-| Heap JS al cargar / después de 60 s (MB) | 19,6 / 52 (99,5) | 19,3 / 70,8 (106,5) | 2,9 / 5,9 (6,5)³ | 2,9 / 5,9 (6,8)³ | 12,8–13,6⁴ | [REAL — PENDIENTE] | ≤ 150 MB | ✅ |
-| Memoria total de la app (PSS, MB) | — | — | — | — | 95,6 al cargar / 199,9 después del recorrido⁵ | [REAL — PENDIENTE] | — | ref. |
-| F1–F9 | ver §2 | | | | ver §2 | [REAL — PENDIENTE] | sin bloqueantes | ✅ con 2 pendientes |
+| FPS al mover: mediano / p5 | **60 / 33** (60 / 29) | 55 / 22 (51 / 18) | 41 / 27 (36 / 24) | 24 / 15 (23 / 15) | 22 / 15 | **60 / 60** [REAL], en las 15 corridas; Leaflet 53 / 19 | mediana ≥ 30 | ✅ (mejor que hoy) |
+| Tareas largas al mover: cantidad / máx. (ms) | 0 / 99 | 5 / 104 | 14 / 99 | 158 / 190 | 20 / 81 | 0 / 0 [REAL]; Leaflet 1 / 61 | ≤ 200 ms | ✅ |
+| Tareas largas al cargar: cantidad / máx. (ms) | 5 / 268 | 8 / 407 | 4 / 142 | 4 / 211 | 6 / 846 | 5 / 291 [REAL]; Leaflet 3 / 128 | — | carga más pesada |
+| Heap JS al cargar / después de 60 s (MB) | 19,6 / 52 (99,5) | 19,3 / 70,8 (106,5) | 2,9 / 5,9 (6,5)³ | 2,9 / 5,9 (6,8)³ | 12,8–13,6⁴ | 13,6 / 13,6 [REAL]⁴; Leaflet 9,5 / 9,5⁴ | ≤ 150 MB | ✅ |
+| Memoria total de la app (PSS, MB) | — | — | — | — | 95,6 al cargar / 199,9 después del recorrido⁵ | **171 / 214** (175 / 217) [REAL]; Leaflet 228 / 458 (229 / 477) | — | ✅ menos de la mitad que Leaflet al mover |
+| Arranque en frío de la app (`am start -W`, s) | — | — | — | — | — | 1,28 (1,30) [REAL]; la app normal 0.1.0: 1,03 (1,55) | — | ✅ el mapa no cambia el arranque nativo |
+| F1–F9 | ver §2 | | | | ver §2 | F1 y F8 ✅ [REAL]; F3, F4, F5 y F7 a mano (§6) | sin bloqueantes | ✅ con 2 pendientes |
 | Sin señal (Q7) | — | — | — | — | ✅ con la variante Blob; ❌ servido directo por Capacitor | [REAL — PENDIENTE] | se ve UY | ✅ condicionado (§3) |
 
 1. App de prueba en el emulador, variante Blob. La lectura del archivo entero tarda 2,8 s en frío y 1,4 s en caliente; es
@@ -64,6 +67,10 @@ Las dos páginas usan los mismos `places.json` local, encuadre inicial y recorri
    comparable uno a uno con MapLibre.
 4. `performance.memory` en la WebView está cuantizado sin la bandera de memoria precisa.
 5. Incluye el Blob de 92 MB de la variante sin señal.
+6. En la app, el JS, el estilo, las fuentes y los lugares vienen dentro del APK; por la red pasan solo los rangos del
+   PMTiles. Por eso la red lenta pesa mucho menos que en la web: en el A03 lo que más pesa es la CPU. La columna [REAL]
+   mide desde que empieza a cargar la página del mapa, igual que [CHR]; desde que se toca el ícono hay que sumar ~1,5 s
+   (§6). Mediana de 3 corridas en Wi-Fi y de 2 por perfil simulado; entre paréntesis, la peor.
 
 ## 2. Funcionalidad (Prueba A)
 
@@ -160,11 +167,15 @@ Las dos páginas usan los mismos `places.json` local, encuadre inicial y recorri
 - **Q6 a Q8:** sin bloqueantes en la WebView del emulador. Pendientes: los gestos de dos dedos y «Cerca mío» dentro del
   emulador.
 
-**Condicionado a [REAL]**
-- el rendimiento con la GPU de un teléfono (el emulador por software dio 22 FPS, y no decide);
-- la memoria total de la app con el mapa;
-- los gestos con dedos reales;
-- el arranque, la batería y la temperatura.
+**Condicionado a [REAL]** (medido el 2026-12-03 en un Galaxy A03, §6)
+- ✅ el rendimiento con la GPU de un teléfono: 60 / 60 FPS al mover, contra 53 / 19 de Leaflet (el emulador por
+  software dio 22 FPS y no decide);
+- ✅ la memoria total de la app con el mapa: 214 MB después del recorrido, contra 458 MB de Leaflet;
+- ✅ el arranque: 1,28 s, igual que la app normal; el mapa útil llega ~2,6 s después (Wi-Fi);
+- los gestos con dedos reales: la ficha y «Cerca mío» funcionan; falta anotar pellizcar, rotar y el tamaño de los pines
+  (§6), y quedan dos ajustes para A4–A6;
+- pendiente: 4G real (sin SIM con datos), sin señal (Q7) en el teléfono, y batería y temperatura en 5 minutos de uso
+  sin USB.
 
 **Para el plan de ADR-013 (recomendación, sin aplicar)**
 - MapLibre + PMTiles sirve para la app y su uso sin señal en Uruguay. Para producción falta resolver la lectura por rangos
@@ -184,3 +195,101 @@ Las dos páginas usan los mismos `places.json` local, encuadre inicial y recorri
   - El §7 del diseño dice borrarlos al terminar. Se conservan hasta que el responsable revise el informe, porque la prueba
     con el teléfono prestado los usa.
   - Se borran cuando lo diga.
+
+## 6. Teléfono real: Galaxy A03 (2026-12-03)
+
+**Equipo.** Samsung Galaxy A03 (SM-A035M), **gama baja: se toma como referencia del peor caso**. Android 13 (parche
+2025-08-01); chip Unisoc T616 según `ro.soc.model`; GPU Mali-G57 (WebGL 2); 3,5 GB de RAM; pantalla 720 × 1600, viewport
+384 × 781 a DPR 1,875. Chrome 158.0.8127.94 y Android System WebView 158.0.8127.46. Conectado por USB a la PC (cargando),
+batería 83–85 %.
+
+**Archivo.** El extracto `uy-z15` publicado en R2 (A1 del [plan](../../docs/plans/PLAN-app-tiendas.md)):
+`https://mapa.celiacmap.org/uy-20261128.pmtiles`, 201.381.103 bytes, MD5 `c46cbffe42eea7a1821bdd25e32ef3ee`,
+`Cache-Control: public, max-age=31536000, immutable`.
+
+**Range desde la app.** Desde la WebView de la app debug normal (origen `https://localhost`): `bytes=0-126` → 206, 127
+bytes, firma `PMTiles` versión 3, `ETag` igual al MD5; `bytes=100000000-100065535` → 206, 65.536 bytes. El CORS del bucket
+expone solo `etag`, así que desde JS `Content-Range` se lee `null`. A `pmtiles` 4.5.0 no le hace falta: lo lee solo ante
+un 416 en el primer pedido (archivo de menos de 16 KB); para el resto usa `Content-Length` y el `ETag`.
+
+**Cómo se midió**
+- **App de prueba**, sin commit: la app debug actual con la página del spike (`index.html` y `leaflet.html` de la rama
+  `spike/maplibre-pmtiles`) dentro del APK. A `app.js` se le agregó en una copia el parámetro `src`, que reemplaza la URL
+  del PMTiles local por la de R2. El APK no lleva el archivo de mosaicos. Misma firma de depuración que la app instalada;
+  al terminar se reinstaló el APK que había, desde un respaldo hecho con `adb pull`.
+- **Por qué no en Chrome.** El procedimiento del §5 del diseño corre `?bench=1` en Chrome con `adb reverse`. Con el
+  archivo en R2 no se puede: el CORS del bucket admite solo `https://localhost` (la app) y `https://celiacmap.org`, y la
+  página serviría desde `http://localhost:8765`.
+- **Cada corrida:** app cerrada (`am force-stop`), caché HTTP de la WebView vaciada por DevTools
+  (`Network.clearBrowserCache`), arranque en frío con `am start -W`, conexión a la WebView con `adb forward` al socket
+  `webview_devtools_remote_<pid>`, `dumpsys meminfo` al marcar «useful» y después del recorrido de 60 s, y el
+  `SPIKE_RESULT` de `bench.js`.
+- **Red simulada:** la app arranca en una página quieta; desde la PC se aplica `Network.emulateNetworkConditions` con los
+  mismos valores que [CHR] (Fast 4G: 165 ms y 9 Mbps; Slow 4G: 562,5 ms y 1,6 Mbps), con la caché desactivada, y después se
+  navega al mapa. Se comprobó que el throttling se aplica en la WebView: un rango de 256 KB de R2 tarda 2.054 ms con
+  Slow 4G y 235–688 ms sin limitar.
+- **FPS:** `bench.js` cuenta `requestAnimationFrame` en el hilo principal, como en [CHR]; no ve cuadros que la GPU pierda
+  después. Se comprobó que el mapa se mueve en el recorrido (zoom 7,7 → 15, inclinación 60°, rotación 30°) y con capturas
+  ([Montevideo](spike-maplibre/real-a03-recorrido-montevideo.jpg), [Pocitos](spike-maplibre/real-a03-recorrido-pocitos.jpg)).
+- **Dos tropiezos de método, corregidos y repetidos:**
+  1. las tres primeras corridas «Leaflet» abrieron MapLibre (la página de inicio se elige con `localStorage`, y la app se
+     cerró antes de que se grabara); valen como corridas de MapLibre con caché caliente;
+  2. la caché HTTP de la WebView sobrevive entre corridas (R2 sirve el archivo como `immutable`): las corridas de la tabla
+     «caché vacía» se repitieron vaciándola antes de cada una.
+
+**Resultados [REAL].** Mediana y, entre paréntesis, la peor. «Mapa útil» se mide desde que empieza a cargar la página del
+mapa; «desde el ícono» incluye el arranque nativo.
+
+| Condición | Mapa | n | Arranque (`am start`, s) | Mapa útil (s) | Desde el ícono (s) | FPS mediano / p5 | Peor cuadro (ms) | Tareas largas al cargar / al mover (cant. / máx. ms) | PSS al cargar → después de 60 s (MB) | Gráficos después (MB) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Wi-Fi, caché vacía | MapLibre + R2 | 3 | 1,28 (1,30) | **2,58** (3,17) | 4,11 (4,64) | **60 / 60** | 33 | 5 / 291 · 0 / 0 | **171 → 214** (175 → 217) | 58 |
+| Wi-Fi, caché vacía | Leaflet + CARTO | 3 | 1,30 (1,33) | 1,01 (1,19) | 2,57 (2,69) | 53 / 19 | 382 | 3 / 128 · 1 / 61 | 228 → 458 (229 → 477) | 285 |
+| Fast 4G simulado | MapLibre + R2 | 2 | — | **2,69** (3,10) | — | 60 / 60 | 33 | 5 / 176 · 0 / 0 | 171 → 215 | 58 |
+| Fast 4G simulado | Leaflet + CARTO | 2 | — | 1,16 (1,25) | — | 54 / 29 | 431 | 1 / 67 · 0 / 0 | 216 → 460 | 287 |
+| Slow 4G simulado | MapLibre + R2 | 2 | — | **3,68** (3,72) | — | 60 / 60 | 33 | 6 / 182 · 0 / 0 | 168 → 210 | 53 |
+| Slow 4G simulado | Leaflet + CARTO | 2 | — | 3,36 (3,38) | — | 57 / 32¹ | 431 | 2 / 70 · 1 / 55 | 218 → 332¹ | 164 |
+| Wi-Fi, segunda apertura (caché cargada) | MapLibre + R2 | 2 | 1,31 (1,36) | 2,56 (2,67) | 4,12 (4,28) | 60 / 60 | 33 | 5 / 268 · 0 / 0 | 173 → 216 | 59 |
+| Wi-Fi, segunda apertura (caché cargada) | Leaflet + CARTO | 2 | 1,24 (1,24) | 0,56 (0,58) | 2,00 (2,03) | 53 / 18 | 398 | 1 / 137 · 3 / 54 | 183 → 457 | 279 |
+
+1. Con Slow 4G, Leaflet no termina de bajar los mosaicos raster durante el recorrido: dibuja menos, por eso da más FPS y
+   menos memoria. No es una mejora.
+
+- **Línea de base, la app normal 0.1.0** (el sitio, sin el spike): arranque 1,55 / 0,99 / 1,03 s; PSS 153 MB a los 15 s.
+- **Temperatura:** 27,5–33 °C en ~1,5 h de corridas seguidas, sin calentamiento notable. Con el teléfono enchufado por USB
+  la batería no se puede medir.
+- **Errores en la consola:** solo el ícono `townhall` que falta en el sprite (ya visto en F1) y un `Error injecting safe
+  area CSS` de Capacitor sobre la página de redirección del APK de prueba, que no tiene `<body>`; ninguno de MapLibre.
+
+**Lectura**
+- **MapLibre se mueve mejor y usa menos memoria que el mapa actual en el peor teléfono.** 60 FPS sin tareas largas al
+  mover, contra 53 / 19 de Leaflet, cuyo peor cuadro llega a 431 ms. Memoria total: 214 MB contra 458 MB, porque Leaflet
+  guarda los mosaicos raster como imágenes (285 MB de gráficos contra 58).
+- **El primer mapa tarda más que Leaflet, pero cumple el umbral.** 2,6 s contra 1,0 s en Wi-Fi; el costo es CPU (cargar y
+  compilar MapLibre y el estilo), no red: con la caché cargada MapLibre casi no mejora (2,56 s), y Leaflet sí (0,56 s).
+- **En la app, la red lenta no es el problema que es en la web.** Con Slow 4G simulado, 3,7 s contra 3,4 s de Leaflet (en
+  la web eran 9,1 contra 3,5), porque solo los rangos del PMTiles viajan.
+- **Para ADR-013:** el riesgo de rendimiento en gama baja queda descartado para la app con el archivo en R2. Lo que sigue
+  pendiente es lo del §3 (sin señal: lectura por rangos del lado nativo, `noCompress`).
+
+**Gestos a mano [REAL]** (los probó el responsable en el A03, con la app de prueba y el mapa de R2)
+
+| # | Qué | Resultado |
+|---|---|---|
+| F5 | Pellizcar para acercar y alejar | Sin dato todavía: falta la respuesta del responsable (fluido o con tirones) |
+| F5 | Rotar con dos dedos; la brújula responde | Sin dato todavía: falta la respuesta del responsable (bien o mal) |
+| F4 | Tocar un pin | Sin dato todavía: falta la respuesta del responsable (fácil, o difícil por el tamaño) |
+| F4 | La ficha se abre y se cierra | ✅ funciona |
+| F7 | «Cerca mío» con la ubicación real | ✅ funciona |
+
+**Hallazgos, llevados al [plan de ADR-013](../../docs/plans/PLAN-app-tiendas.md):**
+1. **La ficha queda abierta al alejarse o al tocar «Cerca mío»:** quedó abierta la de un lugar de Montevideo mientras se
+   miraba Fray Bentos. Debe cerrarse al tocar «Cerca mío» o el mapa fuera de la ficha (A5).
+2. **El punto de ubicación tapa el número de un grupo cercano.** En la prueba el punto es un marcador DOM, que siempre
+   queda por encima del lienzo del mapa; hay que ajustar el orden de capas o el estilo para que no esconda los grupos ni
+   los pines (A4 / A6).
+3. **La tarjeta de la prueba es mínima**: el contenido de la ficha final quedó definido en el §4.3 del plan (A5).
+
+**Pendiente**
+- 4G real: repetir 2 corridas de cada mapa con una SIM con datos y el Wi-Fi apagado.
+- Sin señal (Q7) en el teléfono: necesita el archivo dentro de la app (§3).
+- Batería y temperatura en 5 minutos de uso sin USB.
