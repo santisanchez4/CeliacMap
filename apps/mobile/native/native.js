@@ -1,7 +1,7 @@
 /* =====================================================================
    CeliacMap — native.js (Android app only; the website never loads it)
    The Back button closes what is open, in the order a person expects,
-   before sending the app to the background. In app.html: the filters,
+   before sending the app to the background. In app.html: the place card, the filters,
    then the keyboard, then back to the Map tab. Nothing else is native:
    location, map and chat run the same code as the website.
    ===================================================================== */
@@ -26,6 +26,8 @@
   }
 
   function closeAppShell() {
+    var place = document.getElementById("app-place");
+    if (place && !place.hidden && clickIf("app-place-close", function () { return true; })) return true;
     var filters = document.getElementById("app-filters");
     if (filters && !filters.hidden && clickIf("app-filters-close", function () { return true; })) return true;
     if (closeKeyboard()) return true;

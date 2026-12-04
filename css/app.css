@@ -251,3 +251,78 @@ body.app {
 }
 
 .app-tab[aria-selected="true"] svg { background: var(--color-primary-light); }
+
+/* --------------------------- Pins and legend ----------------------- */
+/* The same shapes as the map pins (js/app-pins.js): square «100» = 100%, circle with a dot = options. */
+.app-pin {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fffdf9;
+  box-shadow: 0 0 0 1px var(--color-border);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.app-pin--dedicated { border-radius: 7px; background: #176b4d; }
+.app-pin--options { border-radius: 50%; background: #a4670f; }
+.app-pin--options:not(.app-pin--warning)::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.app-pin--warning { background: #b42318; font-size: 1rem; }
+
+.app-legend-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.app-legend-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.app-legend-item strong { color: var(--color-text); font-weight: 600; }
+
+.app-panel--page p.app-legend-scope,
+.app-legend-scope {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.app-sheet-note {
+  margin-top: 16px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.app-more-title {
+  margin-top: 28px;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--color-text);
+}
+
+/* ----------------------------- Place card -------------------------- */
+.app-place-meta {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.app-place-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}

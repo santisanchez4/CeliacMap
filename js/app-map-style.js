@@ -7,8 +7,9 @@
 
 export const TILES_URL = "https://mapa.celiacmap.org/uy-20261128.pmtiles";
 export const URUGUAY_BOUNDS = [[-58.45, -35.0], [-53.1, -30.05]];
-// The tiles cover Uruguay only (extract bbox -58.6,-35.1,-53.0,-30.0); panning stops a little beyond them.
-export const MAX_BOUNDS = [[-60.6, -36.6], [-51.0, -28.5]];
+// The tiles cover Uruguay only (extract bbox -58.6,-35.1,-53.0,-30.0). The pan limit is taller than Uruguay: on a
+// portrait phone the whole country is as wide as the screen and shows ~11° of latitude, and a shorter limit zooms in.
+export const MAX_BOUNDS = [[-61.0, -40.0], [-50.5, -25.0]];
 export const POI_MIN_ZOOM = 16;
 export const ATTRIBUTION =
   '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> © ' +

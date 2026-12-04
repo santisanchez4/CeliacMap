@@ -32,7 +32,7 @@ def granted_columns() -> set[str]:
 
 def frontend_selects() -> dict[str, set[str]]:
     out: dict[str, set[str]] = {}
-    for name in ("map.js", "ranking.js", "report.js"):
+    for name in ("map.js", "map-core.js", "ranking.js", "report.js"):
         src = (ROOT / "js" / name).read_text(encoding="utf-8")
         # Join the string concatenations so a select split across lines reads as one.
         joined = re.sub(r'"\s*\+\s*"', "", src)
@@ -85,7 +85,7 @@ def test_place_votes_policy_columns_are_granted():
 
 
 def test_no_public_wildcard_select_on_places():
-    for name in ("map.js", "ranking.js", "report.js", "opinions.js"):
+    for name in ("map.js", "map-core.js", "app-map.js", "ranking.js", "report.js", "opinions.js"):
         src = (ROOT / "js" / name).read_text(encoding="utf-8")
         assert "places?select=*" not in src, name
     assert "places?select=*" not in CHAT

@@ -430,7 +430,7 @@ Deno.test("a recently reported place gets the warning pin and notice; an old rep
 });
 
 Deno.test("the map reads community_warning_at, and the warning pin is styled", async () => {
-  assert.match(await Deno.readTextFile("js/map.js"), /community_warning_at/);
+  assert.match(await Deno.readTextFile("js/map.js") + await Deno.readTextFile("js/map-core.js"), /community_warning_at/);
   const css = await Deno.readTextFile("css/styles.css");
   assert.match(css, /\.cm-marker\.cm-marker--warning \{/);
   assert.match(css, /\.pp-warning \{/);

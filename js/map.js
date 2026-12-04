@@ -970,10 +970,7 @@
   setStatus("loading");
 
   var url =
-    cfg.SUPABASE_URL.replace(/\/+$/, "") +
-    "/rest/v1/places?select=id,name,lat,lng,category,city,safety_level,address,source," +
-    "phone,website,opening_hours,social_url,community_warning_at" +
-    "&status=eq.approved&order=name.asc,id.asc";
+    cfg.SUPABASE_URL.replace(/\/+$/, "") + core.PLACES_QUERY;
 
   function fetchAllPlaces(start, collected) {
     return fetch(url + "&limit=500&offset=" + start, {

@@ -170,17 +170,29 @@ function loadNativeOnApp() {
     minimizeApp: () => { calls.minimize += 1; },
   };
   const timers = { setTimeout: () => 0, clearTimeout: () => {} };
-  vm.runInNewContext(appShellSource, { window: {}, document, ...timers });
+  const shell = { document, ...timers };
+  shell.window = shell;
+  vm.runInNewContext(coreSource, shell);
+  vm.runInNewContext(appShellSource, shell);
   vm.runInNewContext(nativeSource, { window: { Capacitor: { Plugins: { App: app } } }, document });
-  return { document, calls, back: () => back() };
+  const openPlace = () => document.dispatchEvent(new page.CustomEvent("celiacmap:app-open-place",
+    { detail: { id: "p1", name: "Lugar", safety_level: "gluten_free_100", city: "Montevideo" } }));
+  return { document, calls, back: () => back(), openPlace };
 }
 
 const appShellSource = await Deno.readTextFile("js/app-shell.js");
+const coreSource = await Deno.readTextFile("js/map-core.js");
 
-Deno.test("Back in app.html closes the filters, then the keyboard, then returns to Map, and only then leaves", () => {
-  const { document, calls, back } = loadNativeOnApp();
+Deno.test("Back in app.html closes the place card, the filters, then the keyboard, returns to Map, then leaves", () => {
+  const { document, calls, back, openPlace } = loadNativeOnApp();
   document.getElementById("app-tab-suggest").click();
   document.getElementById("app-tab-map").click();
+  openPlace();
+  assert.equal(document.getElementById("app-place").hidden, false);
+  back();
+  assert.equal(document.getElementById("app-place").hidden, true, "the place card closes first");
+  assert.equal(calls.minimize, 0);
+
   document.getElementById("app-fab-filters").click();
   assert.equal(document.getElementById("app-filters").hidden, false);
 
