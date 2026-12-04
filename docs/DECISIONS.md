@@ -5929,13 +5929,15 @@ En todos los casos el mínimo es contra `#c6dcdc`.
   - El primer APK de A4 mostró los dos problemas que se corrigieron en esta rama: Uruguay cortado y pines apilados en
     Ciudad Vieja con zoom 11 (`real-a03-ciudad-vieja-antes-zoom-11.jpg`).
   - El APK -3 (zoom 14) ya agrupa bien.
+- **Uruguay entero (APK -4, límite de paneo nuevo):** entran todos los grupos del litoral (10, 6, 20), Buenos Aires (138)
+  y la costa, con la atribución abierta.
 - **Montevideo:** grupos con número y «100» por encima del mapa base.
 - **Ciudad Vieja:** grupos y pines separados, sin apilarse.
 - **Tocar un grupo:** centra el mapa y lo separa, por ejemplo «51» pasa a «47» + «4».
 - **Fray Bentos:** a nivel ciudad, un «100», dos círculos de opciones y un grupo de 3.
-- **Pin tocado:** un toque unos píxeles al costado abre la ficha corta (por ejemplo «Deli for Life», «Café Ramona –
-  Centro»), con la atribución visible. Atrás la cierra y la app sigue abierta.
-- **Visto, para A10:**
+- **Pin tocado:** un toque unos píxeles al costado abre la ficha corta, con la atribución visible. Atrás la cierra y la app
+  sigue abierta. Probado con «Celiacos "33"» (100%, Treinta y Tres), «Café Ramona – Centro» (opciones) y «Deli for Life».
+- **Visto, anotado en A10 del plan:**
   - un pin en el borde derecho puede quedar debajo de los botones flotantes;
   - el doble toque sobre un pin acerca el mapa y además abre su ficha.
 
@@ -5955,6 +5957,16 @@ Propuesta, sin implementar:
   necesita una capa y una animación propias, y con dos pines aporta poco.
 - **En los dos casos:** un aviso visible en el pin de arriba (un borde doble o un «2» chico) para que se sepa que hay otro
   debajo.
+
+**Decidido por el responsable (2026-12-03):** va la **lista**, con la marca chica en el pin de arriba. Queda como
+requisito de A5, que usa la misma hoja inferior ([plan](plans/PLAN-app-tiendas.md)).
+
+**Posibles duplicados.** Los 5 pares se le mostraron al responsable con una consulta de solo lectura (id, nombre,
+dirección, ciudad, `source`, `external_id`, `status`).
+- Los 10 lugares tienen `external_id` distintos: son fichas de Google diferentes.
+- Dos pares comparten la dirección exacta; un tercero comparte el número de puerta en una esquina.
+- La decisión es del responsable. Si son duplicados, se corrigen con `CORRECCIÓN MANUAL: duplicado de…`, nunca con
+  `DELETE`. Esta rama no toca datos.
 
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
