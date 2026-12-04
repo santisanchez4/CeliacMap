@@ -279,7 +279,7 @@
     "app.close": "Close",
     "app.nowebgl": "Your device can't show the interactive map.",
     "app.list.title": "Places",
-    "app.list.soon": "Here you'll see the places on the map, with their label and the distance if you turn on your location. Arrives in an upcoming version.",
+    "app.sheet.size": "Make the place card bigger or smaller",
     "app.suggest.title": "Suggest a place",
     "app.suggest.soon": "Know a gluten-free place that isn't on the map yet? You'll be able to suggest it from here in an upcoming version.",
     "app.more.title": "More",

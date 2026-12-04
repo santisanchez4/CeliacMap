@@ -7,8 +7,8 @@ import assert from "node:assert/strict";
 import * as basemaps from "../assets/vendor/protomaps-basemaps/index.js";
 import { mapStyle } from "../js/app-map-style.js";
 import {
-  CLUSTER_MAX_ZOOM, CLUSTER_RADIUS, COLORS, LAYER_IDS, PINS, PIN_CSS_PX, SOURCE_ID, TOUCH_PX, USER_LOCATION_BEFORE,
-  nearestHit, pinKind, pinLayers, placeFeatures, placesSource, touchBox,
+  CLUSTER_MAX_ZOOM, CLUSTER_RADIUS, COLORS, LAYER_IDS, PINS, PIN_CSS_PX, SOURCE_ID, STACK_BADGE, STACK_METERS, TOUCH_PX,
+  USER_LOCATION_BEFORE, metersBetween, nearestHit, pinKind, pinLayers, placeFeatures, placesSource, tapTarget, touchBox,
 } from "../js/app-pins.js";
 
 const { document } = parseHTML("<!doctype html><html lang='es'><body></body></html>");
@@ -54,7 +54,8 @@ Deno.test("the features carry only the id and the pin, and places without coordi
 
 Deno.test("layers: groups, their number, then the pins on top; the location dot (A6) goes below all of them", () => {
   const layers = pinLayers();
-  assert.deepEqual(layers.map((l) => l.id), [LAYER_IDS.clusters, LAYER_IDS.clusterCount, LAYER_IDS.pins]);
+  assert.deepEqual(layers.map((l) => l.id),
+    [LAYER_IDS.clusters, LAYER_IDS.clusterCount, LAYER_IDS.pins, LAYER_IDS.stackMark], "the stack mark on top");
   assert.ok(layers.every((l) => l.source === SOURCE_ID));
   assert.equal(USER_LOCATION_BEFORE, layers[0].id, "the dot is inserted before the first CeliacMap layer");
   const pins = layers.find((l) => l.id === LAYER_IDS.pins);
@@ -108,4 +109,50 @@ Deno.test("every pin and group colour keeps ≥ 3:1 against every surface of the
     }
     assert.ok(contrast(COLORS[name], COLORS.glyph) >= 4.5, `white on ${name}`);
   }
+});
+
+Deno.test("places closer than 14 m form a stack: the first carries how many share the spot, and is drawn on top", () => {
+  assert.equal(STACK_METERS, 14);
+  const base = { safety_level: "options_available" };
+  const data = placeFeatures([
+    { ...base, id: "a", lat: -34.9, lng: -56.2 },
+    { ...base, id: "b", lat: -34.9, lng: -56.2 },                 // same point (0 m)
+    { ...base, id: "c", lat: -34.9001, lng: -56.2 },              // 11 m from a
+    { ...base, id: "d", lat: -34.9010, lng: -56.2 },              // 111 m: alone
+    { ...base, id: "e", lat: -33.0, lng: -58.0 },
+    { ...base, id: "f", lat: -33.0, lng: -58.0001 },              // 9 m from e
+  ], core);
+  const props = Object.fromEntries(data.features.map((f) => [f.properties.id, f.properties]));
+  assert.equal(props.a.stack, 3);
+  assert.equal(props.b.stack, undefined);
+  assert.equal(props.c.stack, undefined);
+  assert.equal(props.d.stack, undefined);
+  assert.equal(props.e.stack, 2);
+  assert.ok(Math.abs(metersBetween([-58, -33], [-58.0001, -33]) - 9.3) < 0.2);
+  const pins = pinLayers().find((l) => l.id === LAYER_IDS.pins);
+  assert.deepEqual(pins.layout["symbol-sort-key"][2], ["case", ["has", "stack"], 10, 0], "the stack's first pin on top");
+  const mark = pinLayers().find((l) => l.id === LAYER_IDS.stackMark);
+  assert.equal(mark.layout["icon-image"], STACK_BADGE);
+  assert.deepEqual(mark.layout["text-field"], ["to-string", ["get", "stack"]]);
+  assert.deepEqual(mark.filter, ["all", ["!", ["has", "point_count"]], ["has", "stack"]]);
+});
+
+Deno.test("a tap: a group zooms, one pin opens, pins at one spot (or several at the maximum zoom) open the list", () => {
+  const at = { a: { x: 100, y: 100 }, b: { x: 104, y: 98 }, c: { x: 112, y: 100 }, far: { x: 200, y: 200 } };
+  const project = (coords) => (typeof coords === "string" ? at[coords] : at[coords.key]);
+  // Coordinates as objects so metersBetween can read them: a and b 1 m apart, c 30 m away.
+  const geo = { a: [-56.2, -34.9], b: [-56.20001, -34.9], c: [-56.2003, -34.9] };
+  const pinAt = (id) => ({ properties: { id }, geometry: { coordinates: Object.assign([...geo[id]], { key: id }) } });
+  const tap = { x: 101, y: 100 };
+
+  assert.equal(tapTarget([], tap, project, false), null);
+  const group = { properties: { cluster_id: 7 }, geometry: { coordinates: Object.assign([0, 0], { key: "a" }) } };
+  assert.equal(tapTarget([group], tap, project, false).kind, "cluster");
+  assert.deepEqual(tapTarget([pinAt("a")], tap, project, false), { kind: "place", id: "a" });
+  assert.deepEqual(tapTarget([pinAt("a"), pinAt("b"), pinAt("a")], tap, project, false), { kind: "stack", ids: ["a", "b"] },
+    "same spot, duplicates from tiles removed");
+  assert.deepEqual(tapTarget([pinAt("a"), pinAt("c")], tap, project, false), { kind: "place", id: "a" },
+    "30 m apart and the map can still zoom: the nearest opens");
+  assert.deepEqual(tapTarget([pinAt("a"), pinAt("c")], tap, project, true), { kind: "stack", ids: ["a", "c"] },
+    "at the maximum zoom, every pin under the finger");
 });

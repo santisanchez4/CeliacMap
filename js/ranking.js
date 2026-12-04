@@ -333,7 +333,8 @@
   // js/map.js renders <button class="pp-vote" data-place-id> in .pp-footer
   // and dispatches "celiacmap:panel-open" with the place id after each
   // (re)build. All vote logic stays here.
-  var panelEl = document.getElementById("place-panel");
+  // The web's place panel, or the app's place sheet (app.html).
+  var panelEl = document.getElementById("place-panel") || document.getElementById("app-place");
   if (panelEl) {
     document.addEventListener("celiacmap:panel-open", function (e) {
       var id = e && e.detail;

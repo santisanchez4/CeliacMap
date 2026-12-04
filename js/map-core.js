@@ -17,7 +17,7 @@
   // The one read both maps make: approved places, only public columns (PLACES-PUBLIC-COLUMNS grant).
   var PLACES_QUERY =
     "/rest/v1/places?select=id,name,lat,lng,category,city,safety_level,address,source," +
-    "phone,website,opening_hours,social_url,community_warning_at" +
+    "phone,website,opening_hours,social_url,community_warning_at,vote_count" +
     "&status=eq.approved&order=name.asc,id.asc";
 
   /* --------------------------- i18n labels -------------------------- */
@@ -345,6 +345,20 @@
     );
   }
 
+  // "Street and number, city": the first part of the stored address plus the city, without postcode, department,
+  // province or country, and without the city twice.
+  function shortAddress(p) {
+    var city = String(p.city || "").trim();
+    var street = String(p.address || "").split(",")[0].trim();
+    if (!street || normalize(street) === normalize(city)) return city;
+    return city ? street + ", " + city : street;
+  }
+
+  // Directions to the place's own coordinates (Maps URLs, no key).
+  function directionsUrl(p) {
+    return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.lat + "," + p.lng);
+  }
+
   // A Maps URLs search built only from our own fields (name, address, city): no key and no Google place id (ADR-012).
   function googleMapsSearchUrl(p) {
     var query = [p.name, p.address, p.city].filter(function (s) { return s; }).join(" ");
@@ -432,6 +446,11 @@
     matchesFilters: matchesFilters,
     popupHtml: popupHtml,
     panelHtml: panelHtml,
-    googleMapsSearchUrl: googleMapsSearchUrl
+    googleMapsSearchUrl: googleMapsSearchUrl,
+    shortAddress: shortAddress,
+    directionsUrl: directionsUrl,
+    hoursHtml: hoursHtml,
+    socialIcon: socialIcon,
+    ICONS: ICONS
   };
 })(typeof window !== "undefined" ? window : this);

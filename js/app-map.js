@@ -3,14 +3,15 @@
    The full-screen MapLibre map over the PMTiles of Uruguay: 2D, north up,
    rotation allowed (the compass appears when the map is rotated and puts
    north back up). The approved places are drawn as pins (app-pins.js);
-   a tap opens the place through app-shell.js. No location here (A6).
+   a tap opens the place sheet (app-sheet.js), a group zooms in, and the
+   list tab learns which places are in view. No location here (A6).
    ===================================================================== */
 import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import * as basemaps from "@protomaps/basemaps";
 import { MAX_BOUNDS, URUGUAY_BOUNDS, mapStyle } from "./app-map-style.js";
 import {
-  LAYER_IDS, PINS, PIN_CSS_PX, SOURCE_ID, COLORS, nearestHit, pinLayers, placeFeatures, placesSource, touchBox
+  LAYER_IDS, PINS, PIN_CSS_PX, SOURCE_ID, COLORS, STACK_BADGE, pinLayers, placeFeatures, placesSource, tapTarget, touchBox
 } from "./app-pins.js";
 
 const container = document.getElementById("app-map");
@@ -94,32 +95,92 @@ function pinImage(spec, ratio) {
   return ctx.getImageData(0, 0, size, size);
 }
 
+// The mark on the top pin of a stack: a small light disc with a dark edge; the number is a text on top of it.
+function badgeImage(ratio) {
+  const size = 18 * ratio;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2, size / 2 - ratio, 0, Math.PI * 2);
+  ctx.fillStyle = COLORS.edge;
+  ctx.fill();
+  ctx.lineWidth = 1.5 * ratio;
+  ctx.strokeStyle = COLORS.stackText;
+  ctx.stroke();
+  return ctx.getImageData(0, 0, size, size);
+}
+
 async function addPins(map, places) {
   const ratio = Math.max(1, Math.round(window.devicePixelRatio || 1));
   try { await document.fonts.load("700 12px 'DM Sans'"); } catch (e) { /* the system font draws the glyph */ }
   for (const [id, spec] of Object.entries(PINS)) {
     if (!map.hasImage(id)) map.addImage(id, pinImage(spec, ratio), { pixelRatio: ratio });
   }
+  if (!map.hasImage(STACK_BADGE)) map.addImage(STACK_BADGE, badgeImage(ratio), { pixelRatio: ratio });
   map.addSource(SOURCE_ID, placesSource(placeFeatures(places, core)));
   for (const layer of pinLayers()) map.addLayer(layer);
 }
 
+// Keeps the tapped place above the sheet: a place in the lower half of the map moves up to a quarter of its height.
+function keepAboveSheet(map, place, point) {
+  const height = container.clientHeight;
+  if (point && point.y < height * 0.45) return;
+  map.easeTo({ center: [place.lng, place.lat], offset: [0, -height * 0.25] });
+}
+
 function wireTaps(map, byId) {
   map.on("click", async (event) => {
-    const found = map.queryRenderedFeatures(touchBox(event.point), { layers: [LAYER_IDS.pins, LAYER_IDS.clusters] });
-    const hit = nearestHit(found, event.point, (coords) => map.project(coords));
-    if (!hit) {
+    const found = map.queryRenderedFeatures(touchBox(event.point), {
+      layers: [LAYER_IDS.pins, LAYER_IDS.stackMark, LAYER_IDS.clusters]
+    });
+    const atMaxZoom = map.getZoom() >= map.getMaxZoom() - 0.05;
+    const target = tapTarget(found, event.point, (coords) => map.project(coords), atMaxZoom);
+    if (!target) {
       emit("celiacmap:app-close-place");
       return;
     }
-    if (hit.properties.cluster_id != null) {
-      const zoom = await map.getSource(SOURCE_ID).getClusterExpansionZoom(hit.properties.cluster_id);
-      map.easeTo({ center: hit.geometry.coordinates, zoom });
+    if (target.kind === "cluster") {
+      const zoom = await map.getSource(SOURCE_ID).getClusterExpansionZoom(target.feature.properties.cluster_id);
+      map.easeTo({ center: target.feature.geometry.coordinates, zoom });
       return;
     }
-    const place = byId.get(hit.properties.id);
-    if (place) emit("celiacmap:app-open-place", place);
+    if (target.kind === "stack") {
+      const places = target.ids.map((id) => byId.get(id)).filter(Boolean);
+      if (places.length) {
+        keepAboveSheet(map, places[0], event.point);
+        emit("celiacmap:app-open-stack", places);
+      }
+      return;
+    }
+    const place = byId.get(target.id);
+    if (!place) return;
+    keepAboveSheet(map, place, event.point);
+    emit("celiacmap:app-open-place", place);
   });
+
+  // A place chosen in the list: the map goes to it (close enough to show the pin outside its group) and opens it.
+  document.addEventListener("celiacmap:app-show-place", (event) => {
+    const place = byId.get(event.detail);
+    if (!place) return;
+    map.easeTo({
+      center: [place.lng, place.lat],
+      zoom: Math.max(map.getZoom(), 15),
+      offset: [0, -container.clientHeight * 0.25]
+    });
+    emit("celiacmap:app-open-place", place);
+  });
+}
+
+// Tells the list which places are inside the map's current view.
+function wireVisible(map, rows) {
+  const report = () => {
+    const bounds = map.getBounds();
+    emit("celiacmap:app-visible", rows.filter((p) => bounds.contains([p.lng, p.lat])).map((p) => p.id));
+  };
+  map.on("moveend", report);
+  report();
 }
 
 function placesError() {
@@ -164,6 +225,8 @@ function start() {
     .then(async ([rows]) => {
       await addPins(map, rows);
       wireTaps(map, new Map(rows.map((p) => [p.id, p])));
+      emit("celiacmap:app-places", rows);
+      wireVisible(map, rows);
     })
     .catch(placesError);
 }
