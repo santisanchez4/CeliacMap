@@ -5856,8 +5856,9 @@ de A3. La web no cambia.
 - Se dibujan con canvas, a 28 px CSS y a la densidad de la pantalla. En la prueba medían 16 px. Llevan un borde `#fffdf9`
   de 2 px y `icon-allow-overlap`, así que ningún nombre del mapa base tapa un pin.
 
-**Grupos.** La fuente geojson agrupa hasta el zoom 11 con un radio de 40 px. Son los valores de la prueba y se ajustan en
-la QA (A10). Los grupos son círculos `#2d6a4f` con el número en Noto Sans Medium (la fuente va dentro de la app), y el
+**Grupos.** La fuente geojson agrupa hasta el zoom 14 con un radio de 40 px. La prueba agrupaba hasta el 11, pero en el
+A03 eso apilaba los pines en el centro de Montevideo; con 14 siguen agrupados hasta el nivel de calle. El radio se ajusta
+en la QA (A10). Los grupos son círculos `#2d6a4f` con el número en Noto Sans Medium (la fuente va dentro de la app), y el
 número nunca se oculta. Tocar un grupo acerca el mapa hasta que el grupo se separa.
 
 **Toque de 44 px.** `queryRenderedFeatures` busca en un cuadrado de 44 px alrededor del dedo, y `nearestHit()` elige el
@@ -5881,6 +5882,12 @@ La ficha completa, con contacto y «Cómo llegar», es A5.
 alcance, que salen de `map-core` (los mismos de la web), más el «!» del aviso. Se traduce al cambiar el idioma. Los filtros
 en sí siguen pendientes.
 
+**Uruguay entero al abrir.** La app encuadra Uruguay con un margen de 32 px, para que los grupos del borde entren
+enteros. Vuelve a encuadrar cada vez que el WebView cambia de tamaño, hasta que la persona mueve el mapa: un gesto o tocar
+un grupo cuentan como mover. En el A03 el WebView termina de acomodar su tamaño después de crear el mapa, y el encuadre
+inicial quedaba más cerca de lo debido, con los grupos del litoral cortados en el borde. Ya pasaba en A3, pero sin pines
+no se notaba.
+
 **Sin señal.** Los pines se agregan con `style.load` y no esperan a `load`. Si los mosaicos fallan, igual aparecen sobre el
 fondo. Si la consulta de lugares falla, queda un aviso fijo: «No se pudieron cargar los lugares…».
 
@@ -5902,7 +5909,7 @@ En todos los casos el mínimo es contra `#c6dcdc`.
 - `frontend_app_shell`: leyenda ES/EN en los dos lugares, ficha y sus cierres, aviso de error, orden de scripts, una sola
   lectura de red.
 - `frontend_mobile`: Atrás cierra primero la ficha.
-- Resultado: 216 tests de frontend y 1492 de Python.
+- Resultado: 217 tests de frontend y 1492 de Python.
 
 **Chrome (escritorio, mosaicos bloqueados por CORS en `http://localhost`).**
 - La web sigue con sus 378 pines.

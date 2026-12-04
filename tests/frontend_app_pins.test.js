@@ -48,6 +48,7 @@ Deno.test("the features carry only the id and the pin, and places without coordi
   const source = placesSource(data);
   assert.equal(source.cluster, true);
   assert.equal(source.clusterMaxZoom, CLUSTER_MAX_ZOOM);
+  assert.ok(CLUSTER_MAX_ZOOM >= 14, "dense centres stay grouped until street level (A03, Ciudad Vieja)");
   assert.equal(source.clusterRadius, CLUSTER_RADIUS);
 });
 

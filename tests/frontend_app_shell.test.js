@@ -230,6 +230,13 @@ Deno.test("the app's modules read no location and store nothing; only app-map.js
   assert.ok(mapSource.includes("cfg.SUPABASE_ANON_KEY") && !/service_role/i.test(mapSource));
 });
 
+Deno.test("the map keeps Uruguay whole until the person moves it (the WebView settles its size late)", () => {
+  assert.ok(/const FIT = \{ padding: 32, animate: false \};/.test(mapSource));
+  assert.ok(mapSource.includes('map.on("resize", refit);') && mapSource.includes('map.once("load", refit);'));
+  assert.ok(mapSource.includes("if (event.originalEvent) moved = true;"), "a gesture stops the refit");
+  assert.ok(mapSource.includes("{ originalEvent: event.originalEvent }"), "a tap on a group counts as moving the map");
+});
+
 Deno.test("app.html loads the public config and map-core before the shell and the map", () => {
   const { document } = parseHTML(html);
   const scripts = [...document.querySelectorAll("script[src]")].map((n) => n.getAttribute("src"));

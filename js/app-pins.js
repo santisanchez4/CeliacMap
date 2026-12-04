@@ -12,7 +12,8 @@ export const USER_LOCATION_BEFORE = LAYER_IDS.clusters;
 
 export const PIN_CSS_PX = 28;
 export const TOUCH_PX = 44;
-export const CLUSTER_MAX_ZOOM = 11;
+// 11 (the spike) stacked pins in central Montevideo on the A03; 14 keeps groups until street level.
+export const CLUSTER_MAX_ZOOM = 14;
 export const CLUSTER_RADIUS = 40;
 
 export const COLORS = {

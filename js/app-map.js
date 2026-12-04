@@ -17,6 +17,8 @@ const container = document.getElementById("app-map");
 const core = window.CeliacMapCore;
 const cfg = window.CELIACMAP_CONFIG || {};
 const PAGE_SIZE = 500;
+// Room for a group at the edge of the country (radius up to 26 px).
+const FIT = { padding: 32, animate: false };
 
 function hasWebGL() {
   try {
@@ -112,7 +114,7 @@ function wireTaps(map, byId) {
     }
     if (hit.properties.cluster_id != null) {
       const zoom = await map.getSource(SOURCE_ID).getClusterExpansionZoom(hit.properties.cluster_id);
-      map.easeTo({ center: hit.geometry.coordinates, zoom });
+      map.easeTo({ center: hit.geometry.coordinates, zoom }, { originalEvent: event.originalEvent });
       return;
     }
     const place = byId.get(hit.properties.id);
@@ -134,7 +136,7 @@ function start() {
       container,
       style: mapStyle(basemaps, new URL("assets/vendor/", document.baseURI).href),
       bounds: URUGUAY_BOUNDS,
-      fitBoundsOptions: { padding: 24 },
+      fitBoundsOptions: FIT,
       maxBounds: MAX_BOUNDS,
       maxZoom: 18,
       maxPitch: 0,
@@ -154,6 +156,13 @@ function start() {
   map.addControl(new maplibregl.NavigationControl({ showZoom: false, visualizePitch: false }), "top-left");
   map.on("rotate", () => container.classList.toggle("is-rotated", Math.abs(map.getBearing()) > 0.5));
   map.on("error", (e) => console.warn("map error", e && e.error && e.error.message));
+
+  // The WebView can settle its size after the map is created; until the person moves the map, keep Uruguay whole.
+  let moved = false;
+  map.on("movestart", (event) => { if (event.originalEvent) moved = true; });
+  const refit = () => { if (!moved) map.fitBounds(URUGUAY_BOUNDS, FIT); };
+  map.on("resize", refit);
+  map.once("load", refit);
 
   const places = core && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? fetchPlaces() : Promise.reject(new Error("no config"));
   // style.load, not load: the pins show even when the base-map tiles fail (no signal).
