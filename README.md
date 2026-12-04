@@ -289,6 +289,7 @@ serif display headings over a clean sans body, and generous spacing.
 │   ├── app-shell.js            # app.html: tab bar (Mapa · Lista · Sugerir · Más) + floating buttons
 │   ├── app-map.js              # app.html: MapLibre over the PMTiles of Uruguay (R2)
 │   ├── app-map-style.js        # app.html: base map style (2D, map icons only at block zoom)
+│   ├── app-pins.js             # app.html: pins by label shape, groups, layer order, 44 px touch
 │   ├── kitchen.js              # "Sobre la cocina" block of the "add a place" form
 │   ├── suggest.js              # public "Suggest a Place" form → suggestions table
 │   ├── report.js               # public "recommend / report" form → place_reports

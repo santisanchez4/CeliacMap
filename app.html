@@ -45,7 +45,8 @@
       </div>
 
       <p id="app-status" class="app-status" role="status" aria-live="polite" hidden>
-        <span data-i18n="app.locate.soon">«Mi ubicación» llega en una próxima versión de la app.</span>
+        <span data-app-msg="locate" data-i18n="app.locate.soon">«Mi ubicación» llega en una próxima versión de la app.</span>
+        <span data-app-msg="places-error" data-i18n="app.places.error" hidden>No se pudieron cargar los lugares. Revisá tu conexión y volvé a abrir la app.</span>
       </p>
 
       <section id="app-filters" class="app-sheet" aria-labelledby="app-filters-title" hidden>
@@ -56,7 +57,19 @@
             <span class="visually-hidden" data-i18n="app.close">Cerrar</span>
           </button>
         </div>
-        <p data-i18n="app.filters.soon">Los filtros por etiqueta y por tipo de lugar llegan junto con los lugares, en una próxima versión.</p>
+        <div class="app-legend" data-app-legend></div>
+        <p class="app-sheet-note" data-i18n="app.filters.soon">Los filtros por etiqueta y por tipo de lugar llegan en una próxima versión.</p>
+      </section>
+
+      <section id="app-place" class="app-sheet app-place" aria-labelledby="app-place-name" hidden>
+        <div class="app-sheet-head">
+          <h2 id="app-place-name" tabindex="-1" data-app-focus></h2>
+          <button type="button" id="app-place-close" class="app-sheet-close">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            <span class="visually-hidden" data-i18n="app.close">Cerrar</span>
+          </button>
+        </div>
+        <div id="app-place-body"></div>
       </section>
 
       <div id="app-map-fallback" class="app-fallback" hidden>
@@ -77,6 +90,8 @@
     <section id="app-panel-more" class="app-panel app-panel--page" role="tabpanel" aria-labelledby="app-tab-more" hidden>
       <h2 tabindex="-1" data-app-focus data-i18n="app.more.title">Más</h2>
       <p data-i18n="app.more.soon">El ranking, las opiniones de la comunidad, el asistente y el idioma llegan en una próxima versión.</p>
+      <h3 class="app-more-title" data-i18n="app.legend.title">Cómo leer las etiquetas</h3>
+      <div class="app-legend" data-app-legend></div>
       <ul class="app-links">
         <li><a href="privacidad.html" data-i18n="footer.privacy">Privacidad</a></li>
         <li><a href="terminos.html" data-i18n="footer.terms">Términos</a></li>
@@ -107,6 +122,8 @@
   </nav>
 
   <script src="js/main.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/map-core.js"></script>
   <script src="js/app-shell.js"></script>
   <script type="module" src="js/app-map.js"></script>
 </body>

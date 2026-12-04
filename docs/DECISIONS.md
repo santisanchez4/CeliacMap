@@ -5838,6 +5838,80 @@ servir `.mjs` en local hace falta el tipo `text/javascript`: el `http.server` de
 **Sigue A4** (pines de D6, leyenda y capturas de Montevideo, Ciudad Vieja y Fray Bentos), después de la revisión del
 responsable.
 
+### A4: pines, grupos y leyenda en el mapa de la app (2026-12-03)
+
+**Qué.** Tarea A4 del [plan de la app](plans/PLAN-app-tiendas.md). `app.html` muestra los lugares aprobados sobre el mapa
+de A3. La web no cambia.
+
+**Una sola consulta para los dos mapas.** La consulta de lugares pasa de `js/map.js` a `CeliacMapCore.PLACES_QUERY`
+(`js/map-core.js`). Trae las mismas columnas públicas, `status=eq.approved`, con la clave anónima, en páginas de 500.
+`test_places_public_columns.py` revisa ahora `map-core.js`, y el test de la app permite **un solo** `fetch` en
+`app-map.js`, sin ubicación ni almacenamiento en ningún módulo de la app.
+
+**Pines (D6) como capa de símbolos** (`js/app-pins.js`, puro y testeable; no son marcadores DOM):
+- «Espacio 100% sin gluten»: cuadrado redondeado verde `#176b4d` con «100» blanco.
+- «Tiene opciones sin gluten»: círculo ámbar `#a4670f` con un punto blanco (la excepción del ámbar de D6).
+- Aviso de la comunidad (30 días, `hasWarning`): la misma forma en rojo `#b42318` con «!» blanco.
+- Un nivel desconocido cae en «opciones», nunca en 100%, porque `safetyGroup()` sigue siendo la única regla.
+- Se dibujan con canvas, a 28 px CSS y a la densidad de la pantalla. En la prueba medían 16 px. Llevan un borde `#fffdf9`
+  de 2 px y `icon-allow-overlap`, así que ningún nombre del mapa base tapa un pin.
+
+**Grupos.** La fuente geojson agrupa hasta el zoom 11 con un radio de 40 px. Son los valores de la prueba y se ajustan en
+la QA (A10). Los grupos son círculos `#2d6a4f` con el número en Noto Sans Medium (la fuente va dentro de la app), y el
+número nunca se oculta. Tocar un grupo acerca el mapa hasta que el grupo se separa.
+
+**Toque de 44 px.** `queryRenderedFeatures` busca en un cuadrado de 44 px alrededor del dedo, y `nearestHit()` elige el
+pin o grupo más cercano. Así un toque al costado de un pin de 28 px lo abre, y entre dos pines gana el más cercano.
+
+**Orden de capas, preparado para A6.** Las capas de CeliacMap van encima de todas las del mapa base, en este orden:
+grupos, números y pines. `USER_LOCATION_BEFORE` vale `places-clusters`. En A6 el punto de ubicación se agrega con
+`addLayer(..., USER_LOCATION_BEFORE)` y queda debajo de los grupos, sus números y los pines. En la prueba era un marcador
+DOM y tapó el número de un grupo en el A03.
+
+**Ficha corta del pin.** Muestra el nombre, el tipo y la ciudad, la etiqueta con su forma y su alcance («Según lo que
+declara el local…»), y el aviso si lo hay. Se cierra:
+- con su botón o con Escape;
+- con Atrás (`native.js` la cierra primero);
+- al tocar el mapa fuera de un pin;
+- con «Mi ubicación», con Filtros o al cambiar de pestaña.
+
+La ficha completa, con contacto y «Cómo llegar», es A5.
+
+**Leyenda.** Va en Filtros y en «Cómo leer las etiquetas» (Más). Muestra las dos formas con el texto de cada etiqueta y su
+alcance, que salen de `map-core` (los mismos de la web), más el «!» del aviso. Se traduce al cambiar el idioma. Los filtros
+en sí siguen pendientes.
+
+**Sin señal.** Los pines se agregan con `style.load` y no esperan a `load`. Si los mosaicos fallan, igual aparecen sobre el
+fondo. Si la consulta de lugares falla, queda un aviso fijo: «No se pudieron cargar los lugares…».
+
+**Contraste, medido sobre el estilo real.** El test lee cada color de relleno y de fondo del estilo D8 (18 superficies) y
+exige al menos 3:1 para cada pin y para los grupos, y al menos 4,5:1 para el blanco sobre cada uno.
+
+| Color | Mínimo contra el mapa | Blanco encima |
+|---|---|---|
+| Verde 100% | 4,52:1 | 6,47:1 |
+| Ámbar opciones | 3,24:1 | 4,64:1 |
+| Rojo aviso | 4,59:1 | 6,57:1 |
+| Grupo | 4,46:1 | 6,39:1 |
+
+En todos los casos el mínimo es contra `#c6dcdc`.
+
+**Tests.**
+- `frontend_app_pins.test.js` (7): pin por etiqueta y aviso, formas y colores, propiedades mínimas de cada punto, capas y
+  orden, tamaño y toque, el más cercano dentro de 22 px, contraste.
+- `frontend_app_shell`: leyenda ES/EN en los dos lugares, ficha y sus cierres, aviso de error, orden de scripts, una sola
+  lectura de red.
+- `frontend_mobile`: Atrás cierra primero la ficha.
+- Resultado: 216 tests de frontend y 1492 de Python.
+
+**Chrome (escritorio, mosaicos bloqueados por CORS en `http://localhost`).**
+- La web sigue con sus 378 pines.
+- En la app aparecen los grupos y los pines sobre el fondo.
+- Un clic real a pocos píxeles de un pin «100» abre su ficha con el foco en el nombre; un clic en el mapa vacío no abre
+  nada.
+- Un clic en un grupo de 10 acerca el mapa y lo separa.
+- La leyenda se ve en Filtros y en Más.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

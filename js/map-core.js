@@ -2,7 +2,7 @@
    CeliacMap — js/map-core.js
    What the web map (js/map.js, Leaflet) and the app map share: labels and
    the safety rule, the scope and warning texts, name search, the filters
-   and the place details. No map library, no device position, no storage
+   and the place details, and the places query. No map library, no device position, no storage
    and no network; from the page it only reads the <html lang> attribute.
    ===================================================================== */
 (function (root) {
@@ -13,6 +13,12 @@
   }
 
   function tr(es, en) { return lang() === "en" ? en : es; }
+
+  // The one read both maps make: approved places, only public columns (PLACES-PUBLIC-COLUMNS grant).
+  var PLACES_QUERY =
+    "/rest/v1/places?select=id,name,lat,lng,category,city,safety_level,address,source," +
+    "phone,website,opening_hours,social_url,community_warning_at" +
+    "&status=eq.approved&order=name.asc,id.asc";
 
   /* --------------------------- i18n labels -------------------------- */
   var LABELS = {
@@ -409,6 +415,7 @@
   }
 
   root.CeliacMapCore = {
+    PLACES_QUERY: PLACES_QUERY,
     LABELS: LABELS,
     lang: lang,
     tr: tr,

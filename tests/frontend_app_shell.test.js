@@ -14,6 +14,8 @@ const shellSource = await Deno.readTextFile("js/app-shell.js");
 const mapSource = await Deno.readTextFile("js/app-map.js");
 const styleSource = await Deno.readTextFile("js/app-map-style.js");
 const mainSource = await Deno.readTextFile("js/main.js");
+const coreSource = await Deno.readTextFile("js/map-core.js");
+const pinsSource = await Deno.readTextFile("js/app-pins.js");
 
 function emulateFocus(window, document) {
   window.HTMLElement.prototype.focus = function () { document.focused = this; };
@@ -26,10 +28,12 @@ function loadShell() {
   emulateFocus(window, document);
   const timers = [];
   const context = {
-    window: {}, document,
+    document,
     setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
     clearTimeout: () => {},
   };
+  context.window = context;
+  vm.runInNewContext(coreSource, context);
   vm.runInNewContext(shellSource, context);
   const $ = (id) => document.getElementById(id);
   const selected = () => [...document.querySelectorAll("[role='tab']")]
@@ -39,8 +43,14 @@ function loadShell() {
     event.key = k;
     el.dispatchEvent(event);
   };
-  return { document, $, selected, key, timers };
+  const emit = (name, detail) => document.dispatchEvent(new window.CustomEvent(name, { detail }));
+  return { window, document, $, selected, key, timers, emit };
 }
+
+const PLACE = {
+  id: "p1", name: "Panadería <Sol>", category: "cafe", city: "Fray Bentos", safety_level: "gluten_free_100",
+  lat: -33.12, lng: -58.3,
+};
 
 Deno.test("app.html is a noindex page with a full-screen map, three floating buttons and four tabs in order", () => {
   const { document } = parseHTML(html);
@@ -206,10 +216,94 @@ Deno.test("an open panel never covers the map attribution (it sits above it, as 
   assert.ok(clearance >= 40, "the attribution line is about 24 px tall plus its margin");
 });
 
-Deno.test("the app's modules read no location, store nothing and call no API", () => {
-  for (const [name, source] of [["app-shell.js", shellSource], ["app-map.js", mapSource], ["app-map-style.js", styleSource]]) {
+Deno.test("the app's modules read no location and store nothing; only app-map.js reads the approved places", () => {
+  const sources = [["app-shell.js", shellSource], ["app-map.js", mapSource], ["app-map-style.js", styleSource],
+    ["app-pins.js", pinsSource]];
+  for (const [name, source] of sources) {
     assert.ok(!/geolocation|getCurrentPosition|watchPosition/.test(source), `${name} touches location`);
     assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie/.test(source), `${name} stores something`);
-    assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|supabase/i.test(source), `${name} calls the network`);
+    assert.ok(!/XMLHttpRequest|sendBeacon/.test(source), `${name} calls the network`);
+    if (name !== "app-map.js") assert.ok(!/fetch\(|supabase/i.test(source), `${name} calls the network`);
   }
+  assert.equal((mapSource.match(/fetch\(/g) || []).length, 1, "one read");
+  assert.ok(mapSource.includes("core.PLACES_QUERY"), "the same public columns as the web map");
+  assert.ok(mapSource.includes("cfg.SUPABASE_ANON_KEY") && !/service_role/i.test(mapSource));
+});
+
+Deno.test("app.html loads the public config and map-core before the shell and the map", () => {
+  const { document } = parseHTML(html);
+  const scripts = [...document.querySelectorAll("script[src]")].map((n) => n.getAttribute("src"));
+  assert.deepEqual(scripts, ["js/main.js", "js/config.js", "js/map-core.js", "js/app-shell.js", "js/app-map.js"]);
+});
+
+Deno.test("the legend shows both shapes with their scope in Filtros and in «Cómo leer las etiquetas», in ES and EN", () => {
+  const { document, $, emit } = loadShell();
+  const legends = [...document.querySelectorAll("[data-app-legend]")];
+  assert.equal(legends.length, 2);
+  assert.ok(Boolean($("app-filters").querySelector("[data-app-legend]")));
+  assert.ok(Boolean($("app-panel-more").querySelector("[data-app-legend]")));
+  for (const legend of legends) {
+    const text = legend.textContent;
+    const square = legend.querySelector(".app-pin--dedicated");
+    assert.ok(Boolean(square) && square.textContent === "100");
+    assert.ok(Boolean(legend.querySelector(".app-pin--options:not(.app-pin--warning)")));
+    assert.ok(text.includes("Espacio 100% sin gluten") && text.includes("Tiene opciones sin gluten"));
+    assert.ok(text.includes("Según lo que declara el local. CeliacMap no inspecciona ni certifica."));
+    assert.ok(text.includes("Según el local o sus clientes. CeliacMap no inspecciona ni certifica."));
+    assert.ok(text.includes("Reportado por la comunidad"));
+  }
+  document.documentElement.setAttribute("lang", "en");
+  emit("celiacmap:lang", "en");
+  assert.ok(legends[0].textContent.includes("100% gluten-free venue"));
+  assert.ok(legends[1].textContent.includes("As stated by the venue. CeliacMap does not inspect or certify."));
+});
+
+Deno.test("a tapped pin opens a short card: name, category, city, label with its shape and scope; text is escaped", () => {
+  const { $, emit, document } = loadShell();
+  emit("celiacmap:app-open-place", PLACE);
+  assert.equal($("app-place").hidden, false);
+  assert.equal($("app-place-name").textContent, "Panadería <Sol>");
+  const text = $("app-place-body").textContent;
+  assert.ok(text.includes("Café · Fray Bentos"));
+  assert.ok(text.includes("Espacio 100% sin gluten"));
+  assert.ok(text.includes("CeliacMap no inspecciona ni certifica"));
+  assert.ok(Boolean($("app-place-body").querySelector(".app-pin--dedicated")));
+  assert.ok(document.activeElement === $("app-place-name"));
+
+  emit("celiacmap:app-open-place", { ...PLACE, city: "<b>x</b>", safety_level: "celiac_friendly",
+    community_warning_at: new Date().toISOString() });
+  assert.ok(!$("app-place-body").querySelector("b"), "the city is escaped");
+  assert.ok($("app-place-body").textContent.includes("Tiene opciones sin gluten"));
+  assert.ok(Boolean($("app-place-body").querySelector(".app-pin--options.app-pin--warning")));
+  assert.ok(Boolean($("app-place-body").querySelector(".pp-warning")));
+});
+
+Deno.test("the card closes with its button, a map tap outside a pin, «Mi ubicación», Filtros and another tab", () => {
+  const { $, emit } = loadShell();
+  const open = () => { emit("celiacmap:app-open-place", PLACE); assert.equal($("app-place").hidden, false); };
+  open(); $("app-place-close").click(); assert.equal($("app-place").hidden, true, "close button");
+  open(); emit("celiacmap:app-close-place"); assert.equal($("app-place").hidden, true, "map tap outside");
+  open(); $("app-fab-locate").click(); assert.equal($("app-place").hidden, true, "«Mi ubicación»");
+  open(); $("app-fab-filters").click(); assert.equal($("app-place").hidden, true, "Filtros");
+  assert.equal($("app-filters").hidden, false);
+  emit("celiacmap:app-open-place", PLACE);
+  assert.equal($("app-filters").hidden, true, "opening a place closes the filters");
+  $("app-tab-list").click(); assert.equal($("app-place").hidden, true, "another tab");
+});
+
+Deno.test("if the places cannot be loaded, a notice stays on screen", () => {
+  const { $, emit, timers } = loadShell();
+  const before = timers.length;
+  emit("celiacmap:app-places-error");
+  assert.equal($("app-status").hidden, false);
+  assert.equal($("app-status").querySelector('[data-app-msg="places-error"]').hidden, false);
+  assert.equal($("app-status").querySelector('[data-app-msg="locate"]').hidden, true);
+  assert.equal(timers.length, before, "no timer hides it");
+});
+
+Deno.test("the card and the panels never cover the map attribution", () => {
+  const css = Deno.readTextFileSync("css/app.css");
+  const { document } = parseHTML(html);
+  for (const id of ["app-filters", "app-place"]) assert.ok(document.getElementById(id).classList.contains("app-sheet"), id);
+  assert.ok(/\.app-sheet \{[^}]*bottom: var\(--app-attribution-clearance\);/.test(css));
 });
