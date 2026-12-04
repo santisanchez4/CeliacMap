@@ -170,10 +170,11 @@ function loadNativeOnApp() {
     minimizeApp: () => { calls.minimize += 1; },
   };
   const timers = { setTimeout: () => 0, clearTimeout: () => {} };
-  const shell = { document, ...timers };
+  const shell = { document, CustomEvent: page.CustomEvent, ...timers };
   shell.window = shell;
   vm.runInNewContext(coreSource, shell);
   vm.runInNewContext(appShellSource, shell);
+  vm.runInNewContext(appSheetSource, shell);
   vm.runInNewContext(nativeSource, { window: { Capacitor: { Plugins: { App: app } } }, document });
   const openPlace = () => document.dispatchEvent(new page.CustomEvent("celiacmap:app-open-place",
     { detail: { id: "p1", name: "Lugar", safety_level: "gluten_free_100", city: "Montevideo" } }));
@@ -182,6 +183,7 @@ function loadNativeOnApp() {
 
 const appShellSource = await Deno.readTextFile("js/app-shell.js");
 const coreSource = await Deno.readTextFile("js/map-core.js");
+const appSheetSource = await Deno.readTextFile("js/app-sheet.js");
 
 Deno.test("Back in app.html closes the place card, the filters, then the keyboard, returns to Map, then leaves", () => {
   const { document, calls, back, openPlace } = loadNativeOnApp();

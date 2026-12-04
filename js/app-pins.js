@@ -1,12 +1,16 @@
 /* =====================================================================
    CeliacMap — app-pins.js (app.html, ADR-013 D6)
    The places on the app map: which pin each place gets, the map layers
-   that draw them (a symbol layer, not DOM markers), their order, and the
-   44 px touch target. Pure: no DOM, no network, no location.
+   that draw them (a symbol layer, not DOM markers), their order, the
+   44 px touch target, and the places that share one spot (a stack: one
+   pin on top with a mark, and a list on tap). Pure: no DOM, no network,
+   no location.
    ===================================================================== */
 
 export const SOURCE_ID = "places";
-export const LAYER_IDS = { clusters: "places-clusters", clusterCount: "places-cluster-count", pins: "places-pins" };
+export const LAYER_IDS = {
+  clusters: "places-clusters", clusterCount: "places-cluster-count", pins: "places-pins", stackMark: "places-stack-mark"
+};
 // A6: the user-location dot goes below every CeliacMap layer, so it never hides a pin or a group's number.
 export const USER_LOCATION_BEFORE = LAYER_IDS.clusters;
 
@@ -15,6 +19,9 @@ export const TOUCH_PX = 44;
 // 11 (the spike) stacked pins in central Montevideo on the A03; 14 keeps groups until street level.
 export const CLUSTER_MAX_ZOOM = 14;
 export const CLUSTER_RADIUS = 40;
+// At the maximum zoom (18) a 28 px pin covers about 14 m: closer places stay on top of each other.
+export const STACK_METERS = 14;
+export const STACK_BADGE = "stack-badge";
 
 export const COLORS = {
   dedicated: "#176b4d",
@@ -22,7 +29,8 @@ export const COLORS = {
   warning: "#b42318",
   cluster: "#2d6a4f",
   edge: "#fffdf9",
-  glyph: "#ffffff"
+  glyph: "#ffffff",
+  stackText: "#26352b"
 };
 
 // Shape follows the label (square = 100%, circle = options); colour only reinforces it.
@@ -38,16 +46,46 @@ export function pinKind(place, core) {
   return core.hasWarning(place) ? group + "-warning" : group;
 }
 
+export function metersBetween(a, b) {
+  const dy = (a[1] - b[1]) * 111320;
+  const dx = (a[0] - b[0]) * 111320 * Math.cos((a[1] * Math.PI) / 180);
+  return Math.hypot(dx, dy);
+}
+
+// Places closer than STACK_METERS form a stack; the first of each (in the given order) is drawn on top and carries
+// `stack` = how many places share that point, so the map can mark it.
+function markStacks(features) {
+  const group = features.map((_, i) => i);
+  const root = (i) => (group[i] === i ? i : (group[i] = root(group[i])));
+  for (let i = 0; i < features.length; i++) {
+    for (let j = i + 1; j < features.length; j++) {
+      if (metersBetween(features[i].geometry.coordinates, features[j].geometry.coordinates) < STACK_METERS) {
+        group[root(j)] = root(i);
+      }
+    }
+  }
+  const members = new Map();
+  features.forEach((_, i) => {
+    const r = root(i);
+    if (!members.has(r)) members.set(r, []);
+    members.get(r).push(i);
+  });
+  for (const list of members.values()) {
+    if (list.length > 1) features[Math.min(...list)].properties.stack = list.length;
+  }
+  return features;
+}
+
 export function placeFeatures(places, core) {
   return {
     type: "FeatureCollection",
-    features: places
+    features: markStacks(places
       .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng))
       .map((p) => ({
         type: "Feature",
         geometry: { type: "Point", coordinates: [p.lng, p.lat] },
         properties: { id: p.id, pin: pinKind(p, core) }
-      }))
+      })))
   };
 }
 
@@ -83,8 +121,24 @@ export function pinLayers() {
         "icon-image": ["get", "pin"],
         "icon-allow-overlap": true,
         "icon-ignore-placement": false,
-        "symbol-sort-key": ["match", ["get", "pin"], "options", 0, "dedicated", 1, 2]
+        "symbol-sort-key": ["+", ["match", ["get", "pin"], "options", 0, "dedicated", 1, 2], ["case", ["has", "stack"], 10, 0]]
       }
+    },
+    {
+      // The small mark on the top pin of a stack: how many places share that point.
+      id: LAYER_IDS.stackMark, type: "symbol", source: SOURCE_ID,
+      filter: ["all", ["!", ["has", "point_count"]], ["has", "stack"]],
+      layout: {
+        "icon-image": STACK_BADGE,
+        "icon-offset": [12, -12],
+        "icon-allow-overlap": true,
+        "text-field": ["to-string", ["get", "stack"]],
+        "text-font": ["Noto Sans Medium"],
+        "text-size": 11,
+        "text-offset": [1.09, -1.09],
+        "text-allow-overlap": true
+      },
+      paint: { "text-color": COLORS.stackText }
     }
   ];
 }
@@ -106,6 +160,32 @@ export function nearestHit(features, point, project) {
     }
   }
   return best;
+}
+
+// What a tap means. A group zooms in; one pin opens its place; several pins under the finger open the list «N lugares
+// en este punto» when the map cannot zoom further or when they are in the same spot (closer than STACK_METERS).
+export function tapTarget(features, point, project, atMaxZoom) {
+  const seen = new Set();
+  const unique = features.filter((f) => {
+    const key = f.properties.cluster_id != null ? "c" + f.properties.cluster_id : "p" + f.properties.id;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const hit = nearestHit(unique, point, project);
+  if (!hit) return null;
+  if (hit.properties.cluster_id != null) return { kind: "cluster", feature: hit };
+  const half = TOUCH_PX / 2;
+  const pins = unique.filter((f) => {
+    if (f.properties.cluster_id != null) return false;
+    const at = project(f.geometry.coordinates);
+    return Math.abs(at.x - point.x) <= half && Math.abs(at.y - point.y) <= half;
+  });
+  const together = atMaxZoom
+    ? pins
+    : pins.filter((f) => metersBetween(f.geometry.coordinates, hit.geometry.coordinates) < STACK_METERS);
+  if (together.length > 1) return { kind: "stack", ids: together.map((f) => f.properties.id) };
+  return { kind: "place", id: hit.properties.id };
 }
 
 export function touchBox(point) {

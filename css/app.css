@@ -326,3 +326,193 @@ body.app {
   gap: 10px;
   margin-top: 10px;
 }
+
+/* ----------------------------- Place sheet ------------------------- */
+/* Three heights (ADR-013 §4.3): peek (name + label), half and full. The body scrolls; the attribution stays visible
+   below the sheet (it never goes under it). */
+.app-place {
+  display: flex;
+  flex-direction: column;
+  max-height: none;
+  overflow: hidden;
+  padding: 0 20px 12px;
+  transition: height 0.2s ease;
+}
+
+.app-place[data-height="peek"] { height: 172px; }
+.app-place[data-height="half"] { height: 54%; }
+.app-place[data-height="full"] {
+  height: calc(100% - var(--app-attribution-clearance) - 16px - env(safe-area-inset-top));
+}
+
+.app-sheet-handle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 28px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.app-sheet-handle::before {
+  content: "";
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.app-place .app-sheet-head { flex: none; margin-bottom: 4px; }
+
+.app-place-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.app-place-distance,
+.app-place-address {
+  margin-top: 8px;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+}
+
+.app-place-distance { font-weight: 600; }
+
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.app-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--green-deep);
+  border-radius: 999px;
+  color: var(--green-deep);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.app-action--primary {
+  background: var(--green-deep);
+  color: var(--color-surface);
+}
+
+.app-place .pp-fields { margin-top: 14px; }
+
+.app-community {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.app-community h3 {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  color: var(--color-text);
+}
+
+.app-votes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.app-votes .pp-vote { min-height: 44px; }
+
+.app-opinion {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--green-soft);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.9375rem;
+}
+
+.app-opinion footer {
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.app-report {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--green-deep);
+  font-weight: 600;
+}
+
+/* --------------------------- Lists of places ----------------------- */
+.app-list-count {
+  margin-top: 4px;
+  color: var(--color-text-muted);
+}
+
+.app-list,
+.app-stack-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.app-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+}
+
+.app-list-text {
+  display: grid;
+  gap: 2px;
+}
+
+.app-list-label,
+.app-list-meta,
+.app-list-distance {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.app-list-distance { color: var(--color-text); font-weight: 600; }
+
+/* The legend's «several places at the same spot»: the small number on the top pin, as on the map. */
+.app-pin--stacked { position: relative; }
+.app-pin--stacked::after {
+  content: "2";
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #26352b;
+  border-radius: 50%;
+  background: #fffdf9;
+  color: #26352b;
+  font-size: 0.625rem;
+}
