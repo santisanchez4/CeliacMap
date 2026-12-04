@@ -1,0 +1,3 @@
+# CLAUDE.md is loaded into every Claude Code session and has a character budget (tests/test_claude_md_size.py).
+# Keep it LF on every checkout, so the size on disk is the same on Windows and on CI.
+CLAUDE.md text eol=lf

@@ -287,6 +287,7 @@ serif display headings over a clean sans body, and generous spacing.
 │   ├── map-core.js             # shared by the web and app maps: labels, search, filters, place details
 │   ├── map.js                  # Leaflet + Supabase data + explorer + place panel
 │   ├── app-shell.js            # app.html: tab bar (Mapa · Lista · Sugerir · Más) + floating buttons
+│   ├── app-sheet.js            # app.html: place sheet (3 heights), «N lugares en este punto», Lista tab, legend
 │   ├── app-map.js              # app.html: MapLibre over the PMTiles of Uruguay (R2)
 │   ├── app-map-style.js        # app.html: base map style (2D, map icons only at block zoom)
 │   ├── app-pins.js             # app.html: pins by label shape, groups, layer order, 44 px touch

@@ -69,6 +69,9 @@ Deno.test("the short address keeps street, number and city, without postcode, de
     city: "Buenos Aires" }), "Montevideo 1601, Buenos Aires", "a street called like a city stays");
   assert.equal(core.shortAddress({ address: "Montevideo, Uruguay", city: "Montevideo" }), "Montevideo");
   assert.equal(core.shortAddress({ address: null, city: "Salto" }), "Salto");
+  assert.equal(core.shortAddress({ address: "QJF7+G82, 33000 Treinta y Tres, Uruguay", city: "Treinta y Tres" }),
+    "Treinta y Tres", "a plus code is not a street (seen on the Galaxy A03)");
+  assert.equal(core.shortAddress({ address: "8XJ4+2W Rivera, Uruguay", city: "Rivera" }), "Rivera");
   assert.equal(core.directionsUrl(PLACE), "https://www.google.com/maps/dir/?api=1&destination=-34.9%2C-56.15");
   assert.ok(core.PLACES_QUERY.includes(",vote_count"), "the sheet shows the community votes");
 });
@@ -177,9 +180,11 @@ Deno.test("the sheet has three heights: the handle switches half and full, a dra
   };
   drag(-120);
   assert.equal(sheet.getAttribute("data-height"), "full", "drag up");
+  $("app-place-body").scrollTop = 400;
   drag(120);
   drag(120);
   assert.equal(sheet.getAttribute("data-height"), "peek");
+  assert.equal($("app-place-body").scrollTop, 0, "peek shows the name and the label, not the middle of the card");
   drag(20);
   assert.equal(sheet.hidden, false, "a short drag does nothing");
   drag(120);

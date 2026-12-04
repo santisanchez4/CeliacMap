@@ -230,6 +230,7 @@
   /* --------------------------- Open and close -------------------------- */
   function setHeight(height) {
     sheet.setAttribute("data-height", height);
+    if (height === "peek") body.scrollTop = 0;
     if (handle) {
       handle.setAttribute("aria-expanded", height === "full" ? "true" : "false");
     }

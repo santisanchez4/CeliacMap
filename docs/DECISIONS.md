@@ -5968,6 +5968,93 @@ dirección, ciudad, `source`, `external_id`, `status`).
 - La decisión es del responsable. Si son duplicados, se corrigen con `CORRECCIÓN MANUAL: duplicado de…`, nunca con
   `DELETE`. Esta rama no toca datos.
 
+### A5: ficha en hoja inferior, «N lugares en este punto» y pestaña Lista (2026-12-03)
+
+**Qué.** Tarea A5 del [plan de la app](plans/PLAN-app-tiendas.md) (ADR-013 §4.3). Solo cambian `app.html` y sus módulos.
+La web suma `vote_count` a la consulta pública de lugares; la columna ya estaba en el grant público. Antes de arrancar,
+el responsable revisó celiacmap.org después del deploy de A4: «la web quedó perfecta», y «Cerca mío» funciona desde la web.
+
+**La ficha** (`js/app-sheet.js`):
+- **Tres alturas.** Asomada muestra nombre y etiqueta; media es la altura con la que abre; completa llega hasta arriba
+  dejando ver la atribución.
+  - Se cambia tocando la manija o arrastrándola.
+  - Arrastrar hacia abajo desde asomada la cierra.
+- **Cierres.** También la cierran la X, Escape, Atrás (Android), un toque en el mapa fuera de un pin, «Mi ubicación»,
+  Filtros y cambiar de pestaña.
+- **El pin tocado queda por encima de la ficha.** Si estaba en la mitad de abajo del mapa, el mapa lo sube.
+- **Contenido v1:**
+  - nombre, etiqueta con su forma y su alcance, y aviso de la comunidad;
+  - dirección corta (`shortAddress`): calle y número + ciudad, sin código postal, departamento ni país, sin la ciudad
+    repetida y sin Plus Code;
+  - «Cómo llegar» y «Ver en Google Maps» (URLs de Maps, sin clave y sin `place_id`);
+  - Instagram / sitio web, teléfono y horarios;
+  - votos (el botón y `ranking.js` de la web);
+  - las 3 opiniones publicadas más recientes, de la vista `community_opinions`, siempre como texto. Una respuesta tardía no
+    cae en otro lugar;
+  - «Reportar o recomendar».
+
+**Decidido por el responsable (2026-12-03):**
+- **Fuente propia.** La app muestra teléfono, horarios, sitio web e Instagram cuando la fila publicada los tiene. La
+  garantía de fuente propia la dan los datos: ADR-012 T10b/T12 vacía los campos sin fuente propia antes de publicar
+  Uruguay. No se agrega una señal pública por campo.
+- **Voto en la app.** Usa el mismo token anónimo y la misma lista de votados que la web, guardados en `localStorage` del
+  teléfono. No guarda datos personales ni ubicación.
+- **«Reportar o recomendar»** abre `celiacmap.org/#report-form` en el navegador hasta A8, que trae el formulario a la app.
+
+**Distancia.** La distancia en línea recta (`geo.formatDistance`) aparece en la ficha y en la Lista solo mientras A6 pase
+una posición en memoria con `celiacmap:app-position`. Con `null` desaparece. A5 no lee la ubicación.
+
+**Pines en el mismo punto.** Los lugares a menos de 14 m forman un grupo (`markStacks`).
+- El primero lleva `stack = n` y se dibuja arriba.
+- La capa `places-stack-mark` le pone un círculo chico con el número.
+- `tapTarget` decide qué hace cada toque:
+  - un grupo con número acerca el mapa;
+  - un solo pin abre su ficha;
+  - varios pines a menos de 14 m del más cercano, o con el zoom al máximo varios bajo el dedo, abren «N lugares en este
+    punto» con la forma de cada etiqueta. Tocar uno abre su ficha.
+- La leyenda suma «Varios lugares en el mismo punto».
+
+**Lista.** Muestra los lugares que entran en la vista del mapa (`celiacmap:app-visible`, en cada `moveend`).
+- Sin posición, van ordenados por nombre, como la web los carga.
+- Con posición, van del más cercano al más lejano, con empate por nombre, como «Cerca mío» de la web (`geo.nearest`).
+- Tocar uno vuelve al Mapa, lo acerca a zoom 15 como mínimo y abre su ficha.
+
+**Tests.**
+- `frontend_app_sheet.test.js` (12): dirección corta (también una calle llamada «Montevideo» en Buenos Aires, y un Plus
+  Code), contenido, contacto solo si existe, texto escapado, opiniones, alturas, cierres, lista del punto, Lista,
+  distancia, leyenda ES/EN, voto ya hecho, atribución.
+- `frontend_app_pins`: pines a 0 m y a 12 m, la marca en el de arriba, orden de 4 capas, y el toque con y sin zoom máximo.
+- `frontend_app_shell`: dos lecturas de red y solo esas (lugares, y opiniones de la vista pública), y el orden de scripts.
+- Resultado: 228 tests de frontend y 1493 de Python.
+
+**Galaxy A03 [REAL], 2026-12-03** (capturas en `db/checks/app-place-sheet/`). Respaldo del APK de A4: MD5
+`21ab5e63d325bf9251e4b1134b8dcafe`. Todo se probó con toques reales (`adb input`):
+- **Ficha a media altura.** Probada con «Celiacos "33"» (100%, con teléfono, horarios e Instagram), «Bicoque Gluten free»
+  y «LUMIRO SIN GLUTEN» (opciones). Al tocar Lumiro, el mapa subió su pin por encima de la ficha.
+- **Completa.** Se ve la comunidad: «Todavía sin votos», «Votar», «Todavía no hay opiniones publicadas» (la consulta
+  respondió) y «Reportar o recomendar». La atribución queda visible en las tres alturas.
+- **Desde la Lista.** Tocar «Bicoque» vuelve al Mapa en Pocitos, con el pin arriba y la marca «2».
+- **Lista del punto.** Cerrar la ficha y tocar el pin abre «2 lugares en este punto» (Bicoque Gluten free, Local
+  Celíacos). Tocar el segundo abre su ficha.
+- **Lista:** «218 lugares en esta zona del mapa» con Uruguay entero, cada uno con su forma y su etiqueta.
+- **Cierres.** Atrás cierra la ficha y la app sigue abierta. Un toque fuera de un pin y arrastrar desde asomada también
+  la cierran.
+- **Encontrado y corregido en el APK -2:**
+  - una dirección sin calle mostraba su Plus Code («QJF7+G82, Treinta y Tres»);
+  - asomada conservaba el scroll y mostraba los botones en vez de nombre y etiqueta.
+- **Visto, anotado en A10:** al abrir la app con la pantalla apagada, Uruguay quedó corrido hacia el sur. Abierta con la
+  pantalla prendida entra entero.
+
+**Duplicados.** Bicoque y Local Celíacos (Guayaquí 3270, 0 m) se ven como una lista de dos. Esta rama no toca datos; los
+revisa el responsable.
+
+**CLAUDE.md y CRLF.** Con `core.autocrlf` en Windows, CLAUDE.md medía 50.052 caracteres en disco y 49.552 en CI. El test
+de tamaño cuenta lo que hay en disco, que es lo que carga Claude Code.
+- Se eligió `.gitattributes` con `CLAUDE.md text eol=lf`, y no normalizar en el test. Así el archivo es LF en todos los
+  equipos y el test sigue midiendo lo que realmente se carga.
+- Normalizar en el test habría dado verde mientras en Windows se cargaban 500 caracteres de más.
+- Un test nuevo exige esa línea en `.gitattributes`.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

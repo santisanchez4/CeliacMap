@@ -117,7 +117,7 @@ Deno.test("places closer than 14 m form a stack: the first carries how many shar
   const data = placeFeatures([
     { ...base, id: "a", lat: -34.9, lng: -56.2 },
     { ...base, id: "b", lat: -34.9, lng: -56.2 },                 // same point (0 m)
-    { ...base, id: "c", lat: -34.9001, lng: -56.2 },              // 11 m from a
+    { ...base, id: "c", lat: -34.90011, lng: -56.2 },             // 12 m from a
     { ...base, id: "d", lat: -34.9010, lng: -56.2 },              // 111 m: alone
     { ...base, id: "e", lat: -33.0, lng: -58.0 },
     { ...base, id: "f", lat: -33.0, lng: -58.0001 },              // 9 m from e

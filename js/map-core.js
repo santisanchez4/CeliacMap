@@ -346,10 +346,12 @@
   }
 
   // "Street and number, city": the first part of the stored address plus the city, without postcode, department,
-  // province or country, and without the city twice.
+  // province or country, and without the city twice. A Google plus code ("QJF7+G82") is not a street: it is dropped.
+  var PLUS_CODE = /^[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{0,3}\s*/i;
+
   function shortAddress(p) {
     var city = String(p.city || "").trim();
-    var street = String(p.address || "").split(",")[0].trim();
+    var street = String(p.address || "").split(",")[0].trim().replace(PLUS_CODE, "").trim();
     if (!street || normalize(street) === normalize(city)) return city;
     return city ? street + ", " + city : street;
   }
