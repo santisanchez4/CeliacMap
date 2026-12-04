@@ -63,7 +63,22 @@ GitHub Pages no sirve: tiene un tope de 100 MB por archivo y el extracto no se d
 | MapTiler / Stadia | Desde ~USD 20–30/mes al pasar el plan gratuito | Sin infraestructura | Costo por uso; el estilo es de ellos |
 
 **Recomendación:** R2. Los límites del plan gratuito se revalidan al crear la cuenta.
-- **Contenido:** el extracto **UY z15** (201 MB) para la v1; UY + AR z15 cuando entre Argentina.
+- **Contenido:** el extracto **UY + AR z15** (2,32 GB) desde la v1, porque la app muestra los dos países (decisión del
+  responsable, 2026-12-04). El de **UY z15** (201 MB, publicado en A1) queda mientras alguna versión de la app lo use.
+- **z14 o z15 para UY + AR (propuesta del 2026-12-04).** Los dos recortes ya existen en la PC, del build de Protomaps del
+  2026-11-28 (el mismo del archivo de Uruguay publicado), con el área `-73.6,-55.1,-53.0,-21.7`:
+
+  | | UY + AR z14 | UY + AR z15 |
+  |---|---|---|
+  | Tamaño | 1,13 GB (2.509.973 mosaicos) | 2,32 GB (10.036.485 mosaicos) |
+  | R2, almacenamiento | 0 USD: 11 % de los 10 GB gratuitos | 0 USD: 23 % (25 % mientras conviva con el de UY) |
+  | R2, lecturas | Iguales hasta zoom 14. Más cerca se estiran los mosaicos de z14, sin pedidos nuevos | Iguales hasta zoom 14. Más cerca pide los de z15: unos pocos más por vista, lejos de los 10 M |
+  | Carga | Casi igual: PMTiles lee el encabezado, el directorio raíz (1,3 KB) y solo los mosaicos de la vista | La medida: el primer mapa útil de la prueba se midió con este archivo, 2,69 s en el A03 con Fast 4G simulada y 2,58 s con Wi-Fi ([informe §6](../../db/checks/2026-11-29-spike-maplibre.md)); directorio raíz de 4 KB |
+  | Detalle a nivel cuadra | Uruguay **pierde** el nivel z15 que tiene hoy | Igual que hoy en Uruguay, y lo mismo en Buenos Aires y el resto de Argentina |
+  | Subida | 1,13 GB | 2,32 GB, unas 440 partes de 5 MiB con rclone; a 20 Mbps de subida, unos 15 minutos |
+
+  **Recomendado: z15.** Cuesta lo mismo (0 USD), su tiempo de carga ya está medido en el teléfono real y no le quita
+  detalle a Uruguay. El costo es solo el archivo más grande en cada actualización (cada 3–6 meses). Tarea A1b.
 - **Configuración:**
   - CORS limitado a `https://localhost` (la app de Capacitor) y `https://celiacmap.org`;
   - `Cache-Control` largo y un nombre versionado por fecha del build (`uy-20261128.pmtiles`);
@@ -266,16 +281,24 @@ También cambian:
 4. **«Cerca mío»** → §5.2, si se aprueba.
 5. **Snapshot de lugares** → §6.
 
-## 8. Publicación por país (opción del §12 del plan de ADR-012)
+## 8. Países y publicación (revisado el 2026-12-04)
 
-- **Uruguay:** la app se publica cuando ADR-012 esté terminado **para los lugares de Uruguay**:
-  - T10 (ubicación propia) y T10b (contacto) en todo Uruguay;
-  - T11 (la compuerta de publicación) aplicado, con el conteo por región y el OK;
-  - la limpieza de T12 sobre las filas uruguayas.
-- **Argentina:** sigue en paralelo, con fecha límite a definir. Entra a la app sin cambiar código (lista de países en la
-  configuración) cuando su ADR-012 esté completo.
-- **Pendiente:** cambiar la condición de ADR-013 («hasta completar la Fase 4 entera») es una decisión del responsable. Este
-  plan la propone (D1).
+**Decidido por el responsable (2026-12-04):** la app muestra Uruguay y Argentina, como la web, sin filtro de países.
+Necesita el recorte UY + AR en R2 (§3, A1b) y ampliar el paneo y el encuadre inicial (A1c).
+
+**Decisión abierta del responsable (D9), antes de A11:** con Argentina visible, cuándo se publica. Datos del 2026-12-04:
+110 lugares aprobados en Uruguay y 268 en Argentina (71 %).
+- **Opción A: esperar ADR-012 también para Argentina** (T10, T10b, T11 y T12 sobre las filas argentinas).
+  - A favor: ubicación y contacto con fuente propia en los dos países. La garantía de fuente propia de la ficha (A5) vale
+    para todo lo que muestra la app, y la app en tiendas no muestra datos que hoy vienen de Google.
+  - En contra: retrasa la publicación. Argentina tiene unas 2,5 veces las filas de Uruguay.
+- **Opción B: publicar con ADR-012 completo para Uruguay**, asumiendo que los lugares argentinos siguen pendientes de
+  migración, como ya pasa en la web.
+  - A favor: publica antes, con el mismo contenido que la web.
+  - En contra: la garantía de fuente propia de la ficha vale solo para Uruguay. En Argentina, teléfono, horarios, sitio
+    web y ubicación pueden seguir viniendo de Google.
+  - Posible mitigación, sin cambio de base y como decisión aparte: hasta que Argentina termine ADR-012, la ficha de la app
+    no muestra teléfono, horarios ni sitio web de los lugares de Argentina.
 
 ## 9. Fuera de la v1
 
@@ -293,7 +316,8 @@ También cambian:
 
 | # | Decisión | Qué se decidió |
 |---|---|---|
-| D1 | Publicación por país (§8) | **Sí.** Uruguay se publica al terminar ADR-012 para los lugares de Uruguay; Argentina sigue en paralelo |
+| D1 | Publicación por país (§8) | **Sí.** Uruguay se publica al terminar ADR-012 para los lugares de Uruguay; Argentina sigue en paralelo. **Revisada el 2026-12-04:** la app muestra Uruguay y Argentina; la condición de publicación pasa a D9 |
+| D9 | Publicación con Argentina visible (§8) | **Abierta**, del responsable antes de A11: opción A o B |
 | D2 | `app.html` como página del sitio (§7.1) | **Sí**, con `<meta name="robots" content="noindex">` |
 | D3 | Dónde publicar el `.pmtiles` (§3) | **Cloudflare R2** con `mapa.celiacmap.org`. La cuenta y la alerta de facturación las crea el responsable |
 | D4 | Punto azul continuo (§5.2) | **Sí**, con las condiciones de §5.2: solo con el mapa visible, nunca sale del teléfono, no se guarda, se apaga al salir del mapa |
@@ -332,8 +356,10 @@ quedan), medido el 2026-12-03:
 | A8 | `feat/app-more` | Pestaña Más (ranking, opiniones, asistente, idioma, legales, licencias del mapa) | Tests de enlaces; ES / EN |
 | A9 | `docs/legal-app` | Política (§5.2, §3.7, §3.9, §7), términos, «Licencias y datos del mapa», ficha de datos de Play | Revisión del responsable; versión y fecha nuevas |
 | A10 | (QA) | Emulador y teléfono prestado: el §5 de la prueba MapLibre más la lista de la app. Rendimiento y memoria ya medidos en un Galaxy A03, el peor caso (informe §6, 2026-12-03); faltan 4G real, sin señal y batería sin USB. **Gestos con la app final en un teléfono real** (no se evaluaron en la prueba): pellizcar para acercar y alejar sin tirones, rotar con dos dedos con la brújula respondiendo y volviendo al norte, y tamaño de toque de los pines (se aciertan con el dedo, también con varios juntos). **Visto en A4 (Galaxy A03):** un pin en el borde derecho puede quedar debajo de los botones flotantes (decidir si el mapa reserva ese margen o los botones se achican), y un doble toque sobre un pin acerca el mapa y además abre su ficha (decidir si el primer toque espera al segundo antes de abrirla). **Visto en A5:** abierta con la pantalla apagada, Uruguay quedó corrido hacia el sur; con la pantalla prendida entra entero (decidir si se vuelve a encuadrar al primer `resize` mientras el mapa no se movió) | Informe con las marcas [EMU] / [REAL]; una fila por gesto con ✅ / ❌ |
-| A11 | (operación) | Cuenta de Play como persona física (USD 25), prueba cerrada (12 personas durante 14 días) y producción para Uruguay, después de D1 | Cada paso con el OK; nada se publica sin «dale» |
-| A12 | — | iOS (D7) y Argentina (§8): fases posteriores | — |
+| A1b | (operación) | Subir el recorte UY + AR z15 (`uy-ar-20261128.pmtiles`, 2.320.348.969 bytes, MD5 `7a40fcf3eb8de32409ef0f63f78a7c21`, ya en `spike/maplibre/data/`) a R2 con rclone y `Cache-Control: public, max-age=31536000, immutable`. El token nuevo, solo de `celiacmap-mapa`, lo crea el responsable; comandos literales, `--dry-run` y «dale» | Tamaño, `rclone hashsum MD5` (la subida es multiparte: el ETag no es el MD5), 206 con `Range`, cabecera `PMTiles`, CORS como en A1 |
+| A1c | `feat/app-uy-ar-map` | `TILES_URL` al archivo nuevo, `MAX_BOUNDS` que cubra Uruguay y Argentina y encuadre inicial como la web (Río de la Plata), con el test de Mercator ajustado. Sin filtro de países | Tests; en el A03, Buenos Aires y Mendoza con mapa de fondo y Uruguay como hoy |
+| A11 | (operación) | Cuenta de Play como persona física (USD 25), prueba cerrada (12 personas durante 14 días) y producción, después de D9 | Cada paso con el OK; nada se publica sin «dale» |
+| A12 | — | iOS (D7): fase posterior. Argentina ya se ve desde la v1 (§8) | — |
 
 **Orden:**
 1. A0;
