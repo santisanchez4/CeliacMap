@@ -317,7 +317,6 @@ Necesita el recorte UY + AR en R2 (§3, A1b) y ampliar el paneo y el encuadre in
 | # | Decisión | Qué se decidió |
 |---|---|---|
 | D1 | Publicación por país (§8) | **Sí.** Uruguay se publica al terminar ADR-012 para los lugares de Uruguay; Argentina sigue en paralelo. **Revisada el 2026-12-04:** la app muestra Uruguay y Argentina; la condición de publicación pasa a D9 |
-| D9 | Publicación con Argentina visible (§8) | **Abierta**, del responsable antes de A11: opción A o B |
 | D2 | `app.html` como página del sitio (§7.1) | **Sí**, con `<meta name="robots" content="noindex">` |
 | D3 | Dónde publicar el `.pmtiles` (§3) | **Cloudflare R2** con `mapa.celiacmap.org`. La cuenta y la alerta de facturación las crea el responsable |
 | D4 | Punto azul continuo (§5.2) | **Sí**, con las condiciones de §5.2: solo con el mapa visible, nunca sale del teléfono, no se guarda, se apaga al salir del mapa |
@@ -325,6 +324,7 @@ Necesita el recorte UY + AR en R2 (§3, A1b) y ampliar el paneo y el encuadre in
 | D6 | Pines (§4.2) | **Sí:** cuadrado verde `#176b4d` con «100» y círculo ámbar `#a4670f` con punto. El ámbar se mantiene para que las dos etiquetas se distingan claramente. Excepción a «no amber» en `CLAUDE.md`: el ámbar solo para la etiqueta «Tiene opciones sin gluten» (pines, leyenda y su chip o etiqueta, en web y app). La web ya lo usaba así. Contraste ≥ 3:1 verificado (mínimo 3,16:1) |
 | D7 | iOS | **Después de Android**; el entorno de build se decide en la Fase 5 |
 | D8 | Estilo del mapa (Q5) | **El de la prueba**: capturas `chr-cerca-mio`, `chr-buenosaires`, `chr-ciudadvieja`, `chr-montevideo` y `emu-sin-senal`. 2D, sin edificios 3D y sin inclinación por defecto, norte arriba (rotación permitida con brújula). Íconos de puntos de interés **solo con zoom alto, a nivel cuadra** (opción B). Pines de CeliacMap siempre por encima de cualquier ícono del mapa, con las formas de D6. **Antes de cerrar A4:** capturas de Montevideo, Ciudad Vieja y Fray Bentos para el responsable |
+| D9 | Publicación con Argentina visible (§8) | **Abierta**, del responsable antes de A11: opción A o B |
 
 **Contraste de los pines contra el estilo efectivo** (los colores que redefinió la prueba más los de «light» 5.7.2 que
 quedan), medido el 2026-12-03:

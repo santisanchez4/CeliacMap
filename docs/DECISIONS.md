@@ -6057,6 +6057,33 @@ de tamaño cuenta lo que hay en disco, que es lo que carga Claude Code.
 - Normalizar en el test habría dado verde mientras en Windows se cargaban 500 caracteres de más.
 - Un test nuevo exige esa línea en `.gitattributes`.
 
+### La app muestra Uruguay y Argentina; mosaicos UY + AR z15 y publicación abierta (D9) (2026-12-04)
+
+**Decidido por el responsable (2026-12-04):** la app muestra Uruguay y Argentina, como la web, sin filtro de países. Reemplaza
+la parte de D1 que hacía entrar a Argentina después, con una lista de países en la configuración. Ya hoy la app lee todos
+los lugares aprobados: en el A03 se ve el grupo de 138 en Buenos Aires sobre tierra sin mapa de fondo, porque los mosaicos
+cubren solo Uruguay.
+
+**Consecuencias:**
+- **Mosaicos (ADR-013 decisión 3, plan §3).** Se propone el recorte **UY + AR z15** (2,32 GB, 10.036.485 mosaicos) en lugar
+  de z14 (1,13 GB). Los dos ya están en `spike/maplibre/data/`, del build de Protomaps del 2026-11-28, el mismo del archivo
+  de Uruguay publicado; sus encabezados dan zoom 0–15 / 0–14 y el área `-73.6,-55.1,-53.0,-21.7`.
+  - Costo: 0 USD en los dos casos, dentro de los 10 GB gratuitos de R2 (23 % contra 11 %). Las lecturas son iguales hasta
+    zoom 14.
+  - Carga: el primer mapa útil de la prueba de MapLibre ya se midió con el archivo z15 (2,69 s en el A03 con Fast 4G
+    simulada). PMTiles lee solo el encabezado, el directorio y los mosaicos de la vista.
+  - Detalle: con z14, Uruguay perdería el nivel z15 que tiene hoy.
+  - Tareas nuevas en el plan: **A1b** (subida con un token nuevo que crea el responsable, comandos literales y «dale»;
+    MD5 `7a40fcf3eb8de32409ef0f63f78a7c21`, verificado con `rclone hashsum MD5` porque la subida multiparte no da el MD5
+    como ETag) y **A1c** (`TILES_URL`, un `MAX_BOUNDS` que cubra Argentina —hoy el paneo no pasa de −61°, así que Mendoza
+    queda afuera— y el encuadre inicial de la web).
+- **Publicación (ADR-013 decisión 9, plan §8).** Queda como **D9, decisión abierta del responsable antes de A11**. Con 110
+  lugares aprobados en Uruguay y 268 en Argentina (71 %):
+  - **A:** esperar ADR-012 también para Argentina. Todo lo que muestra la app tiene fuente propia; la publicación se atrasa.
+  - **B:** publicar con ADR-012 completo para Uruguay y los lugares argentinos pendientes de migración, como en la web. Sale
+    antes; la garantía de fuente propia de la ficha (A5) vale solo para Uruguay. Mitigación posible, como decisión aparte:
+    no mostrar teléfono, horarios ni sitio web de Argentina hasta su migración.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

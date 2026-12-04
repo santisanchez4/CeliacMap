@@ -492,5 +492,9 @@ Fase 1.
 - Argentina sigue en paralelo, con una fecha límite a definir.
 - Hoy ADR-013 dice que no se publica hasta completar la Fase 4 de ADR-012 entera. Cambiarlo es una decisión del responsable.
 
+**Revisado el 2026-12-04:** la app muestra Uruguay y Argentina, como la web. Con Argentina visible, si la publicación espera
+ADR-012 también para Argentina o sale con Uruguay migrado es la decisión abierta D9 del
+[plan de la app](PLAN-app-tiendas.md) §8, a tomar antes de A11.
+
 **También para ese plan:** el crédito «Ubicaciones: © colaboradores de OpenStreetMap (ODbL)» va junto al mapa nativo de
 Google o en una pantalla inicial, más «Acerca de» ([licencias](../legal/licencias-geocodificacion.md) §3, pendiente L5).
