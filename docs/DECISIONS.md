@@ -6042,6 +6042,8 @@ una posición en memoria con `celiacmap:app-position`. Con `null` desaparece. A5
 - **Encontrado y corregido en el APK -2:**
   - una dirección sin calle mostraba su Plus Code («QJF7+G82, Treinta y Tres»);
   - asomada conservaba el scroll y mostraba los botones en vez de nombre y etiqueta.
+  - **Verificado con el APK -2 (2026-12-04):** «Celiacos "33"» muestra «Treinta y Tres», y después de desplazar la ficha
+    hasta los horarios, bajarla a asomada vuelve a mostrar nombre y etiqueta.
 - **Visto, anotado en A10:** al abrir la app con la pantalla apagada, Uruguay quedó corrido hacia el sur. Abierta con la
   pantalla prendida entra entero.
 
