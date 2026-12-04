@@ -230,11 +230,18 @@ Deno.test("the app's modules read no location and store nothing; only app-map.js
   assert.ok(mapSource.includes("cfg.SUPABASE_ANON_KEY") && !/service_role/i.test(mapSource));
 });
 
-Deno.test("the map keeps Uruguay whole until the person moves it (the WebView settles its size late)", () => {
+Deno.test("a portrait phone opens on the whole of Uruguay: the pan limit never forces a closer zoom", () => {
   assert.ok(/const FIT = \{ padding: 32, animate: false \};/.test(mapSource));
-  assert.ok(mapSource.includes('map.on("resize", refit);') && mapSource.includes('map.once("load", refit);'));
-  assert.ok(mapSource.includes("if (event.originalEvent) moved = true;"), "a gesture stops the refit");
-  assert.ok(mapSource.includes("{ originalEvent: event.originalEvent }"), "a tap on a group counts as moving the map");
+  const mercY = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const rad = (lon) => (lon * Math.PI) / 180;
+  const [[w, s], [e, n]] = URUGUAY_BOUNDS;
+  const [[mw, ms], [me, mn]] = MAX_BOUNDS;
+  // Galaxy A03 (360 × 698 CSS px of map) and a taller 20:9 phone (360 × 780), 32 px of padding on each side.
+  for (const [width, height] of [[360, 698], [360, 780]]) {
+    const perPx = Math.max(rad(e - w) / (width - 64), (mercY(n) - mercY(s)) / (height - 64));
+    assert.ok(height * perPx <= mercY(mn) - mercY(ms), `${width}×${height}: the visible height fits the pan limit`);
+    assert.ok(width * perPx <= rad(me - mw), `${width}×${height}: the visible width fits the pan limit`);
+  }
 });
 
 Deno.test("app.html loads the public config and map-core before the shell and the map", () => {

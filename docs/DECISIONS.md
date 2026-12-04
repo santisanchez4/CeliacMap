@@ -5882,11 +5882,16 @@ La ficha completa, con contacto y «Cómo llegar», es A5.
 alcance, que salen de `map-core` (los mismos de la web), más el «!» del aviso. Se traduce al cambiar el idioma. Los filtros
 en sí siguen pendientes.
 
-**Uruguay entero al abrir.** La app encuadra Uruguay con un margen de 32 px, para que los grupos del borde entren
-enteros. Vuelve a encuadrar cada vez que el WebView cambia de tamaño, hasta que la persona mueve el mapa: un gesto o tocar
-un grupo cuentan como mover. En el A03 el WebView termina de acomodar su tamaño después de crear el mapa, y el encuadre
-inicial quedaba más cerca de lo debido, con los grupos del litoral cortados en el borde. Ya pasaba en A3, pero sin pines
-no se notaba.
+**Uruguay entero al abrir.** En el A03 los grupos del litoral quedaban cortados en el borde izquierdo (ya pasaba en A3,
+pero sin pines no se notaba). La causa era el límite de paneo `MAX_BOUNDS`. En un teléfono vertical, Uruguay entero ocupa
+todo el ancho y la vista muestra unos 10,6° de latitud, pero el límite solo dejaba 8,1°. MapLibre acercaba el mapa hasta
+que la vista entraba en el límite: el centro quedaba bien y el zoom no.
+- El límite pasa a `[[-61.0, -40.0], [-50.5, -25.0]]`. Los mosaicos siguen cubriendo solo Uruguay, y lo de afuera se ve
+  como fondo.
+- El encuadre usa un margen de 32 px, para que los grupos del borde entren enteros.
+- Un test calcula en Mercator que en 360 × 698 (el A03) y en 360 × 780 (20:9) la vista de Uruguay entero cabe en el
+  límite. Falla con el límite anterior.
+- Primero probé volver a encuadrar al cambiar de tamaño (APK -3): no cambió nada, y lo quité.
 
 **Sin señal.** Los pines se agregan con `style.load` y no esperan a `load`. Si los mosaicos fallan, igual aparecen sobre el
 fondo. Si la consulta de lugares falla, queda un aviso fijo: «No se pudieron cargar los lugares…».
@@ -5918,6 +5923,38 @@ En todos los casos el mínimo es contra `#c6dcdc`.
   nada.
 - Un clic en un grupo de 10 acerca el mapa y lo separa.
 - La leyenda se ve en Filtros y en Más.
+
+**Galaxy A03 [REAL], 2026-12-03** (capturas en `db/checks/app-map-pins/`):
+- **Instalación:** encima de A3 con `adb install -r`. Respaldo del APK de A3: `ce92fceb3f7519b01c4cb0e272e58073`.
+  - El primer APK de A4 mostró los dos problemas que se corrigieron en esta rama: Uruguay cortado y pines apilados en
+    Ciudad Vieja con zoom 11 (`real-a03-ciudad-vieja-antes-zoom-11.jpg`).
+  - El APK -3 (zoom 14) ya agrupa bien.
+- **Montevideo:** grupos con número y «100» por encima del mapa base.
+- **Ciudad Vieja:** grupos y pines separados, sin apilarse.
+- **Tocar un grupo:** centra el mapa y lo separa, por ejemplo «51» pasa a «47» + «4».
+- **Fray Bentos:** a nivel ciudad, un «100», dos círculos de opciones y un grupo de 3.
+- **Pin tocado:** un toque unos píxeles al costado abre la ficha corta (por ejemplo «Deli for Life», «Café Ramona –
+  Centro»), con la atribución visible. Atrás la cierra y la app sigue abierta.
+- **Visto, para A10:**
+  - un pin en el borde derecho puede quedar debajo de los botones flotantes;
+  - el doble toque sobre un pin acerca el mapa y además abre su ficha.
+
+**Pines que siguen encimados con el zoom máximo (18).** Ahí un pin de 28 px cubre unos 14 m. Con los datos públicos del
+2026-12-03 quedan 5 pares a menos de 14 m: 10 de 378 lugares, todos de a dos.
+- Tres pares están a 2–12 m: Montevideo, Mendoza y Buenos Aires.
+- Dos pares están en el mismo punto exacto (0,0 m), uno en Montevideo y otro en Buenos Aires. Pueden ser el mismo negocio
+  cargado dos veces; lo revisa el administrador, y esta rama no toca datos.
+
+Propuesta, sin implementar:
+- **Recomendada: lista.** Si el toque encuentra más de un pin dentro de su cuadrado de 44 px y el mapa ya no puede
+  acercarse más (o los puntos coinciden), la hoja muestra «2 lugares en este punto», con cada lugar y su forma; un toque
+  abre su ficha.
+  - Funciona aunque los puntos coincidan exactamente, se lee con lector de pantalla y no anima nada.
+  - Usa la hoja inferior de A5.
+- **Alternativa: abanico.** Al tocar, los pines se separan en círculo con líneas al punto real. Es más vistoso, pero
+  necesita una capa y una animación propias, y con dos pines aporta poco.
+- **En los dos casos:** un aviso visible en el pin de arriba (un borde doble o un «2» chico) para que se sepa que hay otro
+  debajo.
 
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
