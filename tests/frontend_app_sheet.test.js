@@ -49,16 +49,16 @@ function load({ ranking = false, voted = [] } = {}) {
 }
 
 const PLACE = {
-  id: "p1", name: "Panadería <Sol>", category: "cafe", city: "Montevideo", safety_level: "gluten_free_100",
+  id: "p1", name: "Panadería <Sol>", category: "cafe", country: "Uruguay", city: "Montevideo", safety_level: "gluten_free_100",
   address: "Guayaquí 3270, 11300 Montevideo, Departamento de Montevideo, Uruguay",
   lat: -34.9, lng: -56.15, vote_count: 3,
 };
 const OTHER = {
-  id: "p2", name: "Café Norte", category: "restaurant", city: "Montevideo", safety_level: "options_available",
+  id: "p2", name: "Café Norte", category: "restaurant", country: "Uruguay", city: "Montevideo", safety_level: "options_available",
   address: "Andes 1206, 11100 Montevideo, Uruguay", lat: -34.905, lng: -56.2,
 };
 const FAR = {
-  id: "p3", name: "Almacén Sur", category: "shop", city: "Salto", safety_level: "celiac_friendly",
+  id: "p3", name: "Almacén Sur", category: "shop", country: "Uruguay", city: "Salto", safety_level: "celiac_friendly",
   address: null, lat: -31.38, lng: -57.96,
 };
 
@@ -74,6 +74,7 @@ Deno.test("the short address keeps street, number and city, without postcode, de
   assert.equal(core.shortAddress({ address: "8XJ4+2W Rivera, Uruguay", city: "Rivera" }), "Rivera");
   assert.equal(core.directionsUrl(PLACE), "https://www.google.com/maps/dir/?api=1&destination=-34.9%2C-56.15");
   assert.ok(core.PLACES_QUERY.includes(",vote_count"), "the sheet shows the community votes");
+  assert.ok(core.PLACES_QUERY.includes(",country,"), "the sheet hides the contact of countries still migrating (D9)");
 });
 
 Deno.test("a tapped pin opens the full sheet at half height: name, label with its shape and scope, short address, links", () => {
@@ -130,6 +131,37 @@ Deno.test("phone, hours, website and social show only when the published row has
   assert.equal(body.querySelector('a[href^="tel:"]').getAttribute("href"), "tel:+59899123456");
   assert.ok(body.querySelector(".pp-hours").textContent.includes("Lunes: 9–18"));
   assert.ok(body.querySelector(".app-votes-count").textContent.includes("Todavía sin votos"));
+});
+
+Deno.test("D9: a place in Argentina, or with no country, shows no phone, hours or website until its ADR-012 migration", () => {
+  const contact = {
+    phone: "+54 11 4123 4567", opening_hours: ["Lunes: 9–18"], website: "https://sur.example",
+    social_url: "https://instagram.com/cafesur",
+  };
+  const ar = {
+    id: "a1", name: "Café Sur", category: "cafe", country: "Argentina", city: "Buenos Aires",
+    safety_level: "options_available", address: "Defensa 900, C1065 Cdad. Autónoma de Buenos Aires, Argentina",
+    lat: -34.62, lng: -58.37, ...contact,
+  };
+  for (const place of [ar, { ...ar, id: "a2", country: null }, { ...ar, id: "a3", country: undefined }]) {
+    const { $, emit } = load();
+    emit("celiacmap:app-open-place", place);
+    const body = $("app-place-body");
+    assert.equal(body.querySelector(".pp-fields"), null, `${place.id}: no phone or hours`);
+    assert.equal(body.querySelector('a[href^="tel:"]'), null, `${place.id}: no phone link`);
+    assert.equal(body.querySelector(".pp-hours"), null, `${place.id}: no hours`);
+    assert.ok(!body.innerHTML.includes("sur.example"), `${place.id}: no website`);
+    const links = [...body.querySelectorAll("a.app-action")].map((a) => a.textContent.trim());
+    assert.deepEqual(links, ["Cómo llegar", "Ver en Google Maps", "Instagram"], place.id);
+    assert.equal(body.querySelector(".app-place-address").textContent, "Defensa 900, Buenos Aires");
+  }
+  const { $, emit } = load();
+  emit("celiacmap:app-open-place", { ...ar, id: "u1", country: "Uruguay" });
+  const body = $("app-place-body");
+  assert.equal(body.querySelector('a[href^="tel:"]').getAttribute("href"), "tel:+541141234567");
+  assert.ok(body.querySelector(".pp-hours").textContent.includes("Lunes: 9–18"));
+  const links = [...body.querySelectorAll("a.app-action")].map((a) => a.textContent.trim());
+  assert.deepEqual(links, ["Cómo llegar", "Ver en Google Maps", "Instagram", "Sitio web"], "Uruguay as before");
 });
 
 Deno.test("the place's published opinions load from the public view, as text, and a late answer never lands on another place", async () => {

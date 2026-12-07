@@ -5,11 +5,13 @@
    no DOM, no network, no location; app-map.js passes the basemaps module.
    ===================================================================== */
 
-export const TILES_URL = "https://mapa.celiacmap.org/uy-20261128.pmtiles";
+// Uruguay + Argentina, zoom 0–15 (extract bbox -73.6,-55.1,-53.0,-21.7; A1b). uy-20261128.pmtiles stays in the bucket as a backup.
+export const TILES_URL = "https://mapa.celiacmap.org/uy-ar-20261128.pmtiles";
+// The app opens on the whole of Uruguay, as before.
 export const URUGUAY_BOUNDS = [[-58.45, -35.0], [-53.1, -30.05]];
-// The tiles cover Uruguay only (extract bbox -58.6,-35.1,-53.0,-30.0). The pan limit is taller than Uruguay: on a
-// portrait phone the whole country is as wide as the screen and shows ~11° of latitude, and a shorter limit zooms in.
-export const MAX_BOUNDS = [[-61.0, -40.0], [-50.5, -25.0]];
+// The pan limit covers all of Argentina, from La Quiaca to Tierra del Fuego. East it keeps -50.5: on a portrait phone the
+// whole of Uruguay is as wide as the screen and shows ~11° of latitude, and a narrower limit would zoom in.
+export const MAX_BOUNDS = [[-74.0, -55.5], [-50.5, -21.0]];
 export const POI_MIN_ZOOM = 16;
 export const ATTRIBUTION =
   '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> © ' +

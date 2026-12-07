@@ -6105,6 +6105,34 @@ de la app §8 y §10).
   publicación. Lo que la mitigación no cubre: la ubicación de un lugar argentino puede seguir viniendo de Google hasta su
   migración, igual que en la web.
 
+### A1b y A1c: mosaicos UY + AR en la app, paneo a toda Argentina y contacto argentino oculto (D9) (2026-12-07)
+
+**A1b (operación, con el «dale» del responsable).** `uy-ar-20261128.pmtiles` subido a `celiacmap-mapa` con rclone y un
+token solo de ese bucket (`celiacmap-mapa-upload-uyar`, borrado por el responsable al terminar). Verificado solo leyendo:
+2.320.348.969 bytes; `rclone hashsum MD5` = `7a40fcf3eb8de32409ef0f63f78a7c21` (lo dio sin `--download`; el ETag es el de
+una subida en 443 partes); 206 con `Content-Range`, cabecera `PMTiles`, `Cache-Control` inmutable, CORS para
+`https://localhost` y `https://celiacmap.org` y no para otro origen. `uy-20261128.pmtiles` queda en el bucket como respaldo.
+
+**A1c (`feat/app-uy-ar-map`).**
+- La app lee `uy-ar-20261128.pmtiles`. **Sigue abriendo con Uruguay entero** (decisión del responsable del 2026-12-07, en
+  lugar del encuadre de la web que proponía el plan). El paneo llega a toda Argentina: `MAX_BOUNDS`
+  `[[-74.0, -55.5], [-50.5, -21.0]]`, que contiene el recorte (`-73.6,-55.1,-53.0,-21.7`); el este sigue en −50,5 para que
+  Uruguay entre entero en un teléfono vertical. Un test comprueba La Quiaca, Iguazú, Mendoza, Córdoba, Bariloche, El
+  Calafate, Ushuaia e Isla de los Estados.
+- **D9:** `country` entra en `PLACES_QUERY` (ya estaba en el grant público; la web lo lee y no lo usa). En
+  `js/app-sheet.js`, `CONTACT_COUNTRIES = ["Uruguay"]`: solo esos países muestran teléfono, horarios y sitio web. Otro país
+  o un lugar sin país no los muestra. Test en `frontend_app_sheet.test.js` (Argentina, `null` y sin campo, contra Uruguay);
+  falla sin el cambio.
+- **Instagram / Facebook siguen visibles en Argentina** (decisión del responsable del 2026-12-07): `social_url` es la
+  cuenta oficial del negocio (regla vigente: solo la página propia de una cuenta va en `social_url`), no contenido de
+  Google, así que D9 no lo oculta.
+- **Galaxy A03** (APK debug, 2026-12-07), capturas en `db/checks/app-uy-ar-map/`: Uruguay entero al abrir, con el grupo de
+  138 de Buenos Aires en el borde; Buenos Aires (Palermo) y Mendoza con calles; la ficha de Celigourmet (Buenos Aires,
+  con teléfono, horarios y sitio web cargados) sin ninguno de los tres, a media altura y completa. El mapa se movió con
+  los eventos de la Lista por las herramientas de depuración del WebView; el límite de paneo también acota esos
+  movimientos.
+- Al cerrar ADR-012 para Argentina se agrega `"Argentina"` a `CONTACT_COUNTRIES`, con su test, en una rama aparte.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

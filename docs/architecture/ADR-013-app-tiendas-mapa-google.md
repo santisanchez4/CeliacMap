@@ -65,7 +65,8 @@ ranking, opiniones, formularios, bilingüe) para un responsable que trabaja solo
    como en la web, pero **la ficha de la app no muestra teléfono, horarios ni sitio web de un lugar cuyo país no terminó
    ADR-012**. La regla es una lista cerrada en el código de la app con los países migrados (hoy solo Uruguay): un lugar de
    otro país, o sin país, no muestra esos tres campos. Argentina entra en la lista cuando termine su migración. Nombre,
-   dirección, ubicación, etiqueta, «Cómo llegar» y «Ver en Google Maps» se muestran como en la web. Se implementa en A1c,
+   dirección, ubicación, etiqueta, «Cómo llegar», «Ver en Google Maps» y el enlace a la cuenta oficial (`social_url`,
+   que no es contenido de Google) se muestran como en la web. Se implementa en A1c,
    con su test. La opción A (esperar ADR-012 también para Argentina) se descartó porque atrasaba la publicación.
 10. **Ubicación (D4).** El permiso se pide solo al tocar «Mi ubicación» o «Ver lugares cerca tuyo», después de la
     explicación, y solo «mientras se usa la app». Después de ese toque, un `watchPosition` mueve el punto azul y recalcula
