@@ -7,8 +7,10 @@
 descartó por el §3.2.3 (d)(iii) de los términos de Maps Platform y por la [prueba de MapLibre](../../db/checks/2026-11-29-spike-maplibre.md)
 (ver «Historia»). El nombre del archivo se conserva para no romper enlaces.
 
-Amplía [ADR-010](ADR-010-mobile-strategy.md) (piloto PWA + Capacitor Android). La publicación de Uruguay depende de
-[ADR-012](ADR-012-datos-propios-sin-google.md) **para los lugares de Uruguay** (decisión 9).
+Amplía [ADR-010](ADR-010-mobile-strategy.md) (piloto PWA + Capacitor Android). **2026-12-04:** la app muestra Uruguay y
+Argentina, como la web. **2026-12-07:** se publica cuando [ADR-012](ADR-012-datos-propios-sin-google.md) esté completo
+para Uruguay; hasta que Argentina termine su migración, la ficha de la app no muestra teléfono, horarios ni sitio web de
+los lugares argentinos (decisión 9).
 
 ## Contexto
 
@@ -29,8 +31,10 @@ ranking, opiniones, formularios, bilingüe) para un responsable que trabaja solo
 2. **Mapa de la app: MapLibre GL JS + PMTiles**, sin plugin nativo de mapas. Las librerías (`maplibre-gl`, `pmtiles`,
    `@protomaps/basemaps`, todas BSD-3) van fijadas por versión en `assets/vendor/`, con sus licencias, igual que las fuentes
    y el sprite (≈ 0,9 MB). La app no depende de un CDN para arrancar.
-3. **Mosaicos en Cloudflare R2 (D3)**, en `mapa.celiacmap.org`. La v1 publica el extracto de Uruguay z15
-   (`uy-<fecha>.pmtiles`, ~201 MB), con CORS limitado a `https://localhost` y `https://celiacmap.org`. La cuenta, la clave
+3. **Mosaicos en Cloudflare R2 (D3)**, en `mapa.celiacmap.org`. La v1 publica el extracto de **Uruguay + Argentina z15**
+   (`uy-ar-<fecha>.pmtiles`, ~2,32 GB; propuesto el 2026-12-04, ver el plan §3). Reemplaza al de Uruguay z15
+   (`uy-<fecha>.pmtiles`, ~201 MB), que queda publicado mientras alguna versión de la app lo use. CORS limitado a
+   `https://localhost` y `https://celiacmap.org`. La cuenta, la clave
    y la alerta de facturación las crea el responsable. Cada actualización es local, con `--dry-run` y su «dale»; nunca en
    CI.
 4. **Estilo (D8).** El de la prueba: Protomaps «light» con la paleta del sitio y sin `landcover`. Mapa **2D**, sin
@@ -53,9 +57,16 @@ ranking, opiniones, formularios, bilingüe) para un responsable que trabaja solo
    fecha) en IndexedDB (`js/places-store.js`) y la muestra con su fecha sin conexión. Nunca en el service worker; nunca
    ubicación, formularios, chat ni datos personales. La revisión de ODbL de esas coordenadas (L7) concluyó que no bloquea:
    [licencias](../legal/licencias-geocodificacion.md) §3.1.
-9. **Publicación por país (D1).** Uruguay se publica cuando ADR-012 esté completo **para los lugares de Uruguay**: T10,
-   T10b, T11 y la limpieza de T12 sobre las filas uruguayas. Argentina sigue en paralelo y entra después sin cambiar
-   código (lista de países en la configuración).
+9. **Países y publicación (D1, revisada el 2026-12-04).** La app muestra **Uruguay y Argentina, como la web**, sin filtro
+   de países (decisión del responsable, 2026-12-04). El texto anterior («Uruguay se publica cuando ADR-012 esté completo
+   para los lugares de Uruguay; Argentina entra después, con una lista de países en la configuración») queda reemplazado.
+   **Publicación (D9, decidida por el responsable el 2026-12-07): opción B con la mitigación.** La app se publica cuando
+   ADR-012 esté completo para Uruguay (T10, T10b, T11 y T12 sobre las filas uruguayas). Los lugares argentinos se muestran
+   como en la web, pero **la ficha de la app no muestra teléfono, horarios ni sitio web de un lugar cuyo país no terminó
+   ADR-012**. La regla es una lista cerrada en el código de la app con los países migrados (hoy solo Uruguay): un lugar de
+   otro país, o sin país, no muestra esos tres campos. Argentina entra en la lista cuando termine su migración. Nombre,
+   dirección, ubicación, etiqueta, «Cómo llegar» y «Ver en Google Maps» se muestran como en la web. Se implementa en A1c,
+   con su test. La opción A (esperar ADR-012 también para Argentina) se descartó porque atrasaba la publicación.
 10. **Ubicación (D4).** El permiso se pide solo al tocar «Mi ubicación» o «Ver lugares cerca tuyo», después de la
     explicación, y solo «mientras se usa la app». Después de ese toque, un `watchPosition` mueve el punto azul y recalcula
     distancias **solo con la pestaña Mapa visible**. Se apaga al salir del mapa, al pasar a segundo plano o bloquear la
@@ -78,9 +89,10 @@ ranking, opiniones, formularios, bilingüe) para un responsable que trabaja solo
 1. **Módulos compartidos** extraídos de `js/map.js`; la web no cambia (A2).
 2. **App Android** (`app.html`, mapa, pines, hoja, ubicación, lugares guardados, Más) y QA en el teléfono real (A3–A10).
 3. **Prueba cerrada en Play** con personas de la comunidad de Uruguay.
-4. **Publicación en Play** (Uruguay), con ADR-012 completo para Uruguay.
+4. **Publicación en Play** cuando ADR-012 esté completo para Uruguay, con el contacto de Argentina oculto (decisión 9).
 5. **iOS** y App Store.
-6. **Argentina** en la app.
+6. ~~**Argentina** en la app.~~ Desde el 2026-12-04 Argentina se ve desde la v1 (decisión 9). Su teléfono, horarios y
+   sitio web vuelven a la ficha de la app cuando termine su migración a ADR-012.
 
 ## Consecuencias positivas
 
@@ -91,7 +103,7 @@ comparten datos, backend y la lógica del explorador.
 ## Consecuencias negativas / trade-offs
 
 Dos motores de mapa (Leaflet en la web, MapLibre en la app) detrás de módulos comunes. El extracto de mosaicos hay que
-actualizarlo a mano cada 3–6 meses. OSM tiene huecos (nombres de calles en ciudades chicas). Si R2 falla, se ven los pines
+actualizarlo a mano cada 3–6 meses, y con Argentina pesa 2,32 GB por subida. OSM tiene huecos (nombres de calles en ciudades chicas). Si R2 falla, se ven los pines
 y la lista sin mapa base. El servidor de mosaicos recibe la IP y la zona mirada, y eso consta en la política. Sin mapa base
 offline en la v1. iOS necesita un entorno macOS para compilar.
 
@@ -101,3 +113,7 @@ La versión propuesta del 2026-11-29 usaba Google Maps nativo (`@capacitor/googl
 Se descartó porque el §3.2.3 (d)(iii) de los términos de Maps Platform prohíbe usar los Core Services en un directorio
 ([licencias](../legal/licencias-geocodificacion.md) §5) y porque la prueba de MapLibre cubrió lo necesario. El plan
 también proponía edificios 3D e inclinación; D8 los dejó afuera.
+
+El 2026-12-04 el responsable decidió que la app muestre Uruguay y Argentina, como la web (decisión 9). Los mosaicos pasan
+al recorte UY + AR z15, y la condición de publicación quedó abierta. El 2026-12-07 la cerró con la opción B: se publica
+con Uruguay migrado y sin el contacto de los lugares argentinos hasta su migración.
