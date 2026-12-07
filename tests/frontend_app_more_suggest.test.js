@@ -118,14 +118,16 @@ Deno.test("offline: a clear notice, nothing sent, queued or stored, and what was
   assert.equal(f.bodies.length, 1, "sent only by a new tap once online");
 });
 
-Deno.test("the Android WebView says onLine in airplane mode: a send with no answer at all is the offline notice (A03)", async () => {
+Deno.test("a send with no answer at all (airplane mode with onLine true on the A03, or a cut connection) never claims it was not sent", async () => {
   const f = loadApp({ reply: () => Promise.reject(new Error("Failed to fetch")) });
   const scrolled = [];
   f.$("sg-status").scrollIntoView = (options) => scrolled.push(options.block);
   f.fill();
   await f.submit();
   await new Promise((r) => setTimeout(r, 0));
-  assert.match(text(f.$("sg-status")), /^Sin conexión\. Hace falta conexión para enviar la sugerencia/);
+  assert.equal(text(f.$("sg-status")), "No pudimos confirmar el envío: puede que no haya conexión o que se haya cortado. " +
+    "La sugerencia pudo haber llegado o no. Lo que escribiste sigue en pantalla y no se guarda.");
+  assert.doesNotMatch(text(f.$("sg-status")), /no se envió|no se mandó|no se envía|Sin conexión/, "the request may have arrived");
   assert.equal(f.$("sg-name").value, "Panadería Sol", "kept on screen to send again");
   assert.deepEqual(f.stored, [], "nothing stored");
   assert.equal(scrolled.at(-1), "nearest", "the message is brought on screen, above the tab bar (seen on the A03)");
