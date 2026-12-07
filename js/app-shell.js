@@ -2,8 +2,9 @@
    CeliacMap — app-shell.js (app.html only; ADR-013)
    The bottom tab bar (Mapa · Lista · Sugerir · Más), the floating
    buttons over the map, the Filters panel and the status notices. The
-   place sheet, the list and the legend are app-sheet.js. No location,
-   storage or network: «Mi ubicación» arrives in A6, Más in A8.
+   place sheet, the list and the legend are app-sheet.js; «Mi ubicación»
+   is app-location.js, which learns the visible tab from
+   celiacmap:app-tab. No location, storage or network here; Más in A8.
    ===================================================================== */
 (function () {
   "use strict";
@@ -11,7 +12,6 @@
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".app-tablist [role='tab']"));
   if (!tabs.length) return;
 
-  var STATUS_MS = 4000;
   var filters = document.getElementById("app-filters");
   var filtersButton = document.getElementById("app-fab-filters");
   var filtersClose = document.getElementById("app-filters-close");
@@ -46,6 +46,7 @@
     });
     if (focus === "tab") tab.focus();
     if (focus === "panel") focusPanel(tab);
+    document.dispatchEvent(new CustomEvent("celiacmap:app-tab", { detail: tab.getAttribute("data-tab") }));
   }
 
   tabs.forEach(function (tab, i) {
@@ -112,12 +113,8 @@
     if (ms) statusTimer = setTimeout(function () { status.hidden = true; statusTimer = null; }, ms);
   }
 
-  if (locateButton) {
-    locateButton.addEventListener("click", function () {
-      closePlace();
-      showStatus("locate", STATUS_MS);
-    });
-  }
+  // «Mi ubicación» closes the place sheet; the location itself is app-location.js.
+  if (locateButton) locateButton.addEventListener("click", closePlace);
 
   document.addEventListener("celiacmap:app-places-error", function () { showStatus("places-error", 0); });
 

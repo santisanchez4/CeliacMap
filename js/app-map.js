@@ -4,14 +4,17 @@
    rotation allowed (the compass appears when the map is rotated and puts
    north back up). The approved places are drawn as pins (app-pins.js);
    a tap opens the place sheet (app-sheet.js), a group zooms in, and the
-   list tab learns which places are in view. No location here (A6).
+   list tab learns which places are in view. It never asks for the
+   location: app-location.js passes it in memory (celiacmap:app-position)
+   and this module only draws the dot while that position is live (A6).
    ===================================================================== */
 import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import * as basemaps from "@protomaps/basemaps";
 import { MAX_BOUNDS, URUGUAY_BOUNDS, mapStyle } from "./app-map-style.js";
 import {
-  LAYER_IDS, PINS, PIN_CSS_PX, SOURCE_ID, COLORS, STACK_BADGE, pinLayers, placeFeatures, placesSource, tapTarget, touchBox
+  LAYER_IDS, PINS, PIN_CSS_PX, SOURCE_ID, COLORS, STACK_BADGE, USER_LOCATION_BEFORE, USER_SOURCE_ID, pinLayers,
+  placeFeatures, placesSource, tapTarget, touchBox, userLocationData, userLocationLayers
 } from "./app-pins.js";
 
 const container = document.getElementById("app-map");
@@ -176,11 +179,37 @@ function wireTaps(map, byId) {
 // Tells the list which places are inside the map's current view.
 function wireVisible(map, rows) {
   const report = () => {
+    // A hidden Map tab measures 0 × 0 and its resize ends in a moveend with collapsed bounds: keep the last list.
+    if (!container.clientWidth || !container.clientHeight) return;
     const bounds = map.getBounds();
     emit("celiacmap:app-visible", rows.filter((p) => bounds.contains([p.lng, p.lat])).map((p) => p.id));
   };
   map.on("moveend", report);
   report();
+}
+
+// The dot: shown only while the position is live (the Map tab watch), removed when it pauses or stops. The first
+// reading after a tap brings the map to it. Nothing is kept beyond the last live reading, in this closure.
+function wireUserLocation(map, ready) {
+  let live = null;
+  let added = false;
+  const draw = () => {
+    if (added) map.getSource(USER_SOURCE_ID).setData(userLocationData(live));
+  };
+  document.addEventListener("celiacmap:app-position", (event) => {
+    const d = event.detail;
+    live = d && d.live ? { lat: d.lat, lng: d.lng, accuracy: d.accuracy } : null;
+    draw();
+    if (live && d.center) map.easeTo({ center: [live.lng, live.lat], zoom: Math.max(map.getZoom(), 14) });
+  });
+  ready.then(() => {
+    map.addSource(USER_SOURCE_ID, { type: "geojson", data: userLocationData(null) });
+    // Below the pins whether they are already there or come later (they are added on top); also with no places.
+    const before = map.getLayer(USER_LOCATION_BEFORE) ? USER_LOCATION_BEFORE : undefined;
+    for (const layer of userLocationLayers()) map.addLayer(layer, before);
+    added = true;
+    draw();
+  });
 }
 
 function placesError() {
@@ -221,6 +250,7 @@ function start() {
   const places = core && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? fetchPlaces() : Promise.reject(new Error("no config"));
   // style.load, not load: the pins show even when the base-map tiles fail (no signal).
   const loaded = new Promise((resolve) => map.once("style.load", resolve));
+  wireUserLocation(map, loaded);
   Promise.all([places, loaded])
     .then(async ([rows]) => {
       await addPins(map, rows);

@@ -439,8 +439,13 @@ Deno.test("static guard: no stored, watched or sent location anywhere in the fro
     assert.ok(!/watchPosition|localStorage|sessionStorage|indexedDB/.test(source));
   }
   assert.equal((map.match(/getCurrentPosition/g) || []).length, 1);
+  // The app (A6, ADR-013 D4): one watchPosition, only in app-location.js, with its clearWatch; it stores and sends nothing.
+  const app = await Deno.readTextFile("js/app-location.js");
+  assert.equal((app.match(/\.watchPosition\(/g) || []).length, 1);
+  assert.ok(/\.clearWatch\(watchId\)/.test(app));
+  assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon/.test(app));
   for await (const entry of Deno.readDir("js")) {
-    if (!entry.name.endsWith(".js") || entry.name === "map.js") continue;
+    if (!entry.name.endsWith(".js") || entry.name === "map.js" || entry.name === "app-location.js") continue;
     const source = await Deno.readTextFile(`js/${entry.name}`);
     assert.ok(!/geolocation|getCurrentPosition|watchPosition/.test(source), `js/${entry.name} touches geolocation`);
   }

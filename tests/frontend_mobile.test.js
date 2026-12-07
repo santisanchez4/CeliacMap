@@ -163,10 +163,10 @@ function loadNativeOnApp() {
   page.HTMLElement.prototype.focus = function () { document.focused = this; };
   page.HTMLElement.prototype.blur = function () { if (document.focused === this) document.focused = null; };
   Object.defineProperty(document, "activeElement", { get: () => document.focused || document.body });
-  const calls = { minimize: 0 };
+  const calls = { minimize: 0, listened: [] };
   let back = null;
   const app = {
-    addListener: (name, fn) => { if (name === "backButton") back = fn; },
+    addListener: (name, fn) => { if (name === "backButton") back = fn; calls.listened.push(name); },
     minimizeApp: () => { calls.minimize += 1; },
   };
   const timers = { setTimeout: () => 0, clearTimeout: () => {} };
@@ -175,11 +175,16 @@ function loadNativeOnApp() {
   vm.runInNewContext(coreSource, shell);
   vm.runInNewContext(appShellSource, shell);
   vm.runInNewContext(appSheetSource, shell);
-  vm.runInNewContext(nativeSource, { window: { Capacitor: { Plugins: { App: app } } }, document });
+  vm.runInNewContext(nativeSource, { window: { Capacitor: { Plugins: { App: app } } }, document, CustomEvent: page.CustomEvent });
   const openPlace = () => document.dispatchEvent(new page.CustomEvent("celiacmap:app-open-place",
     { detail: { id: "p1", name: "Lugar", safety_level: "gluten_free_100", city: "Montevideo" } }));
   return { document, calls, back: () => back(), openPlace };
 }
+
+Deno.test("native.js listens only to Back: Capacitor «pause» also fires under Android's permission dialog (A6, A03)", () => {
+  const { calls } = loadNativeOnApp();
+  assert.deepEqual(calls.listened, ["backButton"]);
+});
 
 const appShellSource = await Deno.readTextFile("js/app-shell.js");
 const coreSource = await Deno.readTextFile("js/map-core.js");

@@ -1,6 +1,6 @@
 # Política de privacidad de CeliacMap
 
-**Versión 1.1.2 · Última actualización: 29 de noviembre de 2026**
+**Versión 1.1.3 · Última actualización: 7 de diciembre de 2026**
 
 ## 1. Quién es responsable
 
@@ -113,18 +113,25 @@ navegador y no recibe nada de lo que escribís en el chat ni en los formularios.
 Para mostrar el sitio, tu navegador pide recursos a terceros, que reciben tu dirección IP como cualquier servidor: las
 tipografías (Google Fonts), las imágenes del mapa (CARTO, con datos de OpenStreetMap) y la librería del mapa (unpkg).
 
-### 3.10 Tu ubicación (función «Cerca mío»)
+### 3.10 Tu ubicación («Cerca mío» en la web, «Mi ubicación» en la app)
 
-Solo si tocás «Cerca mío» y lo aceptás, tu dispositivo le da tu ubicación a la página **una vez**. La usamos únicamente
-en tu dispositivo, para calcular la distancia en línea recta a los lugares del mapa. **No la guardamos** (ni en nuestros
-servidores ni en el almacenamiento de tu navegador o de la app) y **no la enviamos** a CeliacMap, al chat ni al sistema de
-inteligencia artificial. Se borra de la memoria cuando tocás «Quitar mi ubicación», al pasar la página a segundo plano o
-al cerrarla. No hay seguimiento continuo ni ubicación en segundo plano.
+Solo si tocás «Cerca mío» en la web, o «Mi ubicación» o «Ver lugares cerca tuyo» en la app, y lo aceptás, tu dispositivo
+le da tu ubicación a la página o a la app de CeliacMap que tenés abierta. En la web se lee **una vez** por toque. En la
+app, mientras el mapa está en pantalla, tu teléfono la actualiza para mover el punto azul y recalcular las distancias; el
+seguimiento se apaga al pasar a otra pestaña y no vuelve a encenderse sin que lo pidas. En la lista de la app, «Ver lugares
+cerca tuyo» la lee una vez. Tu teléfono puede responder con una lectura propia de hasta un minuto de antigüedad.
 
-Si la rechazás, el mapa, la búsqueda y el chat funcionan igual: podés elegir una ciudad. Al centrar el mapa en tu zona,
-el proveedor de las imágenes del mapa (CARTO) recibe, como con cualquier zona que mires, los pedidos de esas imágenes, y
-por eso puede deducir aproximadamente qué zona estás viendo. Podés retirar el permiso en cualquier momento desde la
-configuración de tu navegador o de la app.
+La usamos únicamente dentro de tu dispositivo, para calcular la distancia en línea recta a los lugares; la última posición
+queda en la memoria de la app para ordenar la lista. **No la guardamos** (ni en nuestros servidores ni en el almacenamiento
+de tu navegador o de la app) y **no sale de tu dispositivo**: no la enviamos a nuestros servidores, al chat ni al sistema de
+inteligencia artificial. Se borra de la memoria cuando tocás «Quitar mi ubicación», al pasar la página o la app a segundo
+plano, al bloquear la pantalla o al cerrarla. Nunca usamos tu ubicación en segundo plano.
+
+Si la rechazás, todo lo demás funciona igual: en la web, el mapa, la búsqueda y el chat; en la app, el mapa y la lista. Al
+centrar el mapa en tu zona, el proveedor de las imágenes del mapa (CARTO en la web; en la app, el servidor de mapas de
+CeliacMap en Cloudflare) recibe los pedidos de las imágenes de esa zona, como con cualquier zona que mires, y por eso puede
+deducir aproximadamente qué zona estás viendo. Podés retirar el permiso en cualquier momento desde la configuración de tu
+navegador o, en la app, desde los ajustes de tu teléfono.
 
 ## 4. Base legal y consentimiento
 
