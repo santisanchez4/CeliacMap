@@ -289,6 +289,7 @@ serif display headings over a clean sans body, and generous spacing.
 │   ├── app-shell.js            # app.html: tab bar (Mapa · Lista · Sugerir · Más) + floating buttons
 │   ├── app-sheet.js            # app.html: place sheet (3 heights), «N lugares en este punto», Lista tab, legend
 │   ├── app-location.js         # app.html: «Mi ubicación» — blue dot only with the map visible, distances, in memory only
+│   ├── places-store.js         # app.html: saved copy of Uruguay's approved places (IndexedDB, 30 days); never the web
 │   ├── app-map.js              # app.html: MapLibre over the PMTiles of Uruguay + Argentina (R2)
 │   ├── app-map-style.js        # app.html: base map style (2D, map icons only at block zoom)
 │   ├── app-pins.js             # app.html: pins by label shape, groups, layer order, 44 px touch

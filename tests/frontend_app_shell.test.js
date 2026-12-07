@@ -261,11 +261,11 @@ Deno.test("the list's «places in view» ignores the map while its tab is hidden
   assert.ok(report.includes("if (!container.clientWidth || !container.clientHeight) return;"), report);
 });
 
-Deno.test("app.html loads the public config, map-core, geo and the vote before the shell, the sheet, the location and the map", () => {
+Deno.test("app.html loads the public config, map-core, geo, the vote and the saved copy before the shell, the sheet, the location and the map", () => {
   const { document } = parseHTML(html);
   const scripts = [...document.querySelectorAll("script[src]")].map((n) => n.getAttribute("src"));
   assert.deepEqual(scripts, ["js/main.js", "js/config.js", "js/map-core.js", "js/geo.js", "js/ranking.js",
-    "js/app-shell.js", "js/app-sheet.js", "js/app-location.js", "js/app-map.js"]);
+    "js/places-store.js", "js/app-shell.js", "js/app-sheet.js", "js/app-location.js", "js/app-map.js"]);
 });
 
 Deno.test("if the places cannot be loaded, a notice stays on screen", () => {
@@ -275,6 +275,34 @@ Deno.test("if the places cannot be loaded, a notice stays on screen", () => {
   assert.equal($("app-status").hidden, false);
   assert.equal($("app-status").querySelector('[data-app-msg="places-error"]').hidden, false);
   assert.equal(timers.length, before, "no timer hides it");
+});
+
+Deno.test("offline with the saved copy: the notice says so, with the copy's date, and stays (A7)", () => {
+  const { $, emit, timers } = loadShell();
+  const before = timers.length;
+  emit("celiacmap:app-places-error", { reason: "saved", savedAt: Date.UTC(2026, 11, 7, 15) });
+  const shown = [...$("app-status").querySelectorAll("[data-app-msg]")].filter((n) => !n.hidden);
+  assert.deepEqual(shown.map((n) => n.getAttribute("data-app-msg")), ["places-saved"]);
+  assert.equal(shown[0].textContent.replace(/\s+/g, " ").trim(),
+    "Sin conexión. Lugares guardados el 7 de diciembre de 2026; pueden no estar al día. Los de Argentina necesitan conexión.");
+  assert.equal(shown[0].querySelector("time").getAttribute("datetime"), "2026-12-07");
+  assert.equal(timers.length, before, "no timer hides it");
+});
+
+Deno.test("offline with an expired copy: a clear notice and no places; with no copy, the usual error (A7)", () => {
+  const { $, emit } = loadShell();
+  const shown = () => [...$("app-status").querySelectorAll("[data-app-msg]")].filter((n) => !n.hidden)
+    .map((n) => n.getAttribute("data-app-msg"));
+  emit("celiacmap:app-places-error", { reason: "expired" });
+  assert.deepEqual(shown(), ["places-expired"]);
+  assert.match($("app-status").textContent, /más de 30 días y ya no se muestran/);
+  emit("celiacmap:app-places-error", { reason: "none" });
+  assert.deepEqual(shown(), ["places-error"]);
+});
+
+Deno.test("the app draws the places through the saved copy (places-store.js), never with its own fetch flow", () => {
+  assert.ok(mapSource.includes("store.boot(fetchFresh, drawWhenReady, Date.now())"));
+  assert.ok(mapSource.includes("map.getSource(SOURCE_ID).setData(placeFeatures(rows, core))"), "the fresh list replaces the copy");
 });
 
 Deno.test("the card and the panels never cover the map attribution", () => {

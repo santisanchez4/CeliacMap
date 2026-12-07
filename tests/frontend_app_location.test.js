@@ -9,6 +9,7 @@ const html = await Deno.readTextFile("app.html");
 const sources = {
   core: await Deno.readTextFile("js/map-core.js"),
   geo: await Deno.readTextFile("js/geo.js"),
+  store: await Deno.readTextFile("js/places-store.js"),
   shell: await Deno.readTextFile("js/app-shell.js"),
   sheet: await Deno.readTextFile("js/app-sheet.js"),
   location: await Deno.readTextFile("js/app-location.js"),
@@ -60,7 +61,7 @@ function load() {
     return dispatch(event);
   };
 
-  for (const key of ["core", "geo", "shell", "sheet", "location"]) vm.runInNewContext(sources[key], context);
+  for (const key of ["core", "geo", "store", "shell", "sheet", "location"]) vm.runInNewContext(sources[key], context);
   const $ = (id) => document.getElementById(id);
   const emit = (name, detail) => document.dispatchEvent(new window.CustomEvent(name, { detail }));
   const act = (root, name) => {
