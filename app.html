@@ -92,18 +92,129 @@
 
     <section id="app-panel-suggest" class="app-panel app-panel--page" role="tabpanel" aria-labelledby="app-tab-suggest" hidden>
       <h2 tabindex="-1" data-app-focus data-i18n="app.suggest.title">Sugerir un lugar</h2>
-      <p data-i18n="app.suggest.soon">¿Conocés un lugar sin gluten que todavía no está en el mapa? Vas a poder sugerirlo desde acá en una próxima versión.</p>
+      <form class="suggest-form" id="suggest-form" novalidate>
+        <p class="suggest-status is-error" id="sg-offline" role="status" data-i18n="suggest.offline" hidden>Sin conexión. Hace falta conexión para enviar la sugerencia; lo que escribas no se guarda ni se envía después.</p>
+        <p class="suggest-form-intro" data-i18n="suggest.form.intro">
+          Contanos de un lugar sin gluten que todavía no está en el mapa. Lo revisamos y, si se
+          confirma, aparece para toda la comunidad.
+        </p>
+
+        <div class="suggest-grid">
+          <div class="field">
+            <label for="sg-name" data-i18n="suggest.form.name">Nombre del lugar *</label>
+            <input id="sg-name" name="name" type="text" required maxlength="120"
+              autocomplete="off" placeholder="Ej: Cafetería Sin Gluten"
+              data-i18n-placeholder="suggest.form.namePh" />
+          </div>
+          <div class="field">
+            <label for="sg-address" data-i18n="suggest.form.address">Dirección *</label>
+            <input id="sg-address" name="address" type="text" required maxlength="200"
+              autocomplete="off" placeholder="Ej: Av. 18 de Julio 1234"
+              data-i18n-placeholder="suggest.form.addressPh" />
+          </div>
+          <div class="field">
+            <label for="sg-city" data-i18n="suggest.form.city">Ciudad *</label>
+            <input id="sg-city" name="city" type="text" required maxlength="80"
+              autocomplete="off" placeholder="Ej: Montevideo"
+              data-i18n-placeholder="suggest.form.cityPh" />
+          </div>
+          <div class="field">
+            <label for="sg-country" data-i18n="suggest.form.country">País *</label>
+            <select id="sg-country" name="country" required>
+              <option value="" data-i18n="suggest.form.countryPh">Elegí un país</option>
+              <option value="Uruguay">Uruguay</option>
+              <option value="Argentina">Argentina</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sg-category" data-i18n="suggest.form.category">Tipo (opcional)</label>
+            <select id="sg-category" name="category">
+              <option value="" data-i18n="suggest.form.categoryAny">Sin especificar</option>
+              <option value="restaurant" data-i18n="suggest.form.catRestaurant">Restaurante</option>
+              <option value="cafe" data-i18n="suggest.form.catCafe">Café / Panadería</option>
+              <option value="shop" data-i18n="suggest.form.catShop">Comercio / Dietética</option>
+            </select>
+          </div>
+          <div class="field field-full">
+            <label for="sg-url" data-i18n="suggest.form.url">Link de referencia (opcional)</label>
+            <input id="sg-url" name="evidence_url" type="url" maxlength="500"
+              autocomplete="off" placeholder="Instagram, Google Maps o sitio web"
+              data-i18n-placeholder="suggest.form.urlPh" />
+          </div>
+          <fieldset class="kitchen-fieldset field-full" id="sg-kitchen" data-kitchen>
+            <legend data-i18n="kitchen.legend">Sobre la cocina (opcional, pero ayuda mucho)</legend>
+            <p class="kitchen-intro" data-i18n="kitchen.intro">Tener opciones sin gluten y ser un espacio 100% sin gluten no es lo mismo. Contanos cómo trabajan; lo revisamos antes de decidir qué etiqueta lleva.</p>
+
+            <div class="kitchen-q">
+              <p class="kitchen-q-title" id="sg-kq1" data-i18n="kitchen.q1">¿La cocina es exclusivamente sin gluten?</p>
+              <div class="kitchen-options" role="radiogroup" aria-labelledby="sg-kq1">
+                <label class="kitchen-opt"><input type="radio" name="sg-kitchen-exclusive" value="yes" data-kitchen-q="exclusive" /><span data-i18n="kitchen.q1.yes">Sí: solo se cocinan y venden productos para celíacos</span></label>
+                <label class="kitchen-opt"><input type="radio" name="sg-kitchen-exclusive" value="no" data-kitchen-q="exclusive" /><span data-i18n="kitchen.q1.no">No: también se cocina con gluten</span></label>
+                <label class="kitchen-opt"><input type="radio" name="sg-kitchen-exclusive" value="unknown" data-kitchen-q="exclusive" checked /><span data-i18n="kitchen.unknown">No sé</span></label>
+              </div>
+            </div>
+
+            <div class="kitchen-q" data-kitchen-prep hidden>
+              <p class="kitchen-q-title" id="sg-kq2" data-i18n="kitchen.q2">¿Cómo preparan lo apto para celíacos?</p>
+              <div class="kitchen-options" role="radiogroup" aria-labelledby="sg-kq2">
+                <label class="kitchen-opt"><input type="radio" name="sg-kitchen-prep" value="separate_kitchen" data-kitchen-q="prep" /><span data-i18n="kitchen.q2.separateKitchen">Cocina separada</span></label>
+                <label class="kitchen-opt"><input type="radio" name="sg-kitchen-prep" value="separate_prep" data-kitchen-q="prep" /><span data-i18n="kitchen.q2.separatePrep">Misma cocina, con preparación aparte (utensilios, superficies, horarios)</span></label>
+                <label class="kitchen-opt"><input type="radio" name="sg-kitchen-prep" value="shared_kitchen" data-kitchen-q="prep" /><span data-i18n="kitchen.q2.sharedKitchen">Misma cocina, sin separación</span></label>
+                <label class="kitchen-opt"><input type="radio" name="sg-kitchen-prep" value="unknown" data-kitchen-q="prep" checked /><span data-i18n="kitchen.unknown">No sé</span></label>
+              </div>
+            </div>
+          </fieldset>
+          <div class="field field-full">
+            <label for="sg-notes" data-i18n="suggest.form.notes">Notas (opcional)</label>
+            <textarea id="sg-notes" name="notes" rows="3" maxlength="1000"
+              placeholder="¿Por qué es apto? ¿Tiene menú sin gluten, certificación, protocolo?"
+              data-i18n-placeholder="suggest.form.notesPh"></textarea>
+          </div>
+        </div>
+
+        <!-- Honeypot: off-screen, never shown to humans; bots fill it and are dropped. -->
+        <div class="suggest-hp" aria-hidden="true">
+          <label for="sg-website">No completar este campo</label>
+          <input id="sg-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="suggest-actions">
+          <button class="btn btn-accent" type="submit" id="sg-submit" aria-describedby="sg-privacy"
+            data-i18n="suggest.form.submit">Enviar sugerencia</button>
+          <p class="suggest-disclaimer" data-i18n="suggest.form.disclaimer">
+            Tu sugerencia se revisa antes de publicarse. La etiqueta de cada lugar es una
+            estimación, no una garantía médica.
+          </p>
+          <p class="suggest-disclaimer" id="sg-privacy"><span data-i18n="privacy.notice.send">Al enviar aceptás la</span> <a href="privacidad.html" data-i18n="privacy.notice.link">política de privacidad</a>.</p>
+        </div>
+
+        <p class="suggest-status" id="sg-status" role="status" aria-live="polite" hidden></p>
+      </form>
     </section>
 
     <section id="app-panel-more" class="app-panel app-panel--page" role="tabpanel" aria-labelledby="app-tab-more" hidden>
       <h2 tabindex="-1" data-app-focus data-i18n="app.more.title">Más</h2>
-      <p data-i18n="app.more.soon">El ranking, las opiniones de la comunidad, el asistente y el idioma llegan en una próxima versión.</p>
+      <button class="lang-toggle app-lang" id="lang-toggle" type="button" aria-label="Cambiar idioma / Change language">
+        <span data-i18n="app.more.lang">Idioma:</span>
+        <span class="lang-current" data-i18n="lang.current">ES</span>
+        <span class="lang-sep">/</span>
+        <span class="lang-other" data-i18n="lang.other">EN</span>
+      </button>
       <h3 class="app-more-title" data-i18n="app.legend.title">Cómo leer las etiquetas</h3>
       <div class="app-legend" data-app-legend></div>
       <ul class="app-links">
         <li><a href="privacidad.html" data-i18n="footer.privacy">Privacidad</a></li>
         <li><a href="terminos.html" data-i18n="footer.terms">Términos</a></li>
+        <li><a href="mailto:hola@celiacmap.org"><span data-i18n="app.more.contact">Contacto</span>: hola@celiacmap.org</a></li>
       </ul>
+      <h3 class="app-more-title" id="app-licenses" data-i18n="app.licenses.title">Licencias y datos del mapa</h3>
+      <ul class="app-licenses" aria-labelledby="app-licenses">
+        <li><span data-i18n="app.licenses.map">Mapa: mosaicos de Protomaps con datos de</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a><span data-i18n="app.licenses.mapEnd">, disponibles bajo la licencia ODbL.</span></li>
+        <li data-i18n="app.licenses.places">Algunas ubicaciones de los lugares se obtuvieron de © OpenStreetMap.</li>
+        <li data-i18n="app.licenses.code">Programas: MapLibre GL JS, PMTiles y @protomaps/basemaps (BSD-3-Clause); fflate y los íconos del mapa (MIT).</li>
+        <li data-i18n="app.licenses.fonts">Tipografías: DM Sans, Playfair Display y Noto Sans (SIL Open Font License 1.1).</li>
+      </ul>
+      <p class="app-version"><span data-i18n="app.more.version">Versión de la app</span> <span id="app-version">0.1.0</span></p>
     </section>
   </main>
 
@@ -135,6 +246,8 @@
   <script src="js/geo.js"></script>
   <script src="js/ranking.js"></script>
   <script src="js/places-store.js"></script>
+  <script src="js/kitchen.js"></script>
+  <script src="js/suggest.js"></script>
   <script src="js/app-shell.js"></script>
   <script src="js/app-sheet.js"></script>
   <script src="js/app-location.js"></script>

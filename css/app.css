@@ -250,6 +250,41 @@ body.app {
   font-weight: 500;
 }
 
+/* Más: language, map licences and version (A8). */
+.app-lang {
+  margin-top: 16px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+}
+
+.app-licenses {
+  margin-top: 8px;
+  padding-left: 1.1rem;
+  list-style: disc;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.app-licenses li { margin-top: 6px; }
+
+.app-licenses a { color: var(--green-deep); text-decoration: underline; }
+
+.app-panel--page p.app-version {
+  margin-top: 24px;
+  font-size: 0.875rem;
+}
+
+/* Sugerir: the web's form (styles.css), as a card inside the page. */
+.app-panel--page .suggest-form {
+  margin-top: 16px;
+  padding: 20px 16px;
+}
+
+.app-panel--page .suggest-form .suggest-status { margin-top: 0; margin-bottom: 16px; }
+
+.app-panel--page .suggest-form .suggest-form-intro { margin-top: 0; }
+
 /* ------------------------------ Tab bar ---------------------------- */
 .app-tabbar {
   flex: 0 0 auto;

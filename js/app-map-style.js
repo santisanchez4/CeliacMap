@@ -36,7 +36,7 @@ export function mapStyle(basemaps, assetsBase) {
     glyphs: assetsBase + "map-fonts/{fontstack}/{range}.pbf",
     sprite: assetsBase + "map-sprites/light",
     sources: {
-      protomaps: { type: "vector", url: "pmtiles://" + TILES_URL, attribution: ATTRIBUTION }
+      protomaps: { type: "vector", url: "pmtiles://" + TILES_URL }
     },
     layers
   };

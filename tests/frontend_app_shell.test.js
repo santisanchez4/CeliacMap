@@ -204,6 +204,16 @@ Deno.test("the base map style (D8): 2D, Spanish labels, map icons only at street
   assert.ok(mw >= -75 && ms >= -56 && mn <= -20.5, "the limit does not reach far past the extract");
 });
 
+Deno.test("«Protomaps © OpenStreetMap» is a fixed credit, shown without the tiles (offline too, A8)", () => {
+  // MapLibre shows a source's attribution only once that source has loaded tiles; a custom one is always there.
+  assert.ok(mapSource.includes("attributionControl: { compact: false, customAttribution: ATTRIBUTION }"));
+  assert.ok(/import \{[^}]*\bATTRIBUTION\b[^}]*\} from "\.\/app-map-style\.js"/.test(mapSource));
+  const style = mapStyle(basemaps, "https://localhost/assets/vendor/");
+  assert.equal(style.sources.protomaps.attribution, undefined, "not tied to the source, and not shown twice");
+  assert.ok(ATTRIBUTION.includes('href="https://www.openstreetmap.org/copyright"'));
+  assert.ok(/>Protomaps<\/a> © <a[^>]*>OpenStreetMap<\/a>$/.test(ATTRIBUTION));
+});
+
 Deno.test("the map is 2D with north up, keeps the attribution open, and the compass only shows when rotated", () => {
   for (const option of ["maxPitch: 0", "pitchWithRotate: false", "touchPitch: false", "compact: false"]) {
     assert.ok(mapSource.includes(option), option);
@@ -265,7 +275,8 @@ Deno.test("app.html loads the public config, map-core, geo, the vote and the sav
   const { document } = parseHTML(html);
   const scripts = [...document.querySelectorAll("script[src]")].map((n) => n.getAttribute("src"));
   assert.deepEqual(scripts, ["js/main.js", "js/config.js", "js/map-core.js", "js/geo.js", "js/ranking.js",
-    "js/places-store.js", "js/app-shell.js", "js/app-sheet.js", "js/app-location.js", "js/app-map.js"]);
+    "js/places-store.js", "js/kitchen.js", "js/suggest.js", "js/app-shell.js", "js/app-sheet.js", "js/app-location.js",
+    "js/app-map.js"]);
 });
 
 Deno.test("if the places cannot be loaded, a notice stays on screen", () => {

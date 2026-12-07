@@ -8,7 +8,10 @@ import assert from "node:assert/strict";
 async function page(scripts = ["js/kitchen.js"]) {
   const html = await Deno.readTextFile("index.html");
   const { window, document } = parseHTML(html);
-  const browser = { CELIACMAP_CONFIG: { SUPABASE_URL: "https://fixture.invalid", SUPABASE_ANON_KEY: "fixture" } };
+  const browser = {
+    CELIACMAP_CONFIG: { SUPABASE_URL: "https://fixture.invalid", SUPABASE_ANON_KEY: "fixture" },
+    addEventListener: window.addEventListener.bind(window),
+  };
   const bodies = [];
   // A realistic epoch: with a tiny value, `Date.now() - 0` is under the forms' 60 s cooldown.
   let now = 1_700_000_000_000;

@@ -6,6 +6,8 @@
    pipeline's Suggestion promoter geocodes + dedups + promotes each row into
    `places` (status 'pending') for the Validator to judge before it reaches
    the map. The service_role and Google keys never touch the browser.
+   Offline it says so and sends nothing: no copy of the form is kept or
+   queued (the app shows it before writing too, in #sg-offline).
    ===================================================================== */
 (function () {
   "use strict";
@@ -40,6 +42,7 @@
       sending: "Enviando…",
       success: "¡Gracias! Revisamos las sugerencias cada semana; si se confirma, el lugar aparecerá en el mapa.",
       error: "No se pudo enviar. Probá de nuevo en unos minutos.",
+      offline: "Sin conexión. Hace falta conexión para enviar la sugerencia; lo que escribas no se guarda ni se envía después.",
       config: "El formulario no está disponible en este momento."
     },
     en: {
@@ -48,6 +51,7 @@
       sending: "Sending…",
       success: "Thanks! We review suggestions every week; if it is confirmed, the place will appear on the map.",
       error: "Could not send. Please try again in a few minutes.",
+      offline: "You're offline. Sending the suggestion needs a connection; what you type is not saved or sent later.",
       config: "The form is not available right now."
     }
   };
@@ -56,12 +60,28 @@
     return document.documentElement.getAttribute("lang") === "en" ? "en" : "es";
   }
 
+  var offlineEl = document.getElementById("sg-offline");
+
+  function isOffline() {
+    return typeof navigator !== "undefined" && navigator.onLine === false;
+  }
+
+  function syncOffline() {
+    if (offlineEl) offlineEl.hidden = !isOffline();
+  }
+
+  syncOffline();
+  window.addEventListener("online", syncOffline);
+  window.addEventListener("offline", syncOffline);
+
   function show(key, kind) {
     statusEl.textContent = MSG[lang()][key];
     statusEl.classList.remove("is-success", "is-error");
     if (kind === "ok") statusEl.classList.add("is-success");
     else if (kind === "err") statusEl.classList.add("is-error");
     statusEl.hidden = false;
+    // The message sits under the button: bring it fully on screen (in the app, above the tab bar).
+    if (kind && statusEl.scrollIntoView) statusEl.scrollIntoView({ block: "nearest" });
   }
 
   form.addEventListener("submit", function (e) {
@@ -77,6 +97,11 @@
 
     if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
       show("config", "err");
+      return;
+    }
+
+    if (isOffline()) {
+      show("offline", "err");
       return;
     }
 
@@ -113,6 +138,7 @@
     submitBtn.disabled = true;
     form.setAttribute("aria-busy", "true");
     show("sending");
+    var answered = false;
 
     fetch(cfg.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/suggestions", {
       method: "POST",
@@ -125,14 +151,18 @@
       body: JSON.stringify(data)
     })
       .then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) {
+          answered = true;
+          throw new Error("HTTP " + res.status);
+        }
         try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch (e2) {}
         form.reset();
         renderedAt = Date.now();
         show("success", "ok");
       })
+      // No answer at all is a missing connection: the Android WebView keeps navigator.onLine true in airplane mode.
       .catch(function () {
-        show("error", "err");
+        show(answered ? "error" : "offline", "err");
       })
       .then(function () {
         submitBtn.disabled = false;
