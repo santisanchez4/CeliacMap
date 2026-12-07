@@ -123,18 +123,19 @@ Deno.test("Filtros opens and closes its panel; focus goes in and comes back to t
   assert.equal($("app-filters").hidden, true, "leaving the map closes the filters");
 });
 
-Deno.test("the Lista button opens the List tab; «Mi ubicación» only shows a notice and reads nothing", () => {
-  const { $, selected, timers } = loadShell();
+Deno.test("the Lista button opens the List tab; every tab change is announced; the shell leaves location to A6", () => {
+  const { $, selected, timers, document } = loadShell();
+  const tabs = [];
+  document.addEventListener("celiacmap:app-tab", (e) => tabs.push(e.detail));
   $("app-fab-list").click();
   assert.deepEqual(selected(), ["list"]);
-
+  $("app-tab-more").click();
   $("app-tab-map").click();
-  assert.equal($("app-status").hidden, true);
+  assert.deepEqual(tabs, ["list", "more", "map"], "app-location.js learns whether the map is visible");
+
   $("app-fab-locate").click();
-  assert.equal($("app-status").hidden, false);
-  assert.equal(timers.at(-1).ms, 4000);
-  timers.at(-1).fn();
-  assert.equal($("app-status").hidden, true);
+  assert.equal($("app-status").hidden, true, "«Mi ubicación» is app-location.js (frontend_app_location.test.js)");
+  assert.equal(timers.length, 0);
 });
 
 Deno.test("every app.html text has its English entry in main.js", () => {
@@ -255,11 +256,16 @@ Deno.test("a portrait phone opens on the whole of Uruguay: the pan limit never f
   }
 });
 
-Deno.test("app.html loads the public config, map-core, geo and the vote before the shell, the sheet and the map", () => {
+Deno.test("the list's «places in view» ignores the map while its tab is hidden (0 × 0 collapses the bounds; A03, A6)", () => {
+  const report = mapSource.slice(mapSource.indexOf("function wireVisible"), mapSource.indexOf("map.on(\"moveend\", report)"));
+  assert.ok(report.includes("if (!container.clientWidth || !container.clientHeight) return;"), report);
+});
+
+Deno.test("app.html loads the public config, map-core, geo and the vote before the shell, the sheet, the location and the map", () => {
   const { document } = parseHTML(html);
   const scripts = [...document.querySelectorAll("script[src]")].map((n) => n.getAttribute("src"));
   assert.deepEqual(scripts, ["js/main.js", "js/config.js", "js/map-core.js", "js/geo.js", "js/ranking.js",
-    "js/app-shell.js", "js/app-sheet.js", "js/app-map.js"]);
+    "js/app-shell.js", "js/app-sheet.js", "js/app-location.js", "js/app-map.js"]);
 });
 
 Deno.test("if the places cannot be loaded, a notice stays on screen", () => {
@@ -268,7 +274,6 @@ Deno.test("if the places cannot be loaded, a notice stays on screen", () => {
   emit("celiacmap:app-places-error");
   assert.equal($("app-status").hidden, false);
   assert.equal($("app-status").querySelector('[data-app-msg="places-error"]').hidden, false);
-  assert.equal($("app-status").querySelector('[data-app-msg="locate"]').hidden, true);
   assert.equal(timers.length, before, "no timer hides it");
 });
 

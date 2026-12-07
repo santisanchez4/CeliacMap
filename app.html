@@ -44,9 +44,10 @@
         </button>
       </div>
 
+      <div id="app-locate" class="app-status app-locate" role="status" aria-live="polite" hidden></div>
+
       <p id="app-status" class="app-status" role="status" aria-live="polite" hidden>
-        <span data-app-msg="locate" data-i18n="app.locate.soon">«Mi ubicación» llega en una próxima versión de la app.</span>
-        <span data-app-msg="places-error" data-i18n="app.places.error" hidden>No se pudieron cargar los lugares. Revisá tu conexión y volvé a abrir la app.</span>
+        <span data-app-msg="places-error" data-i18n="app.places.error">No se pudieron cargar los lugares. Revisá tu conexión y volvé a abrir la app.</span>
       </p>
 
       <section id="app-filters" class="app-sheet" aria-labelledby="app-filters-title" hidden>
@@ -82,6 +83,7 @@
 
     <section id="app-panel-list" class="app-panel app-panel--page" role="tabpanel" aria-labelledby="app-tab-list" hidden>
       <h2 tabindex="-1" data-app-focus data-i18n="app.list.title">Lugares</h2>
+      <div id="app-list-near" class="app-list-near" aria-live="polite"></div>
       <p id="app-list-count" class="app-list-count" role="status">Cargando lugares…</p>
       <ul id="app-list" class="app-list"></ul>
     </section>
@@ -132,6 +134,7 @@
   <script src="js/ranking.js"></script>
   <script src="js/app-shell.js"></script>
   <script src="js/app-sheet.js"></script>
+  <script src="js/app-location.js"></script>
   <script type="module" src="js/app-map.js"></script>
 </body>
 </html>

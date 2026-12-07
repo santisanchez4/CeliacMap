@@ -8,7 +8,8 @@ import * as basemaps from "../assets/vendor/protomaps-basemaps/index.js";
 import { mapStyle } from "../js/app-map-style.js";
 import {
   CLUSTER_MAX_ZOOM, CLUSTER_RADIUS, COLORS, LAYER_IDS, PINS, PIN_CSS_PX, SOURCE_ID, STACK_BADGE, STACK_METERS, TOUCH_PX,
-  USER_LOCATION_BEFORE, metersBetween, nearestHit, pinKind, pinLayers, placeFeatures, placesSource, tapTarget, touchBox,
+  USER_COLOR, USER_LAYER_IDS, USER_LOCATION_BEFORE, USER_SOURCE_ID, metersBetween, nearestHit, pinKind, pinLayers,
+  placeFeatures, placesSource, tapTarget, touchBox, userLocationData, userLocationLayers,
 } from "../js/app-pins.js";
 
 const { document } = parseHTML("<!doctype html><html lang='es'><body></body></html>");
@@ -155,4 +156,22 @@ Deno.test("a tap: a group zooms, one pin opens, pins at one spot (or several at 
     "30 m apart and the map can still zoom: the nearest opens");
   assert.deepEqual(tapTarget([pinAt("a"), pinAt("c")], tap, project, true), { kind: "stack", ids: ["a", "c"] },
     "at the maximum zoom, every pin under the finger");
+});
+
+Deno.test("the location dot (A6): the web's blue, an accuracy circle in metres, one point or nothing, below the pins", () => {
+  const layers = userLocationLayers();
+  assert.deepEqual(layers.map((l) => l.id), [USER_LAYER_IDS.accuracy, USER_LAYER_IDS.dot], "the dot over its circle");
+  assert.ok(layers.every((l) => l.source === USER_SOURCE_ID && l.type === "circle"));
+  assert.equal(USER_COLOR, "#1d4ed8", "the web's .user-location-dot");
+  assert.ok(!pinLayers().some((l) => l.source === USER_SOURCE_ID), "drawn apart from the places");
+  assert.deepEqual(userLocationData(null).features, []);
+  assert.deepEqual(userLocationData({ lat: NaN, lng: 1 }).features, []);
+  const data = userLocationData({ lat: -34.9, lng: -56.16, accuracy: 100 });
+  assert.equal(data.features.length, 1);
+  assert.deepEqual(data.features[0].geometry.coordinates, [-56.16, -34.9]);
+  // 100 m at zoom 16 in Montevideo: 100 / (40075016.686 · cos(34.9°) / (512 · 2^16)) ≈ 102 px (MapLibre's 512 px tiles).
+  const px = data.features[0].properties.k * 2 ** 16;
+  assert.ok(px > 100 && px < 104, String(px));
+  assert.equal(userLocationData({ lat: -34.9, lng: -56.16 }).features[0].properties.k, 0, "no accuracy, no circle");
+  assert.deepEqual(Object.keys(data.features[0].properties), ["k"], "only the circle size, nothing else");
 });

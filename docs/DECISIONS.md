@@ -6133,6 +6133,42 @@ una subida en 443 partes); 206 con `Content-Range`, cabecera `PMTiles`, `Cache-C
   movimientos.
 - Al cerrar ADR-012 para Argentina se agrega `"Argentina"` a `CONTACT_COUNTRIES`, con su test, en una rama aparte.
 
+### A6: la ubicación en la app (punto azul con el mapa visible, distancias y Lista ordenada) (2026-12-07)
+
+**Qué se hizo (`feat/app-location`).**
+- La ubicación vive en un módulo propio, `js/app-location.js`, y no en el del mapa como decía el plan: así la guardia
+  estática exige que `watchPosition` aparezca una sola vez, solo ahí y con su `clearWatch`. Pasa la posición en memoria
+  con `celiacmap:app-position` (`null` al apagar), que la ficha y la Lista ya escuchaban (A5).
+- Al abrir no se pide permiso ni se lee nada. «Mi ubicación» y «Ver lugares cerca tuyo» muestran primero la explicación
+  («Usar mi ubicación» / «Ahora no»); después, un solo `watchPosition` mientras la pestaña Mapa está visible, con
+  `{ enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }`, «Buscando tu ubicación…» desde el toque y mensajes
+  para permiso denegado (con la ruta en Ajustes), falla y tiempo vencido. En la Lista, una sola lectura por toque.
+- El punto azul y su círculo de precisión son capas del mapa (`js/app-pins.js`) debajo de los grupos y sus números.
+- Salir del Mapa corta el seguimiento y quita el punto; la última lectura queda en memoria para que la Lista siga
+  ordenada. Segundo plano, pantalla bloqueada (`visibilitychange`), `pagehide` y «Quitar mi ubicación» la olvidan.
+  Volver al Mapa no lo reactiva sin un toque nuevo.
+
+**Dos errores que solo aparecieron en el Galaxy A03 (cada uno con su test, que fallaba antes del arreglo).**
+- **El evento `pause` de Capacitor no sirve para apagar la ubicación.** Android pausa la app mientras muestra su propio
+  diálogo de permiso, con la página todavía visible: el `pause` cancelaba la lectura que la persona acababa de pedir y,
+  al aceptar «Mientras la app está en uso», no aparecía nada. Se comprobó con un registro de eventos en el WebView:
+  `pause` llegó con la página visible; al ir al inicio y al bloquear la pantalla, la página pasa a oculta y
+  `visibilitychange` lo cubre. `native.js` vuelve a escuchar solo Atrás.
+- **La Lista tomaba el encuadre de un mapa oculto.** Con la pestaña Mapa oculta, el contenedor mide 0 × 0 y su
+  redimensión termina en un `moveend` con el encuadre colapsado, así que la Lista mostraba solo los 2 lugares del centro.
+  `wireVisible` ignora ese informe mientras el mapa no tiene tamaño.
+
+**Textos (con el OK del responsable).** La regla «Location in memory, foreground only» de `CLAUDE.md` se reescribió con
+el texto aprobado, con un solo cambio de hecho: no usa el `pause` de Capacitor (por el error de arriba). La política de
+privacidad pasa a v1.1.3 (7 de diciembre de 2026) con el §3.10 redactado por el responsable, igual en `privacidad.html`
+y en el borrador v1.2. Se verificó la frase «Si la rechazás…»: la web tiene mapa, búsqueda y chat, y la app tiene mapa y
+lista. Para dejar al menos 800 caracteres libres en `CLAUDE.md`, los enlaces A2–A5 y las líneas de «Privacy and legal
+texts» y «Partner program» pasaron completos al índice por tema de este archivo.
+
+**Pruebas.** 245 tests de frontend. Galaxy A03 (APK debug, 2026-12-07): el pedido de permiso del sistema (en
+`db/checks/app-location/`, sin ubicación visible), el punto azul, una ficha con «A 350 m en línea recta» y la Lista con
+3 lugares ordenados por distancia. Esas tres capturas muestran la ubicación del responsable y quedan fuera del repo.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
@@ -6782,6 +6818,9 @@ every link, and its one-line-per-phase list of the finished phases. CLAUDE.md ke
 - **Agents and platform (Jan 2026 → 09-16)** — landing to product, Social and Web agents, three-tier rubric with code gates 0.85 / 0.7 / 0.5 + MCP server, outreach and its reply webhook, Pages deploy. [product](#product-evolution-landing--functional-product) · [social](#social-agent-design-decisions) · [web v3](#web-discovery-agent-v3-design-decisions) · [AI Toolkit](#ai-toolkit-prompts--skill--mcp-server-design-decisions) · [outreach](#outreach-agent-design-decisions) · [reply webhook](#outreach-reply-webhook-etapa-2-design-decisions) · [Pages](#github-pages-deploy-decision) · [build status](#build-status-phases)
 - **Mobile, PWA and location (2026-10-01 → 10-05)** — PWA first, Capacitor Android for demos (first real phone 2026-12-03: «Cerca mío» scrolls into view), location only on tap, branch + PR workflow, runners on `ubuntu-24.04` (debt: move to 26). [pilot](#mobile-demo-pilot-and-pr-workflow-2026-10-02) · [ADR-010](architecture/ADR-010-mobile-strategy.md) · [plan](plans/PLAN-mobile-app.md) · [Android](#android-demo-app-with-capacitor-2026-10-03) · [«Cerca mío»](#cerca-mío--location-on-tap-in-memory-only-2026-10-02) · [PWA](#pwa-shell-installable-app-network-first-2026-10-02) · [icons](#favicon-and-app-icons-unified-with-the-header-logo-2026-10-02) · [polish](#assistant-and-map-interaction-polish-2026-10-01) · [runners](#ci-runners-pinned-to-ubuntu-2404-2026-10-05) · [teléfono real](#primera-prueba-en-un-android-real-cerca-mío-se-desplaza-a-la-vista-2026-12-03)
 - **Data quality, dedup and scope (2026-09-01 → 10-13)** — IM Montevideo's licensed-premises layer as evidence (never an approval), one Google place one row, a social profile is not a website, UY+AR bounding box, Brazil / Chile rows discarded, address geocode fallback. [dedup](#one-google-place-one-row--dedup-across-sources-2026-09-27) · [social profile](#a-social-profile-is-not-a-website-2026-10-01) · [monthly review](#monthly-run-review-and-admin-decisions-2026-10-01) · [data pass](#audit-data-quality-pass-2026-09-25--fictional-seed-places-wrong-countrycity-non-business-rows) · [Brazil](#brazil-out-of-scope-places--curitiba-cluster-2026-09-01) · [scope guard](#geographic-scope-guard--insert_place_candidate-bounding-box-2026-09-01) · [geocode-gate](#geocode-gate--address-fallback-resolve_location) · [ranking seed](#community-ranking-seed--data-quality-findings-adr-005-fase-d-2026-09-02) · [IM Montevideo](#im-montevideo-as-an-evidence-source-2026-10-13) · [Updater location](#el-updater-no-reescribe-ciudad-país-ni-región-2026-11-20)
+- **Privacy and legal texts (2026-09-29 → 10-06)** — `places` read by column grant, `owner_celiac` out (columns dropped 2026-10-14), retention windows, deletion requests, policy + terms v1.1 (edit the `.md` first). [grant](#places-public-read-by-column-grant--privacy-phase-1-2026-09-29) · [phase 1](#privacy-phase-1--owner_celiac-out-retention-ip-hmac-deletion-requests-2026-09-29) · [phase 2](#privacy-phase-2--retention-windows-and-providers-2026-09-30) · [v1.0](#privacy-policy-and-terms-of-use-published-v10-2026-10-05) · [v1.1](#legal-texts-v11--minors-clause-2026-10-06) · [Google reviews ToS](#google-places-reviews--tos-driven-access-restriction--30-day-expiration-2026-09-05)
+- **Partner program «CeliacMap Aliado» (2026-10-14)** — paid monthly sponsorship via Mercado Pago, built in staging first; map stays neutral (Option A), review before charging, visible only if paid + admin-approved; phase 0 = docs only, legal v1.2 drafts in separate files. [phase 0](#partner-program-celiacmap-aliado--phase-0-documents-2026-10-14) · [phase 1 staging](#partner-program--phase-1-staging-project-and-its-database-2026-10-15) · [frontend](#partner-program--phase-1-frontend-behind-the-switch-2026-10-17) · [ADR-011](architecture/ADR-011-partner-program-payments.md) · [plan](plans/PLAN-partner-program.md)
+- **Own data and store app — tasks A2–A5 (2026-12-03)** — [A2 map-core](#a2-lo-común-del-mapa-sale-a-jsmap-corejs-2026-12-03) · [A3 app.html](#a3-apphtml-el-esqueleto-de-la-app-2026-12-03) · [A4 pines](#a4-pines-grupos-y-leyenda-en-el-mapa-de-la-app-2026-12-03) · [A5 ficha](#a5-ficha-en-hoja-inferior-n-lugares-en-este-punto-y-pestaña-lista-2026-12-03)
 
 ### Finished phases (✅)
 

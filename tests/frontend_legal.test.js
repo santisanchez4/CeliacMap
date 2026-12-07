@@ -7,8 +7,9 @@ import { SITE_FILES } from "../apps/mobile/scripts/web-bundle.mjs";
 
 const PAGES = [
   // 1.1.2 (2026-11-29): «calificación» left §3.6 when the map stopped showing the Google rating (ADR-012, T9).
+  // 1.1.3 (2026-12-07): §3.10 covers the app's location (A6, ADR-013 D4).
   { html: "privacidad.html", md: "docs/legal/politica-de-privacidad.md", title: "Política de privacidad de CeliacMap",
-    version: "Versión 1.1.2 · Última actualización: 29 de noviembre de 2026" },
+    version: "Versión 1.1.3 · Última actualización: 7 de diciembre de 2026" },
   { html: "terminos.html", md: "docs/legal/terminos-de-uso.md", title: "Términos de uso de CeliacMap",
     version: "Versión 1.1.1 · Última actualización: 18 de noviembre de 2026" },
 ];
@@ -80,9 +81,12 @@ for (const page of PAGES) {
 Deno.test("the location section is published as approved: the device gives it to the page, browser or app", async () => {
   const md = squash(await Deno.readTextFile("docs/legal/politica-de-privacidad.md"));
   const section = md.slice(md.indexOf("### 3.10"), md.indexOf("## 4."));
-  assert.ok(section.includes("tu dispositivo le da tu ubicación a la página **una vez**"));
+  assert.ok(section.includes("tu dispositivo le da tu ubicación a la página o a la app de CeliacMap que tenés abierta"));
+  assert.ok(section.includes("En la web se lee **una vez** por toque."));
+  assert.ok(section.includes("el seguimiento se apaga al pasar a otra pestaña y no vuelve a encenderse sin que lo pidas"));
+  assert.ok(section.includes("Nunca usamos tu ubicación en segundo plano."));
   assert.ok(!section.includes("nos da tu ubicación"));
-  assert.equal((section.match(/navegador/g) || []).length, (section.match(/navegador o de la app/g) || []).length);
+  for (const mention of section.match(/[^.]*navegador[^.]*/g) || []) assert.ok(/app/.test(mention), mention);
   assert.ok(!md.includes("BORRADOR"));
 });
 

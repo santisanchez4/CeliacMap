@@ -122,7 +122,8 @@ body.app {
   stroke-linejoin: round;
 }
 
-.app-fab[aria-expanded="true"] {
+.app-fab[aria-expanded="true"],
+.app-fab.is-active {
   background: var(--green-deep);
   color: var(--color-surface);
 }
@@ -143,6 +144,43 @@ body.app {
 }
 
 .app-status[hidden] { display: none; }
+
+/* «Mi ubicación» (A6): the same pill as the status, with its actions; in Lista, a bar above the places. */
+.app-locate-text { margin: 0; }
+
+.app-locate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.app-locate-action {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+
+.app-locate-action--primary {
+  border-color: var(--color-surface);
+  background: var(--color-surface);
+  color: var(--green-deepest);
+}
+
+.app-list-near { margin-top: 12px; }
+
+.app-list-near .app-locate-action { color: var(--green-deep); }
+
+.app-list-near .app-locate-action--primary {
+  border-color: var(--green-deep);
+  background: var(--green-deep);
+  color: var(--color-surface);
+}
 
 /* Sits above the map attribution, which stays visible (OSM / Protomaps credit). */
 .app-sheet {

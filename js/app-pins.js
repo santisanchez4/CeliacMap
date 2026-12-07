@@ -3,8 +3,10 @@
    The places on the app map: which pin each place gets, the map layers
    that draw them (a symbol layer, not DOM markers), their order, the
    44 px touch target, and the places that share one spot (a stack: one
-   pin on top with a mark, and a list on tap). Pure: no DOM, no network,
-   no location.
+   pin on top with a mark, and a list on tap), and the layers of the
+   location dot (A6). Pure: no DOM, no network, and it never asks for or
+   keeps a position: userLocationData only turns the one it is given into
+   map data.
    ===================================================================== */
 
 export const SOURCE_ID = "places";
@@ -13,6 +15,11 @@ export const LAYER_IDS = {
 };
 // A6: the user-location dot goes below every CeliacMap layer, so it never hides a pin or a group's number.
 export const USER_LOCATION_BEFORE = LAYER_IDS.clusters;
+export const USER_SOURCE_ID = "user-location";
+export const USER_LAYER_IDS = { accuracy: "user-location-accuracy", dot: "user-location-dot" };
+// The web's dot colour (css/styles.css .user-location-dot), so both read as «you are here».
+export const USER_COLOR = "#1d4ed8";
+const EARTH_CIRCUMFERENCE_M = 40075016.686;
 
 export const PIN_CSS_PX = 28;
 export const TOUCH_PX = 44;
@@ -139,6 +146,40 @@ export function pinLayers() {
         "text-allow-overlap": true
       },
       paint: { "text-color": COLORS.stackText }
+    }
+  ];
+}
+
+// The dot as map data: one point, or nothing. k is the accuracy circle's radius in pixels at zoom 0 (512 px tiles).
+export function userLocationData(position) {
+  const empty = { type: "FeatureCollection", features: [] };
+  if (!position || !Number.isFinite(position.lat) || !Number.isFinite(position.lng)) return empty;
+  const accuracy = Number.isFinite(position.accuracy) && position.accuracy > 0 ? position.accuracy : 0;
+  const k = (accuracy * 512) / (EARTH_CIRCUMFERENCE_M * Math.cos((position.lat * Math.PI) / 180));
+  return {
+    type: "FeatureCollection",
+    features: [{ type: "Feature", geometry: { type: "Point", coordinates: [position.lng, position.lat] }, properties: { k } }]
+  };
+}
+
+// The accuracy circle (how far off the reading may be) and the dot, both below the pins (USER_LOCATION_BEFORE).
+export function userLocationLayers() {
+  return [
+    {
+      id: USER_LAYER_IDS.accuracy, type: "circle", source: USER_SOURCE_ID,
+      paint: {
+        "circle-color": USER_COLOR,
+        "circle-opacity": 0.12,
+        "circle-stroke-color": USER_COLOR,
+        "circle-stroke-opacity": 0.45,
+        "circle-stroke-width": 1,
+        "circle-pitch-alignment": "map",
+        "circle-radius": ["interpolate", ["exponential", 2], ["zoom"], 0, ["get", "k"], 22, ["*", ["get", "k"], 4194304]]
+      }
+    },
+    {
+      id: USER_LAYER_IDS.dot, type: "circle", source: USER_SOURCE_ID,
+      paint: { "circle-color": USER_COLOR, "circle-radius": 8, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 }
     }
   ];
 }

@@ -271,7 +271,6 @@
     "app.fab.locate": "My location",
     "app.fab.filters": "Filters",
     "app.fab.list": "List",
-    "app.locate.soon": "«My location» arrives in an upcoming version of the app.",
     "app.filters.title": "Filters",
     "app.filters.soon": "Filters by label and type of place arrive in an upcoming version.",
     "app.places.error": "Couldn't load the places. Check your connection and open the app again.",
