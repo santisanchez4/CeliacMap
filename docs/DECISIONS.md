@@ -6084,6 +6084,27 @@ cubren solo Uruguay.
     antes; la garantía de fuente propia de la ficha (A5) vale solo para Uruguay. Mitigación posible, como decisión aparte:
     no mostrar teléfono, horarios ni sitio web de Argentina hasta su migración.
 
+### D9: la app se publica con Uruguay migrado y sin el contacto de Argentina (2026-12-07)
+
+**Decidido por el responsable (2026-12-07): opción B con la mitigación** de la entrada anterior (ADR-013 decisión 9, plan
+de la app §8 y §10).
+- **Cuándo se publica:** cuando ADR-012 esté completo para Uruguay (T10, T10b, T11 y T12 sobre las filas uruguayas). No
+  espera a Argentina.
+- **Qué se ve de Argentina:** sus lugares, como en la web (nombre, dirección, ubicación, etiqueta, «Cómo llegar» y «Ver en
+  Google Maps»), pero **la ficha de la app no muestra teléfono, horarios ni sitio web** hasta que Argentina termine su
+  migración.
+- **Cómo se implementa (A1c):** `country` entra en la lectura de la app (ya está en el grant público de `places`, así que no
+  hay migración). `js/app-sheet.js` tiene una lista cerrada de países migrados, hoy solo `Uruguay`, y muestra esos tres
+  campos solo para ellos. Un lugar de otro país, o sin país, no los muestra: la regla falla hacia ocultar. La web y el chat
+  no cambian. Test en `frontend_app_sheet.test.js`: Argentina con los tres campos cargados no muestra ninguno, Uruguay los
+  muestra y un lugar sin país no los muestra.
+- **Dónde va:** en A1c y no en A6, porque A1c es la tarea de código que trae Argentina a la app y A6 es de ubicación. A11
+  espera a A1c.
+- **Cuándo se quita:** al cerrar ADR-012 para Argentina se agrega `Argentina` a la lista, con su test, en una rama aparte.
+- **Por qué no la opción A:** Argentina tiene unas 2,5 veces las filas de Uruguay y esperar su migración atrasaba la
+  publicación. Lo que la mitigación no cubre: la ubicación de un lugar argentino puede seguir viniendo de Google hasta su
+  migración, igual que en la web.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

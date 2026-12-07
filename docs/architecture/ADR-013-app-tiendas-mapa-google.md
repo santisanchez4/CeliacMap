@@ -8,8 +8,9 @@ descartó por el §3.2.3 (d)(iii) de los términos de Maps Platform y por la [pr
 (ver «Historia»). El nombre del archivo se conserva para no romper enlaces.
 
 Amplía [ADR-010](ADR-010-mobile-strategy.md) (piloto PWA + Capacitor Android). **2026-12-04:** la app muestra Uruguay y
-Argentina, como la web. Cómo depende la publicación de [ADR-012](ADR-012-datos-propios-sin-google.md) con Argentina visible
-es una decisión abierta del responsable, a tomar antes de A11 (decisión 9).
+Argentina, como la web. **2026-12-07:** se publica cuando [ADR-012](ADR-012-datos-propios-sin-google.md) esté completo
+para Uruguay; hasta que Argentina termine su migración, la ficha de la app no muestra teléfono, horarios ni sitio web de
+los lugares argentinos (decisión 9).
 
 ## Contexto
 
@@ -59,11 +60,13 @@ ranking, opiniones, formularios, bilingüe) para un responsable que trabaja solo
 9. **Países y publicación (D1, revisada el 2026-12-04).** La app muestra **Uruguay y Argentina, como la web**, sin filtro
    de países (decisión del responsable, 2026-12-04). El texto anterior («Uruguay se publica cuando ADR-012 esté completo
    para los lugares de Uruguay; Argentina entra después, con una lista de países en la configuración») queda reemplazado.
-   **Decisión abierta del responsable, antes de A11:** con Argentina visible, cuándo se publica (plan §8):
-   - **Opción A:** esperar a que ADR-012 esté completo también para Argentina (T10, T10b, T11 y T12 sobre las filas
-     argentinas).
-   - **Opción B:** publicar con ADR-012 completo para Uruguay, asumiendo que los lugares argentinos siguen pendientes de
-     migración, como ya pasa en la web.
+   **Publicación (D9, decidida por el responsable el 2026-12-07): opción B con la mitigación.** La app se publica cuando
+   ADR-012 esté completo para Uruguay (T10, T10b, T11 y T12 sobre las filas uruguayas). Los lugares argentinos se muestran
+   como en la web, pero **la ficha de la app no muestra teléfono, horarios ni sitio web de un lugar cuyo país no terminó
+   ADR-012**. La regla es una lista cerrada en el código de la app con los países migrados (hoy solo Uruguay): un lugar de
+   otro país, o sin país, no muestra esos tres campos. Argentina entra en la lista cuando termine su migración. Nombre,
+   dirección, ubicación, etiqueta, «Cómo llegar» y «Ver en Google Maps» se muestran como en la web. Se implementa en A1c,
+   con su test. La opción A (esperar ADR-012 también para Argentina) se descartó porque atrasaba la publicación.
 10. **Ubicación (D4).** El permiso se pide solo al tocar «Mi ubicación» o «Ver lugares cerca tuyo», después de la
     explicación, y solo «mientras se usa la app». Después de ese toque, un `watchPosition` mueve el punto azul y recalcula
     distancias **solo con la pestaña Mapa visible**. Se apaga al salir del mapa, al pasar a segundo plano o bloquear la
@@ -86,10 +89,10 @@ ranking, opiniones, formularios, bilingüe) para un responsable que trabaja solo
 1. **Módulos compartidos** extraídos de `js/map.js`; la web no cambia (A2).
 2. **App Android** (`app.html`, mapa, pines, hoja, ubicación, lugares guardados, Más) y QA en el teléfono real (A3–A10).
 3. **Prueba cerrada en Play** con personas de la comunidad de Uruguay.
-4. **Publicación en Play**, con la condición que fije la decisión 9 (abierta).
+4. **Publicación en Play** cuando ADR-012 esté completo para Uruguay, con el contacto de Argentina oculto (decisión 9).
 5. **iOS** y App Store.
-6. ~~**Argentina** en la app.~~ Desde el 2026-12-04 Argentina se ve desde la v1 (decisión 9); lo que queda abierto es la
-   condición de publicación.
+6. ~~**Argentina** en la app.~~ Desde el 2026-12-04 Argentina se ve desde la v1 (decisión 9). Su teléfono, horarios y
+   sitio web vuelven a la ficha de la app cuando termine su migración a ADR-012.
 
 ## Consecuencias positivas
 
@@ -112,4 +115,5 @@ Se descartó porque el §3.2.3 (d)(iii) de los términos de Maps Platform prohí
 también proponía edificios 3D e inclinación; D8 los dejó afuera.
 
 El 2026-12-04 el responsable decidió que la app muestre Uruguay y Argentina, como la web (decisión 9). Los mosaicos pasan
-al recorte UY + AR z15, y la condición de publicación queda abierta hasta antes de A11.
+al recorte UY + AR z15, y la condición de publicación quedó abierta. El 2026-12-07 la cerró con la opción B: se publica
+con Uruguay migrado y sin el contacto de los lugares argentinos hasta su migración.

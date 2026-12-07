@@ -286,8 +286,11 @@ También cambian:
 **Decidido por el responsable (2026-12-04):** la app muestra Uruguay y Argentina, como la web, sin filtro de países.
 Necesita el recorte UY + AR en R2 (§3, A1b) y ampliar el paneo y el encuadre inicial (A1c).
 
-**Decisión abierta del responsable (D9), antes de A11:** con Argentina visible, cuándo se publica. Datos del 2026-12-04:
-110 lugares aprobados en Uruguay y 268 en Argentina (71 %).
+**Decidido por el responsable (D9, 2026-12-07): opción B con la mitigación.** La app se publica cuando ADR-012 esté
+completo para Uruguay. Los lugares argentinos se muestran como en la web, pero la ficha de la app no muestra su teléfono,
+horarios ni sitio web hasta que Argentina termine su migración. Requisito y test en A1c (§11).
+
+Las opciones, como se plantearon el 2026-12-04, con 110 lugares aprobados en Uruguay y 268 en Argentina (71 %):
 - **Opción A: esperar ADR-012 también para Argentina** (T10, T10b, T11 y T12 sobre las filas argentinas).
   - A favor: ubicación y contacto con fuente propia en los dos países. La garantía de fuente propia de la ficha (A5) vale
     para todo lo que muestra la app, y la app en tiendas no muestra datos que hoy vienen de Google.
@@ -297,8 +300,8 @@ Necesita el recorte UY + AR en R2 (§3, A1b) y ampliar el paneo y el encuadre in
   - A favor: publica antes, con el mismo contenido que la web.
   - En contra: la garantía de fuente propia de la ficha vale solo para Uruguay. En Argentina, teléfono, horarios, sitio
     web y ubicación pueden seguir viniendo de Google.
-  - Posible mitigación, sin cambio de base y como decisión aparte: hasta que Argentina termine ADR-012, la ficha de la app
-    no muestra teléfono, horarios ni sitio web de los lugares de Argentina.
+  - Mitigación (elegida): hasta que Argentina termine ADR-012, la ficha de la app no muestra teléfono, horarios ni sitio
+    web de los lugares de Argentina. Sin cambio de base: es una regla del código de la app.
 
 ## 9. Fuera de la v1
 
@@ -324,7 +327,7 @@ Necesita el recorte UY + AR en R2 (§3, A1b) y ampliar el paneo y el encuadre in
 | D6 | Pines (§4.2) | **Sí:** cuadrado verde `#176b4d` con «100» y círculo ámbar `#a4670f` con punto. El ámbar se mantiene para que las dos etiquetas se distingan claramente. Excepción a «no amber» en `CLAUDE.md`: el ámbar solo para la etiqueta «Tiene opciones sin gluten» (pines, leyenda y su chip o etiqueta, en web y app). La web ya lo usaba así. Contraste ≥ 3:1 verificado (mínimo 3,16:1) |
 | D7 | iOS | **Después de Android**; el entorno de build se decide en la Fase 5 |
 | D8 | Estilo del mapa (Q5) | **El de la prueba**: capturas `chr-cerca-mio`, `chr-buenosaires`, `chr-ciudadvieja`, `chr-montevideo` y `emu-sin-senal`. 2D, sin edificios 3D y sin inclinación por defecto, norte arriba (rotación permitida con brújula). Íconos de puntos de interés **solo con zoom alto, a nivel cuadra** (opción B). Pines de CeliacMap siempre por encima de cualquier ícono del mapa, con las formas de D6. **Antes de cerrar A4:** capturas de Montevideo, Ciudad Vieja y Fray Bentos para el responsable |
-| D9 | Publicación con Argentina visible (§8) | **Abierta**, del responsable antes de A11: opción A o B |
+| D9 | Publicación con Argentina visible (§8) | **Opción B con la mitigación (2026-12-07).** Se publica cuando ADR-012 esté completo para Uruguay. Los lugares argentinos se ven como en la web, pero la ficha de la app no muestra su teléfono, horarios ni sitio web hasta que Argentina termine su migración (A1c) |
 
 **Contraste de los pines contra el estilo efectivo** (los colores que redefinió la prueba más los de «light» 5.7.2 que
 quedan), medido el 2026-12-03:
@@ -357,8 +360,8 @@ quedan), medido el 2026-12-03:
 | A9 | `docs/legal-app` | Política (§5.2, §3.7, §3.9, §7), términos, «Licencias y datos del mapa», ficha de datos de Play | Revisión del responsable; versión y fecha nuevas |
 | A10 | (QA) | Emulador y teléfono prestado: el §5 de la prueba MapLibre más la lista de la app. Rendimiento y memoria ya medidos en un Galaxy A03, el peor caso (informe §6, 2026-12-03); faltan 4G real, sin señal y batería sin USB. **Gestos con la app final en un teléfono real** (no se evaluaron en la prueba): pellizcar para acercar y alejar sin tirones, rotar con dos dedos con la brújula respondiendo y volviendo al norte, y tamaño de toque de los pines (se aciertan con el dedo, también con varios juntos). **Visto en A4 (Galaxy A03):** un pin en el borde derecho puede quedar debajo de los botones flotantes (decidir si el mapa reserva ese margen o los botones se achican), y un doble toque sobre un pin acerca el mapa y además abre su ficha (decidir si el primer toque espera al segundo antes de abrirla). **Visto en A5:** abierta con la pantalla apagada, Uruguay quedó corrido hacia el sur; con la pantalla prendida entra entero (decidir si se vuelve a encuadrar al primer `resize` mientras el mapa no se movió) | Informe con las marcas [EMU] / [REAL]; una fila por gesto con ✅ / ❌ |
 | A1b | (operación) | Subir el recorte UY + AR z15 (`uy-ar-20261128.pmtiles`, 2.320.348.969 bytes, MD5 `7a40fcf3eb8de32409ef0f63f78a7c21`, ya en `spike/maplibre/data/`) a R2 con rclone y `Cache-Control: public, max-age=31536000, immutable`. El token nuevo, solo de `celiacmap-mapa`, lo crea el responsable; comandos literales, `--dry-run` y «dale» | Tamaño, `rclone hashsum MD5` (la subida es multiparte: el ETag no es el MD5), 206 con `Range`, cabecera `PMTiles`, CORS como en A1 |
-| A1c | `feat/app-uy-ar-map` | `TILES_URL` al archivo nuevo, `MAX_BOUNDS` que cubra Uruguay y Argentina y encuadre inicial como la web (Río de la Plata), con el test de Mercator ajustado. Sin filtro de países | Tests; en el A03, Buenos Aires y Mendoza con mapa de fondo y Uruguay como hoy |
-| A11 | (operación) | Cuenta de Play como persona física (USD 25), prueba cerrada (12 personas durante 14 días) y producción, después de D9 | Cada paso con el OK; nada se publica sin «dale» |
+| A1c | `feat/app-uy-ar-map` | `TILES_URL` al archivo nuevo, `MAX_BOUNDS` que cubra Uruguay y Argentina y encuadre inicial como la web (Río de la Plata), con el test de Mercator ajustado. Sin filtro de países. **Contacto de Argentina oculto (D9):** `country` entra en la lectura de la app (ya está en el grant público); `js/app-sheet.js` tiene una lista cerrada de países migrados a ADR-012 (hoy `["Uruguay"]`) y solo para esos muestra teléfono, horarios y sitio web. Un lugar de otro país o sin país no los muestra; nombre, dirección, etiqueta, «Cómo llegar» y «Ver en Google Maps» siguen. La web y el chat no cambian. Argentina entra en la lista cuando termine su migración | Tests; en `frontend_app_sheet.test.js`, un lugar de Argentina con teléfono, horarios y sitio web no muestra ninguno de los tres, uno de Uruguay los muestra y uno sin país no los muestra; en el A03, Buenos Aires y Mendoza con mapa de fondo, Uruguay como hoy y la ficha de un lugar de Buenos Aires sin contacto |
+| A11 | (operación) | Cuenta de Play como persona física (USD 25), prueba cerrada (12 personas durante 14 días) y producción, cuando ADR-012 esté completo para Uruguay y A1c esté mergeada (D9) | Cada paso con el OK; nada se publica sin «dale» |
 | A12 | — | iOS (D7): fase posterior. Argentina ya se ve desde la v1 (§8) | — |
 
 **Orden:**
@@ -372,7 +375,8 @@ quedan), medido el 2026-12-03:
 8. A10;
 9. A11.
 
-En paralelo corre ADR-012 para Uruguay (T10, T10b, T11, T12). A11 espera a las dos cosas.
+En paralelo corre ADR-012 para Uruguay (T10, T10b, T11, T12). A11 espera a las dos cosas. A1b y A1c no dependen de ese
+orden; A1c va antes de A11 (D9).
 
 ## 12. Costos
 
