@@ -13,7 +13,7 @@
 import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import * as basemaps from "@protomaps/basemaps";
-import { MAX_BOUNDS, URUGUAY_BOUNDS, mapStyle } from "./app-map-style.js";
+import { ATTRIBUTION, MAX_BOUNDS, URUGUAY_BOUNDS, mapStyle } from "./app-map-style.js";
 import {
   LAYER_IDS, PINS, PIN_CSS_PX, SOURCE_ID, COLORS, STACK_BADGE, USER_LOCATION_BEFORE, USER_SOURCE_ID, pinLayers,
   placeFeatures, placesSource, tapTarget, touchBox, userLocationData, userLocationLayers
@@ -256,7 +256,8 @@ function start() {
       maxPitch: 0,
       pitchWithRotate: false,
       touchPitch: false,
-      attributionControl: { compact: false },
+      // A fixed credit: a source's attribution shows only after its tiles load, and offline they never do (A8).
+      attributionControl: { compact: false, customAttribution: ATTRIBUTION },
       locale: {
         "NavigationControl.ResetBearing": "Volver al norte",
         "AttributionControl.ToggleAttribution": "Mostrar u ocultar la atribución",

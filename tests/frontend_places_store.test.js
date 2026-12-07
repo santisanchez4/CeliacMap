@@ -192,7 +192,7 @@ Deno.test("the web never uses the copy and the service worker never touches the 
 
 Deno.test("the copy module keeps nothing about the person: no location, storage, network or form input", () => {
   const store = code(sources.store);
-  for (const word of [/geolocation/, /localStorage/, /sessionStorage/, /fetch\(/, /app-position/, /chat/, /form/, /cookie/]) {
+  for (const word of [/geolocation/, /localStorage/, /sessionStorage/, /\bfetch\(/, /app-position/, /\bchat\b/, /\bform\b/, /cookie/]) {
     assert.ok(!word.test(store), `places-store.js: ${word}`);
   }
 });

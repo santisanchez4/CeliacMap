@@ -6205,6 +6205,42 @@ línea, 30 días como máximo. Para dejar más de 800 caracteres libres en `CLAU
 Sin conexión tampoco se ve el mapa base, y con él desaparece la atribución «Protomaps © OpenStreetMap», porque MapLibre
 la toma de la fuente que no cargó. No se dibuja nada de OSM, pero queda anotado para revisarlo con A9.
 
+### A8: pestañas Sugerir y Más en la app, y atribución fija del mapa (2026-12-07)
+
+**Sugerir (`feat/app-more-suggest`).** `app.html` lleva el formulario A de la web con los mismos campos e ids, y corre
+los mismos `js/suggest.js` y `js/kitchen.js`: no hay una segunda versión. Un test compara los dos formularios campo por
+campo (nombre, opciones, límites, etiquetas) y otro fija lo que se manda: el mismo insert anónimo en `suggestions`, con
+`origin: "community"` como la web, sin ubicación y sin preguntas de salud. No hay botón de ubicación; la ubicación del
+teléfono nunca se lee.
+
+**Sin conexión.** No se manda, no se pone en cola y no se guarda nada; lo escrito queda solo en pantalla. El aviso es
+«Sin conexión. Hace falta conexión para enviar la sugerencia; lo que escribas no se guarda ni se envía después.» (en
+inglés también), en `suggest.js`, así que la web lo muestra igual. Hallazgo en el Galaxy A03: **el WebView de Android
+deja `navigator.onLine` en `true` en modo avión** (sin el permiso `ACCESS_NETWORK_STATE`, que la app no tiene y no se
+agregó), así que el aviso no depende de `onLine`: un envío que no recibe ninguna respuesta muestra el aviso de conexión, y
+un error HTTP sigue con «No se pudo enviar». El mensaje se trae a la vista para que no quede bajo la barra inferior. La
+hora del último envío en `localStorage` (el freno anti-spam de 60 s de la web) sigue igual, por decisión del responsable;
+un test comprueba que es lo único que se escribe.
+
+**Más.** Idioma ES / EN (el mismo selector de `main.js`), «Cómo leer las etiquetas» (sin cambios desde A5), privacidad,
+términos, contacto (`hola@celiacmap.org`), «Licencias y datos del mapa» (mapa con © OpenStreetMap / ODbL, la línea de
+ubicaciones L5, programas y tipografías) y la versión de la app (un test la iguala a `versionName`). Decisiones del
+responsable del 2026-12-07: la metodología no entra hasta que haya una versión pensada para el público (la v2.0 está
+dirigida a la ACA); ranking, opiniones, asistente y reportar un dato quedan para otra tarea. A9 puede revisar los textos
+de licencias.
+
+**Atribución fija.** «Protomaps © OpenStreetMap» pasa a `customAttribution` del mapa y sale de la fuente: MapLibre solo
+muestra la atribución de una fuente cuando cargan sus mosaicos, y sin conexión no cargaban (hallazgo de A7). Con test.
+
+**Un test de A7 que no probaba nada.** En `frontend_places_store.test.js` tres expresiones tenían un carácter de control en
+lugar de `\b` (lo escribió mal un script de edición), así que el chequeo de `fetch(`, `chat` y `form` en
+`places-store.js` nunca podía fallar. Corregido; ahora detecta un `fetch` agregado.
+
+**Pruebas.** 266 tests de frontend. Galaxy A03 (APK debug, 2026-12-07), capturas en `db/checks/app-more-suggest/`, sin
+ubicación: Más arriba y abajo, Sugerir, el mapa en modo avión con la atribución visible, y el intento de envío en modo
+avión con datos de prueba (antes de tocar «Enviar» se comprobó que el teléfono no tenía red; no se mandó nada). Al
+terminar se sacó el modo avión. No cambia ninguna regla vigente ni los permisos del APK.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
