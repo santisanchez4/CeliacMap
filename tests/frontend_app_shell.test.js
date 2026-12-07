@@ -179,7 +179,7 @@ Deno.test("every vendored file is present, and each library, the fonts and the i
 Deno.test("the base map style (D8): 2D, Spanish labels, map icons only at street-block zoom, no land cover", () => {
   const style = mapStyle(basemaps, "https://localhost/assets/vendor/");
   assert.equal(style.sources.protomaps.url, "pmtiles://" + TILES_URL);
-  assert.equal(TILES_URL, "https://mapa.celiacmap.org/uy-20261128.pmtiles");
+  assert.equal(TILES_URL, "https://mapa.celiacmap.org/uy-ar-20261128.pmtiles", "Uruguay + Argentina z15 (A1b)");
   assert.equal(style.glyphs, "https://localhost/assets/vendor/map-fonts/{fontstack}/{range}.pbf");
   assert.equal(style.sprite, "https://localhost/assets/vendor/map-sprites/light");
   const ids = style.layers.map((l) => l.id);
@@ -193,6 +193,14 @@ Deno.test("the base map style (D8): 2D, Spanish labels, map icons only at street
   const [[w, s], [e, n]] = URUGUAY_BOUNDS;
   const [[mw, ms], [me, mn]] = MAX_BOUNDS;
   assert.ok(mw < w && ms < s && me > e && mn > n, "the pan limit contains Uruguay");
+  // A1c: the pan reaches all of Argentina, inside the tiles' extract (-73.6,-55.1,-53.0,-21.7) plus a margin.
+  const reach = { "La Quiaca": [-65.59, -22.1], Iguazú: [-54.57, -25.6], Mendoza: [-68.84, -32.89],
+    Córdoba: [-64.18, -31.42], Bariloche: [-71.31, -41.13], "El Calafate": [-72.28, -50.34],
+    Ushuaia: [-68.3, -54.8], "Isla de los Estados": [-64.3, -54.8] };
+  for (const [name, [lon, lat]] of Object.entries(reach)) {
+    assert.ok(lon > mw && lon < me && lat > ms && lat < mn, `${name} is inside the pan limit`);
+  }
+  assert.ok(mw >= -75 && ms >= -56 && mn <= -20.5, "the limit does not reach far past the extract");
 });
 
 Deno.test("the map is 2D with north up, keeps the attribution open, and the compass only shows when rotated", () => {

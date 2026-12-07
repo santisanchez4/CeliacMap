@@ -1,6 +1,6 @@
 /* =====================================================================
    CeliacMap — app-map.js (app.html only; ADR-013)
-   The full-screen MapLibre map over the PMTiles of Uruguay: 2D, north up,
+   The full-screen MapLibre map over the PMTiles of Uruguay and Argentina: 2D, north up,
    rotation allowed (the compass appears when the map is rotated and puts
    north back up). The approved places are drawn as pins (app-pins.js);
    a tap opens the place sheet (app-sheet.js), a group zooms in, and the

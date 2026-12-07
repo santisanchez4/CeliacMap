@@ -106,12 +106,21 @@
     return core.tr("Redes", "Social");
   }
 
+  // D9 (ADR-013 decision 9): phone, hours and website show only for the countries that finished ADR-012. A closed list:
+  // another country, or none, hides them. Argentina joins when its migration ends. The web and the chat do not change.
+  var CONTACT_COUNTRIES = ["Uruguay"];
+
+  function showsContact(p) {
+    return CONTACT_COUNTRIES.indexOf(p.country) !== -1;
+  }
+
   // Phone, hours, website and social only when the published row has them: ADR-012 publishes them only with an own
   // source (the business's site or official account, outreach, an official registry, the admin).
   function contactHtml(p) {
     var P = core.LABELS.panel;
     var l = core.lang();
     var html = "";
+    if (!showsContact(p)) return "";
     if (p.phone) {
       var tel = String(p.phone).replace(/[^\d+]/g, "");
       html += '<div class="pp-field"><span class="pp-field-label">' + core.esc(P.phone[l]) + "</span>" +
@@ -141,7 +150,7 @@
       link(core.directionsUrl(p), core.esc(core.tr("Cómo llegar", "Get directions")), "app-action app-action--primary") +
       link(core.googleMapsSearchUrl(p), core.esc(core.tr("Ver en Google Maps", "View on Google Maps")));
     if (p.social_url) actions += link(p.social_url, core.socialIcon(p.social_url) + core.esc(socialLabel(p.social_url)));
-    if (p.website) actions += link(p.website, core.ICONS.external + core.esc(core.tr("Sitio web", "Website")));
+    if (p.website && showsContact(p)) actions += link(p.website, core.ICONS.external + core.esc(core.tr("Sitio web", "Website")));
 
     return (
       (category ? '<p class="app-place-meta">' + core.esc(category) + "</p>" : "") +

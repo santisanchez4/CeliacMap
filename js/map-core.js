@@ -16,7 +16,7 @@
 
   // The one read both maps make: approved places, only public columns (PLACES-PUBLIC-COLUMNS grant).
   var PLACES_QUERY =
-    "/rest/v1/places?select=id,name,lat,lng,category,city,safety_level,address,source," +
+    "/rest/v1/places?select=id,name,lat,lng,category,country,city,safety_level,address,source," +
     "phone,website,opening_hours,social_url,community_warning_at,vote_count" +
     "&status=eq.approved&order=name.asc,id.asc";
 
