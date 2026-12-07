@@ -106,12 +106,13 @@
     return core.tr("Redes", "Social");
   }
 
-  // D9 (ADR-013 decision 9): phone, hours and website show only for the countries that finished ADR-012. A closed list:
-  // another country, or none, hides them. Argentina joins when its migration ends. The web and the chat do not change.
-  var CONTACT_COUNTRIES = ["Uruguay"];
+  // D9 (ADR-013 decision 9): phone, hours and website show only for the countries that finished ADR-012. The closed
+  // list (MIGRATED_COUNTRIES) lives in places-store.js, which also keeps only their places in the copy (A7); without
+  // it, nothing shows.
+  var store = window.CeliacMapPlacesStore;
 
   function showsContact(p) {
-    return CONTACT_COUNTRIES.indexOf(p.country) !== -1;
+    return !!store && store.isMigrated(p);
   }
 
   // Phone, hours, website and social only when the published row has them: ADR-012 publishes them only with an own

@@ -9,6 +9,7 @@ const html = await Deno.readTextFile("app.html");
 const sources = {
   core: await Deno.readTextFile("js/map-core.js"),
   geo: await Deno.readTextFile("js/geo.js"),
+  store: await Deno.readTextFile("js/places-store.js"),
   ranking: await Deno.readTextFile("js/ranking.js"),
   shell: await Deno.readTextFile("js/app-shell.js"),
   sheet: await Deno.readTextFile("js/app-sheet.js"),
@@ -33,6 +34,7 @@ function load({ ranking = false, voted = [] } = {}) {
   vm.runInNewContext(sources.core, context);
   vm.runInNewContext(sources.geo, context);
   if (ranking) vm.runInNewContext(sources.ranking, context);
+  vm.runInNewContext(sources.store, context);
   vm.runInNewContext(sources.shell, context);
   vm.runInNewContext(sources.sheet, context);
   const $ = (id) => document.getElementById(id);

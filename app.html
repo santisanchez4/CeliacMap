@@ -48,6 +48,8 @@
 
       <p id="app-status" class="app-status" role="status" aria-live="polite" hidden>
         <span data-app-msg="places-error" data-i18n="app.places.error">No se pudieron cargar los lugares. Revisá tu conexión y volvé a abrir la app.</span>
+        <span data-app-msg="places-saved" hidden><span data-i18n="app.places.saved">Sin conexión. Lugares guardados el</span> <time data-app-saved></time><span data-i18n="app.places.stale">; pueden no estar al día. Los de Argentina necesitan conexión.</span></span>
+        <span data-app-msg="places-expired" hidden data-i18n="app.places.expired">Sin conexión. Los lugares guardados tienen más de 30 días y ya no se muestran. Conectate para ver los lugares al día.</span>
       </p>
 
       <section id="app-filters" class="app-sheet" aria-labelledby="app-filters-title" hidden>
@@ -132,6 +134,7 @@
   <script src="js/map-core.js"></script>
   <script src="js/geo.js"></script>
   <script src="js/ranking.js"></script>
+  <script src="js/places-store.js"></script>
   <script src="js/app-shell.js"></script>
   <script src="js/app-sheet.js"></script>
   <script src="js/app-location.js"></script>

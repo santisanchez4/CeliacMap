@@ -4,7 +4,9 @@
    buttons over the map, the Filters panel and the status notices. The
    place sheet, the list and the legend are app-sheet.js; «Mi ubicación»
    is app-location.js, which learns the visible tab from
-   celiacmap:app-tab. No location, storage or network here; Más in A8.
+   celiacmap:app-tab. Without a connection it says whether the places on
+   screen are the saved copy (with its date) or the copy expired
+   (places-store.js). No location, storage or network here; Más in A8.
    ===================================================================== */
 (function () {
   "use strict";
@@ -19,6 +21,7 @@
   var locateButton = document.getElementById("app-fab-locate");
   var status = document.getElementById("app-status");
   var statusTimer = null;
+  var savedAt = null;
 
   function panelOf(tab) {
     return document.getElementById(tab.getAttribute("aria-controls"));
@@ -116,7 +119,25 @@
   // «Mi ubicación» closes the place sheet; the location itself is app-location.js.
   if (locateButton) locateButton.addEventListener("click", closePlace);
 
-  document.addEventListener("celiacmap:app-places-error", function () { showStatus("places-error", 0); });
+  function renderSavedDate() {
+    var time = status && status.querySelector("[data-app-saved]");
+    var core = window.CeliacMapCore;
+    if (!time || savedAt === null) return;
+    var date = new Date(savedAt);
+    var en = core && core.lang() === "en";
+    time.setAttribute("datetime", date.toISOString().slice(0, 10));
+    time.textContent = date.toLocaleDateString(en ? "en-GB" : "es-UY", { day: "numeric", month: "long", year: "numeric" });
+  }
+
+  // No detail: nothing to show. «saved»: the copy is on screen, with its date. «expired»: the copy is past 30 days.
+  var PLACES_NOTICE = { saved: "places-saved", expired: "places-expired" };
+  document.addEventListener("celiacmap:app-places-error", function (event) {
+    var reason = event.detail && event.detail.reason;
+    savedAt = reason === "saved" ? event.detail.savedAt : null;
+    renderSavedDate();
+    showStatus(PLACES_NOTICE[reason] || "places-error", 0);
+  });
+  document.addEventListener("celiacmap:lang", renderSavedDate);
 
   document.addEventListener("celiacmap:app-open-place", function () { closeFilters(false); });
   document.addEventListener("celiacmap:app-open-stack", function () { closeFilters(false); });

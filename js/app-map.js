@@ -7,6 +7,8 @@
    list tab learns which places are in view. It never asks for the
    location: app-location.js passes it in memory (celiacmap:app-position)
    and this module only draws the dot while that position is live (A6).
+   The places come from places-store.js (A7): the saved copy first, if it
+   is fresh, then the list from Supabase, which replaces it.
    ===================================================================== */
 import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
@@ -19,6 +21,7 @@ import {
 
 const container = document.getElementById("app-map");
 const core = window.CeliacMapCore;
+const store = window.CeliacMapPlacesStore;
 const cfg = window.CELIACMAP_CONFIG || {};
 const PAGE_SIZE = 500;
 // Room for a group at the edge of the country (radius up to 26 px).
@@ -177,15 +180,36 @@ function wireTaps(map, byId) {
 }
 
 // Tells the list which places are inside the map's current view.
-function wireVisible(map, rows) {
+function wireVisible(map, current) {
   const report = () => {
     // A hidden Map tab measures 0 × 0 and its resize ends in a moveend with collapsed bounds: keep the last list.
     if (!container.clientWidth || !container.clientHeight) return;
     const bounds = map.getBounds();
-    emit("celiacmap:app-visible", rows.filter((p) => bounds.contains([p.lng, p.lat])).map((p) => p.id));
+    emit("celiacmap:app-visible", current.rows.filter((p) => bounds.contains([p.lng, p.lat])).map((p) => p.id));
   };
   map.on("moveend", report);
-  report();
+  return report;
+}
+
+// The first list adds the pins; a later one (the fresh list after the saved copy) replaces their data.
+function placesDrawer(map) {
+  const byId = new Map();
+  const current = { rows: [] };
+  let report = null;
+  return async (rows) => {
+    byId.clear();
+    for (const p of rows) byId.set(p.id, p);
+    current.rows = rows;
+    if (!report) {
+      await addPins(map, rows);
+      wireTaps(map, byId);
+      report = wireVisible(map, current);
+    } else {
+      map.getSource(SOURCE_ID).setData(placeFeatures(rows, core));
+    }
+    emit("celiacmap:app-places", rows);
+    report();
+  };
 }
 
 // The dot: shown only while the position is live (the Map tab watch), removed when it pauses or stops. The first
@@ -247,18 +271,17 @@ function start() {
   map.on("rotate", () => container.classList.toggle("is-rotated", Math.abs(map.getBearing()) > 0.5));
   map.on("error", (e) => console.warn("map error", e && e.error && e.error.message));
 
-  const places = core && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? fetchPlaces() : Promise.reject(new Error("no config"));
+  const fetchFresh = () => (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? fetchPlaces() : Promise.reject(new Error("no config")));
   // style.load, not load: the pins show even when the base-map tiles fail (no signal).
   const loaded = new Promise((resolve) => map.once("style.load", resolve));
   wireUserLocation(map, loaded);
-  Promise.all([places, loaded])
-    .then(async ([rows]) => {
-      await addPins(map, rows);
-      wireTaps(map, new Map(rows.map((p) => [p.id, p])));
-      emit("celiacmap:app-places", rows);
-      wireVisible(map, rows);
-    })
-    .catch(placesError);
+  const draw = placesDrawer(map);
+  const drawWhenReady = (rows) => loaded.then(() => draw(rows));
+  if (!core || !store) {
+    placesError();
+    return;
+  }
+  store.boot(fetchFresh, drawWhenReady, Date.now()).catch(placesError);
 }
 
 start();
