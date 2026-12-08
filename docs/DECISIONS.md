@@ -4437,7 +4437,7 @@ tocar producción.
 **Documentos de la Fase 0.**
 - `docs/legal/condiciones-aliados.md`: borrador de las condiciones comerciales (qué incluye y qué nunca incluye, elegibilidad,
   contratación, precio, cancelación sin permanencia, impago, contenido de la tarjeta, baja).
-- `docs/legal/politica-de-privacidad-v1.2-borrador.md` y `docs/legal/terminos-de-uso-v1.2-borrador.md`: el texto completo
+- `docs/legal/politica-de-privacidad-v1.3-borrador.md` y `docs/legal/terminos-de-uso-v1.3-borrador.md`: el texto completo
   de la v1.2. Son **archivos aparte** porque `tests/frontend_legal.test.js` exige que los `.md` publicados coincidan palabra
   por palabra con `privacidad.html` / `terminos.html` y no digan "BORRADOR". Los `.html` y los `.md` vigentes (v1.1) no
   cambian. En la Fase 3 los borradores los reemplazan en un solo cambio, con aviso previo en el sitio.
@@ -6242,6 +6242,52 @@ lugar de `\b` (lo escribió mal un script de edición), así que el chequeo de `
 ubicación: Más arriba y abajo, Sugerir, el mapa en modo avión con la atribución visible, y el intento de envío en modo
 avión con datos de prueba (antes de tocar «Enviar» se comprobó que el teléfono no tenía red; no se mandó nada). Al
 terminar se sacó el modo avión. No cambia ninguna regla vigente ni los permisos del APK.
+
+### A9: política y términos v1.2 para la app, ficha de Google Play y sin copias de seguridad (2026-12-07)
+
+**Qué se publicó (`feat/app-legal`, textos aprobados por el responsable el 2026-12-07).** La política vigente pasa de
+v1.1.3 a **v1.2** y los términos de v1.1.1 a **v1.2**, partiendo de los textos publicados, no del borrador de aliados:
+ese borrador describe el programa CeliacMap Aliado, que sigue apagado (`PARTNER_PROGRAM: false`), con puntos «A
+CONFIRMAR» y una revisión de abogado pendiente. Los dos borradores de aliados pasan a llamarse **v1.3 borrador**
+(`docs/legal/*-v1.3-borrador.md`) y ya incluyen los cambios de la app. Sin aviso previo en el sitio (§11), por decisión
+del responsable: los cambios describen la app, que todavía no está publicada, y para quien usa la web no cambia nada.
+
+- **Política:** §1 (cubre el sitio y la app para Android), §2 (preferencias en el navegador o en la app), §3.1 (la pestaña
+  «Sugerir»; la app no manda la ubicación), §3.7 (en el teléfono solo quedan la copia de los lugares de Uruguay por 30
+  días como máximo, el idioma y la hora del último envío; nada de lo que se escribe), §3.8 (la app no usa las
+  estadísticas), §3.9 (la app trae adentro tipografías, librería e íconos; el mapa sale de R2), §3.10 sin cambios, §6 (dos
+  filas: la copia y los otros datos del dispositivo), §7 (fila de Cloudflare con R2 y Google Play) y §10 (dos permisos).
+- **Fila de Cloudflare del §7:** se ajustó a lo que dice Cloudflare, con citas leídas el 2026-12-07: la ubicación
+  «Automatic» de R2 es «la región disponible más cercana» a donde se creó el depósito (la documentación no dice cómo ver
+  cuál); la información se guarda principalmente en Estados Unidos y el Espacio Económico Europeo; para los pedidos del
+  mapa no hay un plazo publicado. Se retiró «red mundial», que no figura en esas páginas. La fila enlaza a la
+  [política de Cloudflare](https://www.cloudflare.com/privacypolicy/) y a la
+  [ubicación de los datos de R2](https://developers.cloudflare.com/r2/reference/data-location/); son los únicos enlaces
+  externos de `privacidad.html`, con `rel="noopener"`, y `tests/frontend_legal.test.js` solo permite esos dos.
+- **Términos:** §1 (sitio y app; en la app, por ahora, mapa, lista y sugerir), §2 (la copia sin conexión puede tener hasta
+  30 días), §6 (OSM y Protomaps en la app, con el detalle en «Más»), §7 y §8 (el sitio o la app).
+
+**Copias de seguridad y traspaso.** El manifiesto ya tenía `android:allowBackup="false"`. Como la app apunta a Android 16,
+y desde Android 12 eso corta la copia en la nube pero no el traspaso directo a un teléfono nuevo, se sumó
+`res/xml/data_extraction_rules.xml`, que excluye todos los dominios (`root`, `file`, `database`, `sharedpref`,
+`external`) de `cloud-backup` y de `device-transfer`. Lo fija `tests/frontend_mobile.test.js`. El texto del §3.7 («no
+hace copias de seguridad de estos datos en tu cuenta de Google») ya era cierto y no cambió.
+
+**Destinos de red medidos.** En el Galaxy A03, con datos, se registraron con las herramientas de depuración los pedidos de
+la página y de sus workers al abrir el mapa, moverlo hacia Argentina y acercarlo: 45 pedidos a solo tres destinos.
+`https://localhost` (los archivos dentro de la app, incluidos los glyphs `assets/vendor/map-fonts/…pbf`, los sprites
+`assets/vendor/map-sprites/light@2x.*` y las tipografías), `mapa.celiacmap.org` (pedidos parciales al `.pmtiles`) y
+`pgblbyvetclllaqvknvc.supabase.co` (la lista de lugares). Ningún tercero, así que el §3.9 quedó como se aprobó.
+
+**Google Play.** La ficha (descripción corta de 75 caracteres y larga de 1.586), el borrador del formulario «Seguridad de
+los datos» y la URL de la política (`https://celiacmap.org/privacidad.html`, comprobada solo leyendo) están en
+`docs/legal/ficha-google-play.md`. Formulario: solo se recopila «otro contenido generado por el usuario» (la sugerencia,
+opcional, para la funcionalidad), sin compartir; la ubicación no se recopila porque se procesa solo en el teléfono; datos
+cifrados en tránsito; borrado a pedido por email. `tests/frontend_play_listing.test.js` controla los límites de Play y las
+palabras «seguro», «verificado», «validado» y «sin TACC». **Nada se cargó en Play:** eso es A11, con el OK del responsable.
+
+**También:** `docs/legal/inventario-datos.md` suma lo que guarda la app y una fila de Cloudflare R2. 270 tests de frontend
+y 1493 de Python.
 
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 

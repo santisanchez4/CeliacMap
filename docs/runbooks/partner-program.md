@@ -3,7 +3,7 @@
 Step by step for the admin, from a request to a published card, with `scripts/partners_admin.py` and the emails sent by
 hand from **hola@celiacmap.org**. Design: [ADR-011](../architecture/ADR-011-partner-program-payments.md),
 [plan](../plans/PLAN-partner-program.md), [conditions](../legal/condiciones-aliados.md) (draft) and
-[privacy v1.2](../legal/politica-de-privacidad-v1.2-borrador.md) §3.11 and §6 (draft).
+[privacy v1.3](../legal/politica-de-privacidad-v1.3-borrador.md) §3.11 and §6 (draft).
 
 > **Until phase 3 everything runs on staging only** (`--env staging`, the Mercado Pago test account, the plan's test
 > link). `partner_applications` does not exist in production: the admin digest and the weekly purge skip the partner

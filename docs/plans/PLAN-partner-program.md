@@ -1,8 +1,8 @@
 # Plan: "CeliacMap Aliado" (Plan Fundador) dentro de #aliados, con Mercado Pago Uruguay, primero en staging
 
 **Estado:** Fase 0 cerrada (PR #27). Fase 1 en curso desde 2026-10-14: staging y base de datos (runbook `docs/runbooks/staging.md`); Mercado Pago espera el token de prueba. Decisión: [ADR-011](../architecture/ADR-011-partner-program-payments.md).
-Borradores legales: `docs/legal/condiciones-aliados.md`, `docs/legal/politica-de-privacidad-v1.2-borrador.md` y
-`docs/legal/terminos-de-uso-v1.2-borrador.md`. Son archivos aparte porque `tests/frontend_legal.test.js` exige que los `.md`
+Borradores legales: `docs/legal/condiciones-aliados.md`, `docs/legal/politica-de-privacidad-v1.3-borrador.md` y
+`docs/legal/terminos-de-uso-v1.3-borrador.md`. Son archivos aparte porque `tests/frontend_legal.test.js` exige que los `.md`
 publicados coincidan con los `.html` y no digan "BORRADOR". En la Fase 3 reemplazan a los publicados.
 
 ## Decisiones del responsable (2026-10-14)
@@ -396,7 +396,7 @@ Lista de la Fase 3 (nada se cobra ni se contacta antes de cerrarla):
 - **Consulta con un contador:** inscripción en DGI/BPS, facturación electrónica, IVA (si los $U 790 lo incluyen),
   y el plazo de retención de los datos de cobro (en Uruguay suele ser de 5 años).
 - **Revisión de un abogado** de las condiciones para aliados (`docs/legal/condiciones-aliados.md`) y de la privacidad y los
-  términos v1.2 (`docs/legal/*-v1.2-borrador.md`), incluida la base legal de la retención fiscal.
+  términos v1.3 (`docs/legal/*-v1.3-borrador.md`), incluida la base legal de la retención fiscal.
 - **Moneda del cobro:** resuelto, UYU ($U 790 por mes; Mercado Pago rechazó USD en Uruguay).
 - **Mercado Pago como proveedor:** dónde guarda los datos y por cuánto tiempo (§7 de la privacidad).
 - **Comercios de Argentina (2026-10-18):** verificar si un comercio de Argentina puede pagar la suscripción de Mercado
