@@ -74,6 +74,17 @@ Deno.test("Android permissions are exactly internet + foreground location; no ba
   assert.equal((manifestXml.match(/<activity\b/g) || []).length, 1);
 });
 
+Deno.test("no backup and no transfer to a new phone: the places copy and the preferences stay on this phone (A9, policy §3.7)", async () => {
+  assert.ok(manifestXml.includes('android:dataExtractionRules="@xml/data_extraction_rules"'));
+  const rules = await Deno.readTextFile("apps/mobile/android/app/src/main/res/xml/data_extraction_rules.xml");
+  assert.ok(!/<include\b/.test(rules), "nothing is included");
+  for (const section of ["cloud-backup", "device-transfer"]) {
+    const body = rules.match(new RegExp("<" + section + ">([\\s\\S]*?)</" + section + ">"))[1];
+    const excluded = [...body.matchAll(/<exclude domain="(\w+)" path="\." \/>/g)].map((m) => m[1]).sort();
+    assert.deepEqual(excluded, ["database", "external", "file", "root", "sharedpref"], section + " excludes every domain");
+  }
+});
+
 Deno.test("dependencies are pinned and limited to Capacitor core, Android and the App plugin", () => {
   assert.deepEqual(Object.keys(pkg.dependencies).sort(), ["@capacitor/android", "@capacitor/app", "@capacitor/core"]);
   assert.deepEqual(Object.keys(pkg.devDependencies), ["@capacitor/cli"]);

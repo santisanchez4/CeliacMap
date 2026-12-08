@@ -8,10 +8,11 @@ import { SITE_FILES } from "../apps/mobile/scripts/web-bundle.mjs";
 const PAGES = [
   // 1.1.2 (2026-11-29): «calificación» left §3.6 when the map stopped showing the Google rating (ADR-012, T9).
   // 1.1.3 (2026-12-07): §3.10 covers the app's location (A6, ADR-013 D4).
+  // 1.2 (2026-12-07): the Android app: §1, §3.1, §3.7 (what stays on the phone), §3.8, §3.9, §6, §7 (R2, Google Play), §10 (A9).
   { html: "privacidad.html", md: "docs/legal/politica-de-privacidad.md", title: "Política de privacidad de CeliacMap",
-    version: "Versión 1.1.3 · Última actualización: 7 de diciembre de 2026" },
+    version: "Versión 1.2 · Última actualización: 7 de diciembre de 2026" },
   { html: "terminos.html", md: "docs/legal/terminos-de-uso.md", title: "Términos de uso de CeliacMap",
-    version: "Versión 1.1.1 · Última actualización: 18 de noviembre de 2026" },
+    version: "Versión 1.2 · Última actualización: 7 de diciembre de 2026" },
 ];
 
 const squash = (s) => s.replace(/\s+/g, " ").trim();
@@ -70,10 +71,21 @@ for (const page of PAGES) {
     assert.equal(sheets.length, 2);
     assert.ok(sheets[0].startsWith("https://fonts.googleapis.com/"));
     assert.equal(sheets[1], "css/styles.css");
+    // The only outside links: Cloudflare's privacy policy and R2 data location, the sources of the §7 row (A9).
+    const outside = page.html === "privacidad.html"
+      ? ["https://www.cloudflare.com/privacypolicy/", "https://developers.cloudflare.com/r2/reference/data-location/"]
+      : [];
+    const seen = [];
     for (const a of document.querySelectorAll("a[href]")) {
       const href = a.getAttribute("href");
+      if (outside.includes(href)) {
+        assert.equal(a.getAttribute("rel"), "noopener", href);
+        seen.push(href);
+        continue;
+      }
       assert.ok(/^(index\.html|privacidad\.html|terminos\.html|#main|mailto:hola@celiacmap\.org)$/.test(href), href);
     }
+    assert.deepEqual(seen.sort(), [...outside].sort());
     assert.equal(document.querySelectorAll("table caption").length, document.querySelectorAll("table").length);
   });
 }

@@ -1,14 +1,15 @@
 # Términos de uso de CeliacMap
 
-**Versión 1.1.1 · Última actualización: 18 de noviembre de 2026**
+**Versión 1.2 · Última actualización: 7 de diciembre de 2026**
 
 ## 1. Qué es CeliacMap
 
-CeliacMap es un mapa de lugares sin gluten en Uruguay y Argentina, hecho como proyecto personal por Santiago
-Sánchez (Fray Bentos, Río Negro, Uruguay). Podés buscar lugares, votarlos, sugerir lugares nuevos, dejar comentarios y consultar a un
-asistente automático (el chat). Es gratis y no necesita una cuenta.
+CeliacMap es un mapa de lugares sin gluten en Uruguay y Argentina, en el sitio celiacmap.org y en la app para Android,
+hecho como proyecto personal por Santiago Sánchez (Fray Bentos, Río Negro, Uruguay). Podés buscar lugares, votarlos,
+sugerir lugares nuevos, dejar comentarios y consultar a un asistente automático (el chat); en la app, por ahora, podés
+ver el mapa y la lista y sugerir lugares. Es gratis y no necesita una cuenta.
 
-Al usar el sitio aceptás estos términos y la [Política de privacidad](politica-de-privacidad.md). Si no estás de
+Al usar el sitio o la app aceptás estos términos y la [Política de privacidad](politica-de-privacidad.md). Si no estás de
 acuerdo, no uses los formularios, los votos ni el chat.
 
 Cualquier persona puede mirar el mapa. Si sos menor de 18 años, usá los formularios, los votos y el chat con el
@@ -25,6 +26,8 @@ acompañamiento de una persona adulta responsable.
 - “Tiene opciones sin gluten” quiere decir que el lugar ofrece algo sin gluten, **no** que tenga una cocina dedicada.
 - La información puede estar desactualizada o equivocada: un lugar puede cambiar el menú, el proveedor o la forma de
   cocinar, o cerrar.
+- En la app, sin conexión se ven los lugares de Uruguay guardados en el teléfono, que pueden tener hasta 30 días: lo que
+  muestran puede no estar al día.
 - **Antes de comer, confirmá siempre en el lugar** cómo preparan la comida y cómo evitan la contaminación cruzada. Si
   tenés celiaquía u otra condición, seguí las indicaciones de tu médico o médica.
 - El aviso “Reportado por la comunidad” quiere decir que alguien informó un problema. No confirma ni descarta que el
@@ -98,12 +101,13 @@ etiqueta «Aliado».
 - Los datos de los negocios salen de fuentes públicas (como Google Maps y los sitios o redes de cada negocio) y de la
   comunidad.
 - Si tenés un negocio y ves un dato equivocado, o no querés aparecer, escribinos a hola@celiacmap.org.
-- El mapa usa imágenes de © OpenStreetMap y © CARTO, con sus propias condiciones.
+- En el sitio, el mapa usa imágenes de © OpenStreetMap y © CARTO; en la app, datos de © OpenStreetMap con mosaicos de
+  Protomaps. Cada uno tiene sus propias condiciones. El detalle de la app está en «Más» > «Licencias y datos del mapa».
 
 ## 7. Limitación de responsabilidad
 
 - CeliacMap se ofrece **“tal como está”**, gratis y sin garantías de que la información sea completa, exacta o esté
-  actualizada, ni de que el sitio funcione siempre sin interrupciones.
+  actualizada, ni de que el sitio o la app funcionen siempre sin interrupciones.
 - En la medida en que lo permita la ley, Santiago Sánchez no responde por daños que resulten de confiar en una
   etiqueta, un comentario, una respuesta del chat o cualquier dato del sitio sin confirmarlo en el lugar, ni por lo que
   hagan o dejen de hacer los negocios que aparecen en el mapa.
@@ -112,7 +116,7 @@ etiqueta «Aliado».
 
 ## 8. Cambios en el servicio y en estos términos
 
-Podemos cambiar, pausar o dejar de ofrecer cualquier parte del sitio. Si cambiamos estos términos, publicamos la
+Podemos cambiar, pausar o dejar de ofrecer cualquier parte del sitio o de la app. Si cambiamos estos términos, publicamos la
 versión nueva con su número de versión y su fecha; si el cambio es importante, lo avisamos en el sitio antes.
 
 ## 9. Ley aplicable

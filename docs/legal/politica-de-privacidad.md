@@ -1,6 +1,6 @@
 # Política de privacidad de CeliacMap
 
-**Versión 1.1.3 · Última actualización: 7 de diciembre de 2026**
+**Versión 1.2 · Última actualización: 7 de diciembre de 2026**
 
 ## 1. Quién es responsable
 
@@ -9,6 +9,8 @@ Río Negro, Uruguay. Es el responsable de los datos que se describen en esta pol
 
 Contacto para cualquier tema de privacidad: **hola@celiacmap.org**.
 
+Esta política cubre el sitio celiacmap.org y la app de CeliacMap para Android.
+
 ## 2. Lo más importante, en pocas líneas
 
 - No tenés que crear una cuenta. No te pedimos email, teléfono ni documento.
@@ -16,13 +18,14 @@ Contacto para cualquier tema de privacidad: **hola@celiacmap.org**.
   los lugares del mapa y para responderte.
 - Solo se publica lo que aceptás publicar: una recomendación enviada con el formulario, con el nombre que elijas o como
   “Anónimo”, y siempre después de que la revisemos. Los reportes de problemas nunca se publican.
-- No usamos cookies propias ni publicidad. Algunas preferencias quedan guardadas en tu propio navegador.
+- No usamos cookies propias ni publicidad. Algunas preferencias quedan guardadas en tu propio navegador o en la app
+  (sección 3.7).
 - Guardamos cada dato un tiempo definido (sección 6) y lo borramos antes si nos lo pedís (sección 8).
 - Usamos proveedores de Brasil, Estados Unidos y otros países para funcionar (sección 7).
 
 ## 3. Qué datos juntamos y para qué
 
-### 3.1 Cuando sugerís un lugar (formulario “Agregalo” o el chat)
+### 3.1 Cuando sugerís un lugar (formulario “Agregalo” de la web, pestaña “Sugerir” de la app, o el chat)
 
 - **Qué:** nombre, dirección, ciudad, país y tipo del lugar; un link de referencia y notas, si los agregás; y, en el
   formulario “Agregalo”, si las contestás, dos respuestas sobre la cocina del lugar: si es exclusivamente sin gluten y
@@ -32,6 +35,8 @@ Contacto para cualquier tema de privacidad: **hola@celiacmap.org**.
   son un dato **no verificado**: ayudan a la revisión, pero por sí solas nunca definen la etiqueta del lugar.
 - **Qué se publica:** si el lugar se aprueba, se publican sus datos como negocio (nombre, dirección, ubicación, tipo y
   etiqueta) y el link de referencia. Tus notas y tus respuestas sobre la cocina no se publican.
+
+La app no manda tu ubicación con la sugerencia: el lugar se indica con su nombre, dirección y ciudad.
 
 ### 3.2 Cuando dejás un comentario sobre un lugar (formulario “Contanos” o el chat)
 
@@ -96,22 +101,39 @@ contactar.
 Para evaluar los lugares también usamos fragmentos de reseñas públicas de Google, **sin el nombre de quien las
 escribió**. Se borran a los 30 días.
 
-### 3.7 Lo que queda en tu navegador
+### 3.7 Lo que queda en tu navegador o en tu teléfono
 
 No usamos cookies propias. En el almacenamiento local de tu navegador (`localStorage`) guardamos el idioma, el país
 elegido en el ranking, qué lugares votaste, la hora de tu último envío (para frenar el spam) y los identificadores al
 azar del chat, de los votos y de los reportes. No vencen solos: los podés borrar desde la configuración de tu navegador
 (“borrar datos del sitio”).
 
+**En la app** quedan en el teléfono solo estas cosas:
+
+- una copia de los lugares aprobados de Uruguay, con los mismos datos públicos que muestra el mapa y la fecha en que se
+  guardó, para poder verlos sin conexión. Se usa como máximo 30 días: pasado ese plazo la app la borra y, sin conexión,
+  muestra un aviso en lugar de lugares viejos. Los lugares de Argentina no se guardan: se ven solo con conexión;
+- el idioma, si lo cambiaste;
+- la hora de tu último envío de una sugerencia, para frenar el spam.
+
+Lo que escribís en el formulario no se guarda en el teléfono ni queda en cola para enviarse después, y tu ubicación
+tampoco se guarda (3.10). La app no hace copias de seguridad de estos datos en tu cuenta de Google. Se borran al
+desinstalar la app o al borrar sus datos desde los ajustes del teléfono.
+
 ### 3.8 Estadísticas de visitas
 
 Usamos **Cloudflare Web Analytics** para contar páginas vistas. No usa cookies, no te identifica por tu IP ni por tu
-navegador y no recibe nada de lo que escribís en el chat ni en los formularios.
+navegador y no recibe nada de lo que escribís en el chat ni en los formularios. La app no usa estas estadísticas.
 
-### 3.9 Recursos que carga tu navegador
+### 3.9 Recursos que cargan tu navegador y la app
 
 Para mostrar el sitio, tu navegador pide recursos a terceros, que reciben tu dirección IP como cualquier servidor: las
 tipografías (Google Fonts), las imágenes del mapa (CARTO, con datos de OpenStreetMap) y la librería del mapa (unpkg).
+
+La app trae adentro las tipografías, la librería del mapa y sus íconos, así que no los pide a terceros. Para dibujar el
+mapa, pide las imágenes (mosaicos de Protomaps, con datos de OpenStreetMap) al servidor de mapas de CeliacMap, alojado
+en Cloudflare R2. Ese servidor recibe tu dirección IP y qué zona del mapa estás mirando, como cualquier servidor. Para
+mostrar los lugares y enviar una sugerencia, la app se conecta a nuestra base de datos (Supabase, sección 7).
 
 ### 3.10 Tu ubicación («Cerca mío» en la web, «Mi ubicación» en la app)
 
@@ -167,7 +189,8 @@ navegador o, en la app, desde los ajustes de tu teléfono.
 | Registros internos del sistema | 1 año |
 | Constancia de un pedido de borrado (fecha, tablas y cantidad de filas, sin lo borrado) | 5 años |
 | Avisos internos por email (copias de sugerencias y reportes para revisarlos) | 90 días |
-| Datos en tu navegador | Hasta que los borres vos |
+| Copia de los lugares de Uruguay en la app | 30 días como máximo; se borra antes si desinstalás la app |
+| Otros datos en tu navegador o en la app (idioma, hora del último envío y, en la web, votos e identificadores) | Hasta que los borres vos o desinstales la app |
 
 Los borrados son automáticos y corren una vez por semana. Si nos pedís que borremos algo, lo borramos antes (sección 8).
 
@@ -182,12 +205,17 @@ Estos proveedores procesan datos por cuenta de CeliacMap:
 | Resend | Envío y recepción de emails | Estados Unidos | 30 días |
 | Zoho | Casilla de email | Estados Unidos | Lo que definimos nosotros (sección 6) |
 | Google | Datos y ubicación de los lugares | Centros de datos en América, Europa y Asia | Mientras le haga falta; no publica un plazo |
-| Cloudflare | Estadísticas de visitas | Estados Unidos y Europa | Detalle por 7 días; después, datos agregados (unos 6 meses a la vista) |
+| Cloudflare | Estadísticas de visitas del sitio y, en la app, el servidor de las imágenes del mapa (R2) | Estadísticas: Estados Unidos y Europa. Mapa de la app: el archivo se guarda en la región disponible de Cloudflare más cercana a donde se creó; Cloudflare guarda la información principalmente en Estados Unidos y el Espacio Económico Europeo y puede acceder a ella desde otros países | Estadísticas: detalle por 7 días; después, datos agregados (unos 6 meses a la vista). Pedidos del mapa: Cloudflare no publica un plazo; según su política, los guarda el tiempo que necesita para sus fines o para cumplir obligaciones legales ([política de privacidad de Cloudflare](https://www.cloudflare.com/privacypolicy/), [ubicación de los datos de R2](https://developers.cloudflare.com/r2/reference/data-location/)) |
 | GitHub | Alojamiento del sitio y tareas automáticas | Estados Unidos | Registra la IP de las visitas por seguridad; no publica un plazo |
 | Tavily | Búsqueda de páginas públicas de negocios (no recibe tus datos) | Estados Unidos | Mientras dure nuestra cuenta |
 
 Y estos terceros reciben tu IP cuando tu navegador carga el sitio (3.9): Google Fonts (no publica dónde ni cuánto),
-CARTO (Estados Unidos; guarda la IP recortada 30 días) y unpkg (red de Cloudflare; no publica un plazo).
+CARTO (Estados Unidos; guarda la IP recortada 30 días), unpkg (red de Cloudflare; no publica un plazo) y, en la app,
+Cloudflare (el servidor de las imágenes del mapa).
+
+La app se descarga desde Google Play. Google trata los datos de la descarga y de tu cuenta de Google según su propia
+política. Google Play nos muestra estadísticas agregadas (instalaciones y, si tu teléfono comparte diagnósticos con
+Google, los fallos de la app), sin datos que te identifiquen.
 
 **Transferencia internacional.** Usar CeliacMap implica que tus datos se procesen fuera de Uruguay y de Argentina, en
 países que pueden no tener un nivel de protección de datos equivalente. Al usar el sitio consentís esa transferencia.
@@ -233,7 +261,7 @@ menor de edad nos mandó datos, los borramos.
 
 La base de datos solo deja que el sitio lea los lugares aprobados (y de ellos, solo los datos que se muestran) y las
 recomendaciones publicadas. Los formularios solo pueden agregar información, no leer la de otras personas. Las claves de
-los servicios nunca llegan al navegador.
+los servicios nunca llegan al navegador. La app solo pide dos permisos: internet y tu ubicación mientras la usás.
 
 ## 11. Cambios en esta política
 
