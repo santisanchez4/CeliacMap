@@ -6424,6 +6424,31 @@ nivel de API (Android 16, API 36, para apps nuevas desde el 31 de agosto de 2026
 `ADMIN_EMAIL` en los workflows y los documentos internos. «Fray Bentos» sigue donde es un dato del mapa (la opción del
 buscador, el aliado Bienestar, los fixes y los tests), y el usuario de GitHub sigue en las URL del repositorio.
 
+### Ramona (Montevideo): los cuatro locales vuelven a «Espacio 100% sin gluten» y Carrasco entra al mapa (2026-12-08)
+
+**Decisión del responsable (2026-12-08):** visitó en persona, en diciembre de 2026, los locales de Ramona en Montevideo:
+cocina exclusiva y alimentos y bebidas 100% sin gluten, incluidas las cervezas. Las tres filas aprobadas (Café Ramona -
+Centro, S. José 900; La Panadería de Ramona, S. José 894; Café Ramona - WTC, Herrera 1196) habían bajado a «Tiene
+opciones» el 2026-11-20 por no tener una cita propia; Carrasco (Dr. Gabriel Otero 6458) ya estaba en la base, en
+`needs_review` y fuera del mapa.
+
+- **Cita propia, leída a mano el 2026-12-08:** la bio de `@ramona_uruguay` («Comida del bien, 100% gluten free») y su
+  linktree («Carta 100% Libre de Gluten»). Es la cuenta oficial porque `@caferamona_uy`, la que tenían las filas, dice
+  «Cambiamos de Instagram! Seguinos en @ramona_uruguay». La publicación del 2026-10-04 (`DeElehamtvE`) nombra las tres
+  sucursales, pero no dice «100%»: sirve para las direcciones.
+- **San José 900 y 894 no son un duplicado:** el linktree separa Centro en cafetería y restaurante (900) y panadería (894).
+- **Cada fila:** `APROBACIÓN MANUAL` con la visita y lo que había dicho el Validator, y una fila `admin` en
+  `place_evidence` con las citas (y el registro de la IM, vencido, en 900 y 1196). `validation_confidence` y `verified`
+  sin cambios. `social_url` pasa a `@ramona_uruguay` (`CORRECCIÓN MANUAL: cuenta oficial confirmada`), salvo la
+  panadería, que mantiene su Facebook.
+- **Carrasco:** dirección de la visita y de la cuenta oficial; punto de Nominatim (`node/944843848`, a 12 m del anterior);
+  sin teléfono ni horario. Es la primera fila de `place_field_sources` (`ubicacion` / `osm`) y `location_source = 'osm'`.
+- **Un comentario de terceros** en esa publicación decía que la carta tenía cerveza Corona; el responsable lo contrastó en
+  su visita y no coincide. No se guarda.
+- **Sin tocar:** los teléfonos de las tres filas viejas, que vienen de Google (ADR-012 los resolverá por su lado).
+
+SQL con guardas, ensayado con `ROLLBACK` y aplicado: `db/fixes/2026-12-08-ramona-100.sql`.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
