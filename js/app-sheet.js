@@ -2,8 +2,8 @@
    CeliacMap — app-sheet.js (app.html only; ADR-013 §4.3)
    The place sheet (a bottom sheet with three heights), the list «N lugares
    en este punto» for places that share one spot, the Lista tab and the
-   legend of the two pin shapes. Its one network read is the published
-   community opinions of the open place (community_opinions, anon key).
+   legend of the two pin shapes. It makes no network request: votes and
+   community opinions are not in the app (A11; the web keeps them).
    The distance shows only while app-map / A6 passes a position in memory
    (celiacmap:app-position); nothing here reads, keeps or sends it.
    ===================================================================== */
@@ -12,7 +12,6 @@
 
   var core = window.CeliacMapCore;
   var geo = window.CeliacGeo;
-  var cfg = window.CELIACMAP_CONFIG || {};
   if (!core) return;
 
   var sheet = document.getElementById("app-place");
@@ -23,8 +22,6 @@
   var listEl = document.getElementById("app-list");
   var listCount = document.getElementById("app-list-count");
 
-  var REPORT_URL = "https://celiacmap.org/#report-form";
-  var OPINIONS_LIMIT = 3;
   var HEIGHTS = ["peek", "half", "full"];
   var DRAG_PX = 60;
 
@@ -135,13 +132,6 @@
     return html ? '<div class="pp-fields">' + html + "</div>" : "";
   }
 
-  function votesText(n) {
-    n = Number(n) || 0;
-    if (n === 0) return core.tr("Todavía sin votos de la comunidad", "No community votes yet");
-    if (n === 1) return core.tr("1 voto de la comunidad", "1 community vote");
-    return core.tr(n + " votos de la comunidad", n + " community votes");
-  }
-
   function placeHtml(p) {
     var l = core.lang();
     var category = (core.LABELS.category[p.category] && core.LABELS.category[p.category][l]) || p.category || "";
@@ -162,62 +152,8 @@
       (distance ? '<p class="app-place-distance">' + core.esc(distance) + "</p>" : "") +
       (address ? '<p class="app-place-address">' + core.esc(address) + "</p>" : "") +
       '<div class="app-actions">' + actions + "</div>" +
-      contactHtml(p) +
-      '<section class="app-community" aria-labelledby="app-community-title">' +
-        '<h3 id="app-community-title">' + core.esc(core.tr("La comunidad", "The community")) + "</h3>" +
-        '<div class="app-votes"><span class="app-votes-count">' + core.esc(votesText(p.vote_count)) + "</span>" +
-          '<button type="button" class="pp-vote" data-place-id="' + core.esc(p.id) + '">' +
-          core.esc(core.LABELS.panel.vote[l]) + "</button></div>" +
-        '<div class="app-opinions" id="app-place-opinions" aria-live="polite">' +
-          '<p class="app-sheet-note">' + core.esc(core.tr("Cargando opiniones…", "Loading opinions…")) + "</p></div>" +
-        link(REPORT_URL, core.esc(core.tr("Reportar o recomendar", "Report or recommend")) + core.ICONS.external,
-          "app-report") +
-      "</section>"
+      contactHtml(p)
     );
-  }
-
-  /* ---------------------------- Opinions ----------------------------- */
-  function renderOpinions(placeId, items, failed) {
-    var box = document.getElementById("app-place-opinions");
-    if (!box || !current || current.mode !== "place" || current.place.id !== placeId) return;
-    box.innerHTML = "";
-    if (failed || !items.length) {
-      var note = document.createElement("p");
-      note.className = "app-sheet-note";
-      note.textContent = failed
-        ? core.tr("No se pudieron cargar las opiniones.", "Couldn't load the opinions.")
-        : core.tr("Todavía no hay opiniones publicadas sobre este lugar.", "No published opinions about this place yet.");
-      box.appendChild(note);
-      return;
-    }
-    items.forEach(function (o) {
-      var quote = document.createElement("blockquote");
-      quote.className = "app-opinion";
-      var text = document.createElement("p");
-      text.textContent = String(o.description || "");
-      var who = document.createElement("footer");
-      who.textContent = String(o.author_name || "").trim() || core.tr("Anónimo", "Anonymous");
-      quote.appendChild(text);
-      quote.appendChild(who);
-      box.appendChild(quote);
-    });
-  }
-
-  function loadOpinions(placeId) {
-    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || typeof fetch !== "function") {
-      renderOpinions(placeId, [], true);
-      return;
-    }
-    var url = cfg.SUPABASE_URL.replace(/\/+$/, "") +
-      "/rest/v1/community_opinions?select=description,author_name,published_at" +
-      "&place_id=eq." + encodeURIComponent(placeId) + "&order=published_at.desc&limit=" + OPINIONS_LIMIT;
-    fetch(url, { headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: "Bearer " + cfg.SUPABASE_ANON_KEY } })
-      .then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      })
-      .then(function (items) { renderOpinions(placeId, Array.isArray(items) ? items : [], false); })
-      .catch(function () { renderOpinions(placeId, [], true); });
   }
 
   /* ---------------------------- Stack list ---------------------------- */
@@ -252,7 +188,6 @@
     if (current.mode === "place") {
       title.textContent = current.place.name || "";
       body.innerHTML = placeHtml(current.place);
-      emit("celiacmap:panel-open", current.place.id);
     } else {
       title.textContent = stackTitle(current.places.length);
       body.innerHTML = stackHtml(current.places);
@@ -263,7 +198,6 @@
     if (!sheet || !title || !body) return;
     current = next;
     render();
-    if (next.mode === "place") loadOpinions(next.place.id);
     if (sheet.hidden) setHeight("half");
     sheet.hidden = false;
     body.scrollTop = 0;
@@ -413,10 +347,7 @@
   document.addEventListener("celiacmap:lang", function () {
     renderLegends();
     renderList();
-    if (current && sheet && !sheet.hidden) {
-      render();
-      if (current.mode === "place") loadOpinions(current.place.id);
-    }
+    if (current && sheet && !sheet.hidden) render();
   });
 
   renderLegends();

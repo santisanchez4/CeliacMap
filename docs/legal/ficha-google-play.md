@@ -55,7 +55,7 @@ un tercero (un proveedor que lo procesa por cuenta nuestra no es un tercero).
 | Información personal (nombre, email, dirección, teléfono, etc.) | No | No | La app no pide datos de la persona. La dirección del formulario es la del negocio. El contacto abre la app de correo de la persona, fuera de CeliacMap. |
 | Actividad en la app > Otro contenido generado por el usuario | Sí, opcional, para la funcionalidad de la app | No | La sugerencia: datos del lugar, link, notas y respuestas sobre la cocina. Se guarda 2 años. Supabase, Anthropic y Resend la procesan como proveedores. |
 | Actividad en la app > Interacciones e historial de búsqueda | No | No | El idioma y la hora del último envío quedan en el teléfono; la búsqueda de la lista es local. |
-| Identificadores del dispositivo u otros | No | No | La app no crea identificadores (no tiene votos, reportes ni chat). |
+| Identificadores del dispositivo u otros | No | No | La app no crea ni guarda identificadores. |
 | Información y rendimiento de la app (fallos, diagnósticos) | No | No | La app no tiene ningún SDK; lo que muestre Play Console lo recoge Google, no la app. |
 | Salud, finanzas, mensajes, fotos, audio, archivos, calendario, contactos, navegación web, apps instaladas | No | No | No se piden. Las preguntas de cocina son sobre el negocio; el formulario pide no escribir datos de salud. |
 

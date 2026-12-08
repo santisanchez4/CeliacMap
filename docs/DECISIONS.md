@@ -6371,8 +6371,20 @@ responsable carga todo a mano en Play Console.
   formularios con una persona adulta, pero la app no está pensada para menores; marcar menores de 13 la sometería a la
   política de Familias.
 - **Riesgo encontrado: el informe previo al lanzamiento.** Play prueba cada AAB con un robot que toca botones y llena
-  formularios; en esta app podría mandar una sugerencia o un voto a la base de producción. La lista pide desactivarlo
-  antes de subir el AAB y avisar si no se puede.
+  formularios; en esta app podría mandar una sugerencia a la base de producción. La lista pide desactivarlo antes de
+  subir el AAB y avisar si no se puede.
+- **«La comunidad» sale de la ficha de la app.** La sección (cantidad de votos, botón «Votar» y opiniones publicadas)
+  entró con A5 (2026-12-03) por error: A8 había dejado votos y opiniones para después, y la política v1.2, los términos
+  v1.2 y el formulario de Seguridad de los datos describen una app sin ellos. Se notó al revisar la lista de Play. El botón
+  funcionaba (`ranking.js` cargado en `app.html`): mandaba el voto a `place_votes` y guardaba `celiacmap-voter-token`, la
+  lista de votados y la hora del último voto. **En el Galaxy A03 nunca se tocó «Votar»** (en A10 el único dato guardado
+  era el idioma). Se sacaron la sección, la lectura de opiniones, el enlace «Reportar o recomendar» que iba en ella y
+  `ranking.js` de `app.html`; la web no cambia. `tests/frontend_app_sheet.test.js` y `frontend_app_shell.test.js` fijan
+  que la ficha no lee nada, que ningún script que carga la app (con sus módulos y `native.js`) nombra el identificador,
+  la lista de votados ni `place_votes`, y que abrir fichas y tocar sus botones no guarda nada. **Votos y opiniones vuelven
+  a la app como tarea propia**, con la política, el formulario de Seguridad de los datos y la clasificación de contenido
+  cambiados juntos. La clasificación contesta que la app no comparte ni muestra contenido de usuarios. Las capturas 03 y
+  04 de la ficha muestran el comienzo de la sección y se reemplazan cuando el teléfono esté desbloqueado.
 
 **Fuentes leídas (solo lectura, 2026-12-08):** ayuda de Play Console sobre el requisito de prueba para cuentas
 personales, recursos gráficos, público objetivo, clasificación de contenido, Play App Signing y categorías, y la página de

@@ -69,10 +69,9 @@ espera a que ADR-012 esté terminado para Uruguay ([DECISIONS](../DECISIONS.md#a
 4. **Clasificación del contenido:** correo `hola@celiacmap.org`. Categoría: «Utilidad, productividad, comunicación u otro»
    **[confirmar]** (no es un juego, una red social ni una tienda). Preguntas:
    - Violencia, miedo, sexualidad, lenguaje soez, sustancias controladas, apuestas: **No** en todas.
-   - ¿Los usuarios pueden interactuar o intercambiar contenido entre sí? **No**: «Sugerir» le llega solo al equipo y
-     nada de lo que se escribe en la app se publica.
-   - Si pregunta si la app **muestra** contenido creado por usuarios: **Sí**, las opiniones de la comunidad de cada
-     ficha, que se envían desde la web y se revisan antes de publicarse.
+   - ¿Los usuarios pueden interactuar o intercambiar contenido entre sí? **No**. La app no comparte ni muestra contenido
+     de usuarios entre usuarios: las sugerencias se envían, pero nadie más las ve.
+   - Si pregunta si la app muestra contenido creado por usuarios: **No**.
    - ¿Comparte la ubicación actual del usuario con otros usuarios? **No**.
    - ¿Permite comprar productos digitales? **No**.
    - ¿Ofrece acceso sin restricciones a internet (un navegador)? **No**: los enlaces se abren fuera de la app.
@@ -101,7 +100,7 @@ espera a que ADR-012 esté terminado para Uruguay ([DECISIONS](../DECISIONS.md#a
 ## 5. Antes de subir el AAB: el informe previo al lanzamiento
 
 Play prueba cada AAB con un robot que toca botones y llena formularios en teléfonos de Google. En esta app el robot
-podría **mandar una sugerencia o un voto a la base de producción**. Desactivarlo antes de subir el AAB: *Probar y
+podría **mandar una sugerencia a la base de producción**. Desactivarlo antes de subir el AAB: *Probar y
 publicar → Pruebas → Informe previo al lanzamiento → Configuración* **[confirmar]**. Si no se puede desactivar, avisame
 antes de subir el AAB.
 
