@@ -32,7 +32,7 @@ firma, así que **no se instala encima del release** (hay que desinstalar antes)
 `www/` es una copia generada (nunca se versiona): `index.html` sin el beacon de Cloudflare ni el enlace al manifest,
 `privacidad.html` y `terminos.html` tal cual (no cargan scripts), `css/`, `js/`, `assets/` y `native.js`. Si el beacon o el manifest cambian de lugar en `index.html`, el build se detiene.
 
-Antes de cada APK nuevo: subir `versionCode` (entero, siempre mayor) y `versionName` en `apps/mobile/android/app/build.gradle`.
+Antes de cada APK nuevo: subir `versionName` (MAYOR.MENOR.PARCHE) y `versionCode` en `apps/mobile/android/app/build.gradle`, con `versionCode = mayor×10000 + menor×100 + parche` (1.0.0 = 10000, la primera de Play; 1.0.1 = 10001; 1.1.0 = 10100). Lo controla `tests/frontend_app_qa.test.js`.
 
 ## 3. Clave de firma — fuera del repo
 

@@ -6289,6 +6289,59 @@ palabras «seguro», «verificado», «validado» y «sin TACC». **Nada se carg
 **También:** `docs/legal/inventario-datos.md` suma lo que guarda la app y una fila de Cloudflare R2. 270 tests de frontend
 y 1493 de Python.
 
+### A10: QA de la app en el Galaxy A03, tres errores arreglados (2026-12-08)
+
+**Cómo se probó (`feat/app-qa`).** APK de depuración desde `main` (`7e7db37`) en el Galaxy A03 (Android 13), con las
+herramientas de depuración del WebView para leer el estado de la página y `dumpsys location` para ver los pedidos de
+ubicación de Android. Después, el APK con los arreglos. Capturas en `db/checks/app-qa/`, ninguna con la ubicación.
+
+**Gestos.** Arrastrar, pellizcar para acercar y alejar y el doble toque sobre el mapa vacío: ✅. Inclinar: bloqueado, dos
+dedos en vertical mueven el mapa (`maxPitch: 0`, `touchPitch: false`), ✅. Rotar con dos dedos: se puede, aparece la
+brújula y al tocarla vuelve al norte, ✅. **Se mantiene la rotación** (la D8 la aprobó con la brújula); no se bloquea.
+
+**Errores encontrados y arreglos** (cada uno con un test en `tests/frontend_app_qa.test.js` que fallaba antes):
+
+1. **Un doble toque sobre un pin acercaba el mapa y además abría su ficha.** El toque sobre un pin o un grupo del mismo
+   punto ahora espera 300 ms (el tiempo de doble toque de Android): si llega un segundo toque a menos de 30 px, solo
+   acerca; un zoom cancela la apertura pendiente (`tapGate` en `js/app-pins.js`). Los grupos numerados y el toque en el
+   mapa vacío siguen siendo inmediatos. En el teléfono: el doble toque sobre LUMIRO acercó el mapa sin abrir la ficha; un
+   toque simple la abrió.
+2. **Abierta mientras se encendía la pantalla, el primer encuadre quedaba muy alejado** (de Paraguay a Buenos Aires).
+   El mapa calculaba el encuadre con un tamaño que después cambiaba. Ahora, mientras el mapa no se movió, cada cambio de
+   tamaño vuelve a encuadrar Uruguay; apenas algo lo mueve (un gesto, una ficha, la ubicación), deja de hacerlo
+   (`keepFramed` en `js/app-map-style.js`). En el teléfono se comprobó con la pantalla dividida, que también cambia el
+   tamaño: Uruguay entra entero en la mitad de pantalla. El caso exacto (abrir con la pantalla encendiéndose) no se
+   repitió para no dejar el teléfono bloqueado.
+3. **La brújula medía 29 × 29 px**, el tamaño por defecto de MapLibre. Pasa a 44 × 44 px, como los pines y los botones
+   flotantes (`css/app.css`); medida en el teléfono.
+
+**Ubicación.** Con el seguimiento activo (un `watchPosition` en la página y un pedido de `org.celiacmap.app` en Android):
+el botón de apps recientes lo apaga (`clearWatch`, ningún pedido en Android, el botón deja de estar activo) y al volver
+sigue apagado hasta un toque nuevo, ✅. Entrar en pantalla dividida pasa por apps recientes y lo apaga, ✅. Si se vuelve a
+prender dentro de la pantalla dividida y se toca la otra app, sigue activo: la página sigue visible y el mapa con el punto
+azul sigue en pantalla. Ir al inicio lo apaga, ✅.
+
+**Copias de seguridad.** `dumpsys package` (solo lectura): la app no tiene `ALLOW_BACKUP` y el APK lleva
+`dataExtractionRules`, ✅.
+
+**Repaso general**, ✅: abre con datos y Uruguay encuadrado; Lista (255 lugares en la zona); ficha de Uruguay (A la Pala,
+con Instagram) y de Argentina (sin contacto, D9); «Más» y el idioma ES / EN ida y vuelta (solo queda `celiacmap-lang`);
+Sugerir sin enviar; la atribución «Protomaps © OpenStreetMap» siempre visible, con enlace a
+`openstreetmap.org/copyright`. Sin conexión (modo avión): aviso con la fecha de la copia, solo Uruguay, la ficha abre,
+las opiniones avisan que no se pudieron cargar y el mapa base queda vacío (A7 no guarda mosaicos).
+
+**Pines bajo los botones flotantes.** A ciertos zooms un grupo queda a medias debajo del botón de la Lista; se toca en su
+parte visible o moviendo el mapa, y el encuadre inicial no deja ninguno debajo. **Decisión del responsable (2026-12-08): no se cambia** (sin margen reservado ni botones más chicos).
+
+**Pantalla dividida: decisión del responsable (2026-12-08), se deja así.** Con el mapa visible en una mitad, el
+seguimiento cumple la regla vigente («solo mientras la pestaña Mapa está visible»); apagarlo al perder el foco cambiaría
+esa regla y además lo apagaría el diálogo de permiso de Android, que también quita el foco. La regla no cambia.
+
+**Versión para Play (OK del responsable, 2026-12-08).** `versionName "1.0.0"` y `versionCode 10000` (antes 0.1.0 / 1),
+con la regla `versionCode = mayor×10000 + menor×100 + parche` (1.0.1 = 10001, 1.1.0 = 10100, 2.0.0 = 20000), que deja
+dos cifras para menor y parche y nunca baja. La fija `tests/frontend_app_qa.test.js`; «Más» muestra 1.0.0 y el runbook
+`apk-demo.md` explica cómo subirla. Nada se subió a Play.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

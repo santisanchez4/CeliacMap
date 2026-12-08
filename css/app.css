@@ -69,6 +69,12 @@ body.app {
 /* North stays up; the compass only appears once the map is rotated. */
 .app-map:not(.is-rotated) .maplibregl-ctrl-top-left .maplibregl-ctrl-group { display: none; }
 
+/* A 44 px touch target, like the pins and the floating buttons (MapLibre's default is 29 px; measured on the A03, A10). */
+.app-map .maplibregl-ctrl-group .maplibregl-ctrl-compass {
+  width: 44px;
+  height: 44px;
+}
+
 .app-map .maplibregl-ctrl-attrib {
   font-family: var(--font-sans);
   font-size: 0.75rem;
