@@ -164,3 +164,13 @@ demos. Resultado: `apps/mobile/android/app/build/outputs/bundle/release/app-rele
 ```bash
 "$JAVA_HOME/bin/keytool" -printcert -jarfile app-release.aab
 ```
+
+Otra comprobación, sin contraseñas: `node scripts/gradle.mjs :app:signingReport -PceliacmapUpload` muestra el alias y la
+huella SHA-256 de la clave que Gradle leyó de `upload.properties`; tiene que ser la misma del AAB.
+
+**APK universal desde el AAB (para instalar en el teléfono lo mismo que recibe Play).** Con
+[bundletool](https://github.com/google/bundletool/releases) (comprobar el SHA-256 del `.jar` contra la página del
+release), `build-apks --mode=universal --ks=… --ks-key-alias=celiacmap-upload --ks-pass=file:… --key-pass=file:…` y sacar
+`universal.apk` del `.apks`. Las contraseñas van en archivos temporales que se borran al terminar, nunca en la línea de
+comandos ni en la salida. Comprobar con `apksigner verify --print-certs`. La firma es distinta de la de las demos: para
+instalarlo hay que desinstalar antes la app (se pierden el idioma, el permiso de ubicación y la copia de lugares).

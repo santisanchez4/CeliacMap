@@ -6424,6 +6424,36 @@ nivel de API (Android 16, API 36, para apps nuevas desde el 31 de agosto de 2026
 `ADMIN_EMAIL` en los workflows y los documentos internos. «Fray Bentos» sigue donde es un dato del mapa (la opción del
 buscador, el aliado Bienestar, los fixes y los tests), y el usuario de GitHub sigue en las URL del repositorio.
 
+### A11: el AAB 1.0.0 (10000) firmado con la clave de subida, su APK universal en el A03 y la captura 04 de Uruguay (2026-12-08)
+
+**Pedido del responsable (2026-12-08):** compilar el AAB desde `main` con la clave de subida que creó (respaldada fuera de la
+PC), comprobar la firma sin mostrar contraseñas, generar con bundletool el APK universal firmado con la misma clave e
+instalarlo en el Galaxy A03 en lugar del release de las demos, y cambiar la captura 04 de la ficha de Play. Nada se subió
+a Play.
+
+- **Captura 04:** la ficha de un lugar de Argentina pasa a ser la de un lugar de Uruguay con «Tiene opciones sin gluten»
+  (Artesanía Pastelera, Montevideo: dirección, sitio web y teléfono), del release 1.0.0 ya instalado, sin la ubicación de
+  la persona. Fuente `db/checks/app-play/04-ficha-uruguay-opciones-release-1.0.0.png`, recorte `04-ficha-opciones.png`;
+  las otras cuatro capturas salieron idénticas.
+- **Antes de compilar** se confirmó que `origin/main` (80c2652) contiene los merges de #105, #106, #107 y #108. La política
+  v1.2.1 nombra al responsable una sola vez, en §1 (responsable de los datos, Ley 18.331), como se decidió en #106; los
+  términos no lo nombran.
+- **AAB:** `npm run build:bundle` en `main` 80c2652 (versión 1.0.0, código 10000), copiado a
+  `%USERPROFILE%\celiacmap-apk\CeliacMap-1.0.0-10000.aab` (SHA-256 del archivo `c1195353…a9493f5c`). Tres comprobaciones,
+  ninguna con contraseñas: `keytool -printcert -jarfile` da `CN=CeliacMap, O=CeliacMap, C=UY`, RSA 2048, válido hasta
+  2054-04-25, huella SHA-256 del certificado
+  `A0:BC:C2:AA:6D:6B:15:42:31:18:A6:49:72:FB:AC:E3:85:4C:A3:77:28:F1:FF:21:47:2C:2C:09:3C:9B:20:D1` (`jarsigner -verify`:
+  «jar verified»); `gradlew :app:signingReport -PceliacmapUpload` muestra que la clave configurada es
+  `celiacmap-upload.jks`, alias `celiacmap-upload`, con la misma huella; la clave de las demos tiene otra
+  (`437c7760…0cda4b03`, la del release instalado en el A03).
+- **APK universal:** bundletool 1.18.3 (`bundletool-all-1.18.3.jar` del release oficial, SHA-256 igual al de la página
+  del release), fuera del repo en `%USERPROFILE%\celiacmap-tools\`. `build-apks --mode=universal` con la clave de subida;
+  las contraseñas pasan por archivos temporales que se borran al terminar. `apksigner` confirma la misma huella `a0bcc2aa…`,
+  1.0.0 / 10000, no depurable. Archivo: `CeliacMap-1.0.0-10000-universal-upload-key.apk`. Procedimiento en
+  `docs/runbooks/apk-demo.md` §7.
+- **CLAUDE.md:** antes de sumar la línea de índice se agruparon en «Índice por tema» los temas «Own data / store app» y los
+  enlaces sueltos de «Validator» (de 49.528 a 47.513 caracteres).
+
 ### Ramona (Montevideo): los cuatro locales vuelven a «Espacio 100% sin gluten» y Carrasco entra al mapa (2026-12-08)
 
 **Decisión del responsable (2026-12-08):** visitó en persona, en diciembre de 2026, los locales de Ramona en Montevideo:
