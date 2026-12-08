@@ -43,6 +43,7 @@
       success: "¡Gracias! Revisamos las sugerencias cada semana; si se confirma, el lugar aparecerá en el mapa.",
       error: "No se pudo enviar. Probá de nuevo en unos minutos.",
       offline: "Sin conexión. Hace falta conexión para enviar la sugerencia; lo que escribas no se guarda ni se envía después.",
+      unconfirmed: "No pudimos confirmar el envío: puede que no haya conexión o que se haya cortado. La sugerencia pudo haber llegado o no. Lo que escribiste sigue en pantalla y no se guarda.",
       config: "El formulario no está disponible en este momento."
     },
     en: {
@@ -52,6 +53,7 @@
       success: "Thanks! We review suggestions every week; if it is confirmed, the place will appear on the map.",
       error: "Could not send. Please try again in a few minutes.",
       offline: "You're offline. Sending the suggestion needs a connection; what you type is not saved or sent later.",
+      unconfirmed: "We couldn't confirm the send: you may be offline, or the connection dropped. The suggestion may or may not have arrived. What you typed is still on screen and is not saved.",
       config: "The form is not available right now."
     }
   };
@@ -160,9 +162,10 @@
         renderedAt = Date.now();
         show("success", "ok");
       })
-      // No answer at all is a missing connection: the Android WebView keeps navigator.onLine true in airplane mode.
+      // No answer at all: no network (the Android WebView keeps navigator.onLine true in airplane mode) or a connection
+      // cut after the request left, so the row may exist. Never say it was not sent.
       .catch(function () {
-        show(answered ? "error" : "offline", "err");
+        show(answered ? "error" : "unconfirmed", "err");
       })
       .then(function () {
         submitBtn.disabled = false;

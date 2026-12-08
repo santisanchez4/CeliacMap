@@ -6222,6 +6222,8 @@ un error HTTP sigue con «No se pudo enviar». El mensaje se trae a la vista par
 hora del último envío en `localStorage` (el freno anti-spam de 60 s de la web) sigue igual, por decisión del responsable;
 un test comprueba que es lo único que se escribe.
 
+**Corrección del 2026-12-07 (después del merge de #100, a pedido del responsable).** Un envío sin respuesta no es solo «sin red»: `fetch` también falla si la conexión se corta después de que el pedido salió, y entonces la fila puede existir (no hay un tiempo de espera propio). Ese caso ya no dice «Sin conexión»: dice «No pudimos confirmar el envío: puede que no haya conexión o que se haya cortado. La sugerencia pudo haber llegado o no. Lo que escribiste sigue en pantalla y no se guarda.» (EN: «We couldn't confirm the send: you may be offline, or the connection dropped. The suggestion may or may not have arrived. What you typed is still on screen and is not saved.»). «Sin conexión» queda solo para cuando el navegador sabe que no hay red y no se intenta el envío. Un reenvío que llega dos veces no siempre se detecta solo: el agente de sugerencias marca `duplicate` únicamente cuando el lugar ya tiene la misma ficha de Google; el resto lo ve el administrador en la revisión.
+
 **Más.** Idioma ES / EN (el mismo selector de `main.js`), «Cómo leer las etiquetas» (sin cambios desde A5), privacidad,
 términos, contacto (`hola@celiacmap.org`), «Licencias y datos del mapa» (mapa con © OpenStreetMap / ODbL, la línea de
 ubicaciones L5, programas y tipografías) y la versión de la app (un test la iguala a `versionName`). Decisiones del
