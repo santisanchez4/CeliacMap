@@ -76,9 +76,9 @@ En `docs/legal/play/`, generados con `python scripts/gen_play_assets.py` a parti
 - `icono-512.png`: el ícono de la app (el mismo del teléfono), 512 × 512, PNG de 32 bits.
 - `grafico-funciones-1024x500.png`: nombre y frase sobre el verde del sitio, sin «gratis», precios ni rankings (reglas de
   Play); la fuente es `grafico-funciones.html`.
-- `capturas/`: cinco capturas reales del Galaxy A03 (A10), sin la barra de estado ni la de navegación de Android y
-  ninguna con la ubicación de una persona: mapa de Uruguay, lista, ficha de un espacio 100% (con su alcance), ficha de
-  Argentina y «Sugerir».
+- `capturas/`: cinco capturas reales del Galaxy A03, sin la barra de estado ni la de navegación de Android y ninguna con
+  la ubicación de una persona: mapa de Uruguay, lista y «Sugerir» (de A10), y las dos fichas, un espacio 100% en
+  Uruguay y un lugar de Argentina, del release 1.0.0 sin «La comunidad» (`db/checks/app-play/`).
 
 `tests/frontend_play_listing.test.js` controla las medidas que pide Play. Qué se carga y dónde:
 `docs/runbooks/play-console.md`.
