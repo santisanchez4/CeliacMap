@@ -229,6 +229,40 @@ export function tapTarget(features, point, project, atMaxZoom) {
   return { kind: "place", id: hit.properties.id };
 }
 
+// A tap on a pin waits for a possible second tap before it opens anything: a double tap zooms the map and opens
+// nothing (seen on the A03 in A4 and A10). 300 ms is Android's own double-tap timeout; MapLibre zooms on a second tap
+// closer than 30 px.
+export const DOUBLE_TAP_MS = 300;
+export const DOUBLE_TAP_PX = 30;
+
+export function tapGate(schedule, cancel, delay = DOUBLE_TAP_MS) {
+  let timer = null;
+  let last = null;
+  const stop = () => {
+    if (timer !== null) cancel(timer);
+    timer = null;
+  };
+  return {
+    // Returns false when this tap is the second of a double tap: the pending action is dropped.
+    tap(time, point, action) {
+      const second = last !== null && time - last.time < delay &&
+        Math.hypot(point.x - last.x, point.y - last.y) < DOUBLE_TAP_PX;
+      stop();
+      if (second) {
+        last = null;
+        return false;
+      }
+      last = { time, x: point.x, y: point.y };
+      timer = schedule(() => {
+        timer = null;
+        action();
+      }, delay);
+      return true;
+    },
+    cancel: stop
+  };
+}
+
 export function touchBox(point) {
   const half = TOUCH_PX / 2;
   return [[point.x - half, point.y - half], [point.x + half, point.y + half]];

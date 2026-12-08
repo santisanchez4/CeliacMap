@@ -13,10 +13,10 @@
 import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import * as basemaps from "@protomaps/basemaps";
-import { ATTRIBUTION, MAX_BOUNDS, URUGUAY_BOUNDS, mapStyle } from "./app-map-style.js";
+import { ATTRIBUTION, MAX_BOUNDS, URUGUAY_BOUNDS, keepFramed, mapStyle } from "./app-map-style.js";
 import {
   LAYER_IDS, PINS, PIN_CSS_PX, SOURCE_ID, COLORS, STACK_BADGE, USER_LOCATION_BEFORE, USER_SOURCE_ID, pinLayers,
-  placeFeatures, placesSource, tapTarget, touchBox, userLocationData, userLocationLayers
+  placeFeatures, placesSource, tapGate, tapTarget, touchBox, userLocationData, userLocationLayers
 } from "./app-pins.js";
 
 const container = document.getElementById("app-map");
@@ -137,6 +137,8 @@ function keepAboveSheet(map, place, point) {
 }
 
 function wireTaps(map, byId) {
+  const gate = tapGate(setTimeout, clearTimeout);
+  map.on("zoomstart", gate.cancel);
   map.on("click", async (event) => {
     const found = map.queryRenderedFeatures(touchBox(event.point), {
       layers: [LAYER_IDS.pins, LAYER_IDS.stackMark, LAYER_IDS.clusters]
@@ -155,15 +157,19 @@ function wireTaps(map, byId) {
     if (target.kind === "stack") {
       const places = target.ids.map((id) => byId.get(id)).filter(Boolean);
       if (places.length) {
-        keepAboveSheet(map, places[0], event.point);
-        emit("celiacmap:app-open-stack", places);
+        gate.tap(Date.now(), event.point, () => {
+          keepAboveSheet(map, places[0], event.point);
+          emit("celiacmap:app-open-stack", places);
+        });
       }
       return;
     }
     const place = byId.get(target.id);
     if (!place) return;
-    keepAboveSheet(map, place, event.point);
-    emit("celiacmap:app-open-place", place);
+    gate.tap(Date.now(), event.point, () => {
+      keepAboveSheet(map, place, event.point);
+      emit("celiacmap:app-open-place", place);
+    });
   });
 
   // A place chosen in the list: the map goes to it (close enough to show the pin outside its group) and opens it.
@@ -268,6 +274,7 @@ function start() {
     showFallback();
     return;
   }
+  keepFramed(map, URUGUAY_BOUNDS, FIT);
   map.addControl(new maplibregl.NavigationControl({ showZoom: false, visualizePitch: false }), "top-left");
   map.on("rotate", () => container.classList.toggle("is-rotated", Math.abs(map.getBearing()) > 0.5));
   map.on("error", (e) => console.warn("map error", e && e.error && e.error.message));

@@ -13,6 +13,28 @@ export const URUGUAY_BOUNDS = [[-58.45, -35.0], [-53.1, -30.05]];
 // whole of Uruguay is as wide as the screen and shows ~11° of latitude, and a narrower limit would zoom in.
 export const MAX_BOUNDS = [[-74.0, -55.5], [-50.5, -21.0]];
 export const POI_MIN_ZOOM = 16;
+
+// Opened with the screen off or still waking up, the map is created while its size is changing, and its first frame
+// of Uruguay is computed for the wrong size (A5, A10 on the A03). Each resize frames it again while the camera is still
+// the one this function left; anything else that moved the map (a finger, a place, the location) ends it.
+export function keepFramed(map, bounds, options) {
+  const view = () => {
+    const c = map.getCenter();
+    return [c.lng, c.lat, map.getZoom(), map.getBearing()];
+  };
+  let framed = view();
+  map.on("resize", () => {
+    if (!framed) return;
+    const now = view();
+    if (now.some((v, i) => Math.abs(v - framed[i]) > 1e-6)) {
+      framed = null;
+      return;
+    }
+    map.fitBounds(bounds, options);
+    framed = view();
+  });
+}
+
 export const ATTRIBUTION =
   '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> © ' +
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
