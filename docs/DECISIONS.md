@@ -6449,6 +6449,23 @@ opciones» el 2026-11-20 por no tener una cita propia; Carrasco (Dr. Gabriel Ote
 
 SQL con guardas, ensayado con `ROLLBACK` y aplicado: `db/fixes/2026-12-08-ramona-100.sql`.
 
+### Ramona Carrasco: el nombre del linktree oficial, «nombre corregido» como corrección de datos y el Updater bloquea reactivar Google (2026-12-08)
+
+**Decisión del responsable (2026-12-08):** Carrasco pasa de «Panadería Ramona Gluten Free» a «Ramona Carrasco», como la llama
+el linktree oficial de `@ramona_uruguay` (leído a mano el 2026-12-08). Solo cambia `name`, con su línea `CORRECCIÓN MANUAL`
+arriba de las notas: `db/fixes/2026-12-08-ramona-carrasco-nombre.sql`. Se ensayó con `ROLLBACK`. El primer `COMMIT`
+devolvió un 502 del gateway de Supabase; la lectura mostró la fila intacta, y la guarda de entrada (nombre + `updated_at`)
+hacía seguro repetirlo una vez, que es lo que se hizo.
+
+- **«nombre corregido» entra en `DATA_CORRECTION_PHRASES`:** dice cómo se llama un lugar, no qué tan seguro es; una línea
+  `CORRECCIÓN MANUAL` que solo cambia el nombre no protege la fila. En producción solo Carrasco tenía esa frase, y su
+  `APROBACIÓN MANUAL` la sigue protegiendo.
+- **El Updater reescribe `name` y `address` con los de Google, y nada lo impide** (`protected_contact_fields` cubre solo
+  teléfono, sitio y horarios). Hoy está en pausa (`GOOGLE_PAUSED = True`); al reactivarlo, esta corrección y la dirección
+  de Carrasco volverían a los valores de la ficha. Queda como **T8a** en `docs/plans/PLAN-datos-propios.md`: el Updater
+  nunca reescribe `name` ni `address` (igual que `city` / `country` / `region`), una diferencia va a `agent_log` y al
+  digest, y es **bloqueante para poner `GOOGLE_PAUSED` en `False`**. Sin implementar.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
