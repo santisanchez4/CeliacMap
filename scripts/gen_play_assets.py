@@ -28,7 +28,7 @@ SCREENSHOTS = {
     "01-mapa-uruguay.png": "db/checks/app-qa/01-mapa-encuadre-uruguay.png",
     "02-lista.png": "db/checks/app-qa/02-lista.png",
     "03-ficha-espacio-100.png": "db/checks/app-play/03-ficha-uruguay-release-1.0.0.png",
-    "04-ficha-argentina.png": "db/checks/app-play/04-ficha-argentina-release-1.0.0.png",
+    "04-ficha-opciones.png": "db/checks/app-play/04-ficha-uruguay-opciones-release-1.0.0.png",
     "05-sugerir.png": "db/checks/app-qa/09-sin-conexion-sugerir.png",
 }
 BROWSERS = [

@@ -6424,6 +6424,36 @@ nivel de API (Android 16, API 36, para apps nuevas desde el 31 de agosto de 2026
 `ADMIN_EMAIL` en los workflows y los documentos internos. «Fray Bentos» sigue donde es un dato del mapa (la opción del
 buscador, el aliado Bienestar, los fixes y los tests), y el usuario de GitHub sigue en las URL del repositorio.
 
+### A11: el AAB 1.0.0 (10000) firmado con la clave de subida, su APK universal en el A03 y la captura 04 de Uruguay (2026-12-08)
+
+**Pedido del responsable (2026-12-08):** compilar el AAB desde `main` con la clave de subida que creó (respaldada fuera de la
+PC), comprobar la firma sin mostrar contraseñas, generar con bundletool el APK universal firmado con la misma clave e
+instalarlo en el Galaxy A03 en lugar del release de las demos, y cambiar la captura 04 de la ficha de Play. Nada se subió
+a Play.
+
+- **Captura 04:** la ficha de un lugar de Argentina pasa a ser la de un lugar de Uruguay con «Tiene opciones sin gluten»
+  (Artesanía Pastelera, Montevideo: dirección, sitio web y teléfono), del release 1.0.0 ya instalado, sin la ubicación de
+  la persona. Fuente `db/checks/app-play/04-ficha-uruguay-opciones-release-1.0.0.png`, recorte `04-ficha-opciones.png`;
+  las otras cuatro capturas salieron idénticas.
+- **Antes de compilar** se confirmó que `origin/main` (80c2652) contiene los merges de #105, #106, #107 y #108. La política
+  v1.2.1 nombra al responsable una sola vez, en §1 (responsable de los datos, Ley 18.331), como se decidió en #106; los
+  términos no lo nombran.
+- **AAB:** `npm run build:bundle` en `main` 80c2652 (versión 1.0.0, código 10000), copiado a
+  `%USERPROFILE%\celiacmap-apk\CeliacMap-1.0.0-10000.aab` (SHA-256 del archivo `c1195353…a9493f5c`). Tres comprobaciones,
+  ninguna con contraseñas: `keytool -printcert -jarfile` da `CN=CeliacMap, O=CeliacMap, C=UY`, RSA 2048, válido hasta
+  2054-04-25, huella SHA-256 del certificado
+  `A0:BC:C2:AA:6D:6B:15:42:31:18:A6:49:72:FB:AC:E3:85:4C:A3:77:28:F1:FF:21:47:2C:2C:09:3C:9B:20:D1` (`jarsigner -verify`:
+  «jar verified»); `gradlew :app:signingReport -PceliacmapUpload` muestra que la clave configurada es
+  `celiacmap-upload.jks`, alias `celiacmap-upload`, con la misma huella; la clave de las demos tiene otra
+  (`437c7760…0cda4b03`, la del release instalado en el A03).
+- **APK universal:** bundletool 1.18.3 (`bundletool-all-1.18.3.jar` del release oficial, SHA-256 igual al de la página
+  del release), fuera del repo en `%USERPROFILE%\celiacmap-tools\`. `build-apks --mode=universal` con la clave de subida;
+  las contraseñas pasan por archivos temporales que se borran al terminar. `apksigner` confirma la misma huella `a0bcc2aa…`,
+  1.0.0 / 10000, no depurable. Archivo: `CeliacMap-1.0.0-10000-universal-upload-key.apk`. Procedimiento en
+  `docs/runbooks/apk-demo.md` §7.
+- **CLAUDE.md:** antes de sumar la línea de índice se agruparon en «Índice por tema» los temas «Own data / store app» y los
+  enlaces sueltos de «Validator» (de 49.528 a 47.513 caracteres).
+
 ### Ramona (Montevideo): los cuatro locales vuelven a «Espacio 100% sin gluten» y Carrasco entra al mapa (2026-12-08)
 
 **Decisión del responsable (2026-12-08):** visitó en persona, en diciembre de 2026, los locales de Ramona en Montevideo:
@@ -7119,6 +7149,8 @@ every link, and its one-line-per-phase list of the finished phases. CLAUDE.md ke
 - **Privacy and legal texts (2026-09-29 → 10-06)** — `places` read by column grant, `owner_celiac` out (columns dropped 2026-10-14), retention windows, deletion requests, policy + terms v1.1 (edit the `.md` first). [grant](#places-public-read-by-column-grant--privacy-phase-1-2026-09-29) · [phase 1](#privacy-phase-1--owner_celiac-out-retention-ip-hmac-deletion-requests-2026-09-29) · [phase 2](#privacy-phase-2--retention-windows-and-providers-2026-09-30) · [v1.0](#privacy-policy-and-terms-of-use-published-v10-2026-10-05) · [v1.1](#legal-texts-v11--minors-clause-2026-10-06) · [Google reviews ToS](#google-places-reviews--tos-driven-access-restriction--30-day-expiration-2026-09-05)
 - **Partner program «CeliacMap Aliado» (2026-10-14)** — paid monthly sponsorship via Mercado Pago, built in staging first; map stays neutral (Option A), review before charging, visible only if paid + admin-approved; phase 0 = docs only, legal v1.2 drafts in separate files. [phase 0](#partner-program-celiacmap-aliado--phase-0-documents-2026-10-14) · [phase 1 staging](#partner-program--phase-1-staging-project-and-its-database-2026-10-15) · [frontend](#partner-program--phase-1-frontend-behind-the-switch-2026-10-17) · [ADR-011](architecture/ADR-011-partner-program-payments.md) · [plan](plans/PLAN-partner-program.md)
 - **Own data and store app — tasks A2–A5 (2026-12-03)** — [A2 map-core](#a2-lo-común-del-mapa-sale-a-jsmap-corejs-2026-12-03) · [A3 app.html](#a3-apphtml-el-esqueleto-de-la-app-2026-12-03) · [A4 pines](#a4-pines-grupos-y-leyenda-en-el-mapa-de-la-app-2026-12-03) · [A5 ficha](#a5-ficha-en-hoja-inferior-n-lugares-en-este-punto-y-pestaña-lista-2026-12-03)
+- **Own data (ADR-012) and store app (ADR-013) (2026-11-29 → 12-08)** — ADR-012: Google only for discovery, only `external_id` kept; ADR-013: Capacitor + `app.html` + MapLibre/PMTiles on R2, 2D, pins by shape, blue dot only with the map visible (D1–D8); since 2026-12-04 UY + AR; D9 (12-07): publish with Uruguay migrated, AR contact hidden in the app. [propuesta](#datos-propios-y-app-en-tiendas-propuestos-2026-11-29) · [plan ADR-012](#plan-de-datos-propios-adr-012-aprobado-2026-11-29) · [fase 1 + licencias](#fase-1-medida-y-licencias-de-geocodificación-2026-11-29) · [§3.2.3: T5 en pausa](#google-en-un-directorio-323-diii-t5-en-pausa-y-evaluación-de-alternativas-2026-11-29) · [Google en pausa](#pausa-temporal-de-los-pasos-que-usan-google-2026-11-29) · [prueba MapLibre](#prueba-de-maplibre--pmtiles-sin-teléfono-físico-2026-11-29) · [plan app](plans/PLAN-app-tiendas.md) · [ADR-013 aceptado](#adr-013-aceptado-app-con-maplibre--pmtiles-decisiones-d1d8-2026-12-03) · [UY + AR](#la-app-muestra-uruguay-y-argentina-mosaicos-uy--ar-z15-y-publicación-abierta-d9-2026-12-04) · [D9](#d9-la-app-se-publica-con-uruguay-migrado-y-sin-el-contacto-de-argentina-2026-12-07) · [A6 ubicación](#a6-la-ubicación-en-la-app-punto-azul-con-el-mapa-visible-distancias-y-lista-ordenada-2026-12-07) · [A7 copia](#a7-copia-de-los-lugares-de-uruguay-en-la-app-indexeddb-30-días-y-argentina-solo-en-línea-2026-12-07) · [A8 Sugerir y Más](#a8-pestañas-sugerir-y-más-en-la-app-y-atribución-fija-del-mapa-2026-12-07) · [A9 textos legales](#a9-política-y-términos-v12-para-la-app-ficha-de-google-play-y-sin-copias-de-seguridad-2026-12-07) · [A10 QA](#a10-qa-de-la-app-en-el-galaxy-a03-tres-errores-arreglados-2026-12-08) · [A11 Play](#a11-todo-listo-para-la-prueba-cerrada-de-google-play-y-producción-después-de-adr-012-uruguay-2026-12-08)
+- **Validator, evidence and overrides (2026-11-18 → 12-08)** — «sin gluten» = «sin TACC», the 100% only by a person, unsupported 100% labels lowered, Ramona. [sin gluten = sin TACC](#validator-sin-gluten-y-sin-tacc-pesan-igual--rubric-a3-una-sola-palabra-para-el-modelo-y-veredicto-estructurado-2026-11-18) · [100% solo por una persona](#el-100-lo-asigna-solo-una-persona-y-el-chequeo-de-exclusividad-ignora-frases-negadas-2026-11-20) · [100% sin respaldo baja, metodología v2](#el-100-sin-respaldo-propio-baja-acelu-sale-del-mapa-y-metodología-v2-2026-11-20) · [Ramona 100%](#ramona-montevideo-los-cuatro-locales-vuelven-a-espacio-100-sin-gluten-y-carrasco-entra-al-mapa-2026-12-08) · [nombre corregido + T8a](#ramona-carrasco-el-nombre-del-linktree-oficial-nombre-corregido-como-corrección-de-datos-y-el-updater-bloquea-reactivar-google-2026-12-08)
 
 ### Finished phases (✅)
 

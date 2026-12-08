@@ -77,8 +77,8 @@ En `docs/legal/play/`, generados con `python scripts/gen_play_assets.py` a parti
 - `grafico-funciones-1024x500.png`: nombre y frase sobre el verde del sitio, sin «gratis», precios ni rankings (reglas de
   Play); la fuente es `grafico-funciones.html`.
 - `capturas/`: cinco capturas reales del Galaxy A03, sin la barra de estado ni la de navegación de Android y ninguna con
-  la ubicación de una persona: mapa de Uruguay, lista y «Sugerir» (de A10), y las dos fichas, un espacio 100% en
-  Uruguay y un lugar de Argentina, del release 1.0.0 sin «La comunidad» (`db/checks/app-play/`).
+  la ubicación de una persona: mapa de Uruguay, lista y «Sugerir» (de A10), y las dos fichas, un espacio 100% y un
+  lugar con «Tiene opciones sin gluten», los dos de Uruguay, del release 1.0.0 sin «La comunidad» (`db/checks/app-play/`).
 
 `tests/frontend_play_listing.test.js` controla las medidas que pide Play. Qué se carga y dónde:
 `docs/runbooks/play-console.md`.
