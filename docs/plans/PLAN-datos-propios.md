@@ -272,6 +272,13 @@ Si un grupo no tiene fila, no está confirmado.
   `config/manual_contact_fields.json`.
 - Se revisan los registros `agent_log` que hoy guardan valores de Google (`updated`, `location_mismatch`).
 
+> **T8a, bloqueante para poner `GOOGLE_PAUSED` en `False` (anotada el 2026-12-08, sin implementar).** Hoy `_build_patch`
+> copia `name` y `address` de Details cuando difieren de la fila, y nada los congela: `protected_contact_fields` cubre solo
+> teléfono, sitio y horarios. Con Google reactivado se perderían las correcciones manuales; por ejemplo Ramona Carrasco
+> (2026-12-08), con el nombre de su linktree oficial y la dirección de la visita del administrador + un punto de OSM.
+> T8a: el Updater nunca reescribe `name` ni `address`, igual que `city` / `country` / `region` desde el 2026-11-20; una
+> diferencia va a `agent_log` y al digest. Si T8 llega antes, la absorbe.
+
 ## 6. Geocodificación, licencias y atribución
 
 - **Fuente automática única:** Nominatim/OSM, en Uruguay y en Argentina. En Uruguay, OSM ya contiene los puntos de dirección
@@ -463,6 +470,7 @@ documenta y no se reescribe la historia.
 | T6 | `feat/discovery-own-location` | Social / Web / Suggestion / IMM / review_queue con OSM | Tests actualizados; reglas de Geocoding y reseñas reescritas |
 | T7 | `feat/validator-reviews-in-memory` | Reseñas en memoria con tope | El test del hash del RUBRIC pasa; mismo prompt con las mismas reseñas; secreto del workflow |
 | T8 | `feat/updater-signals-only` | Updater sin patch; cierre → discarded | `test_updater_agent`; regla «Updater y contacto manual» reescrita |
+| T8a ⛔ | `fix/updater-keeps-name-address` | **Bloqueante para poner `GOOGLE_PAUSED` en `False`** (2026-12-08). El Updater nunca reescribe `name` ni `address` (igual que `city` / `country` / `region`); una diferencia va a `agent_log` y al digest. T8 la absorbe si llega antes | `test_updater_agent`: un nombre o una dirección distintos no entran al patch, quedan en `agent_log` y salen en el digest |
 | T9 | `feat/no-google-rating` | Ficha, ranking y chat sin rating + «Ver en Google Maps» (búsqueda con datos propios); revocar el grant al final | Frontend + Deno + grants; test de la URL sin `place_id`; clic real; deploy de `chat` con «dale» |
 | T10 | (operación) | Backfill P/A por lotes; tandas manuales M | Dry-run = apply; verificación por lote |
 | T10b | `feat/contact-own-sources` + operación | Contacto con `website_scraper` + reglas del evidence finder, sin llamadas pagas; después outreach | Propuestas sin escritura; cifras confirmadas / a vaciar por grupo y región, mostradas antes de T12 |

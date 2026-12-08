@@ -90,6 +90,10 @@ DATA_HEADERS = [
     # 2026-09-27: an address fixed from the business's own Instagram (Delirio Sin Gluten). It says where the place is, not how safe it is.
     'CORRECCIÓN MANUAL 2026-09-27: dirección corregida a "Luis Franzini 970" según el Instagram del local (antes "Luis Franzini", sin número).',
     # 2026-09-27: the same Google place twice; the row that is discarded says which one stays. It says nothing about how safe the place is.
+    # 2026-12-08 (literal, Ramona Carrasco): the name taken from the business's own linktree. It says what the place is called,
+    # not how safe it is.
+    "CORRECCIÓN MANUAL (2026-12-08, Santiago): nombre corregido: de «Panadería Ramona Gluten Free» a «Ramona Carrasco», como la "
+    "llama el linktree oficial de @ramona_uruguay (linktr.ee/ramona_uruguay, leído el 2026-12-08).",
     "CORRECCIÓN MANUAL: duplicado de 6797f10b-dbe4-4c67-a5d2-1b8f0e3a7c11",
     # 2026-10-13 (literal, Géant Fresh Market): a map scope decision. It says what kind of business it is, not how safe it is.
     "CORRECCIÓN MANUAL 2026-10-13: no aplica al mapa: cadena de supermercados, comercio general; descartado por decisión del admin.",
@@ -112,6 +116,7 @@ def test_the_data_correction_phrases_are_an_explicit_reviewed_list():
         "no es un comercio",
         "fuera del alcance geográfico",
         "dirección corregida",
+        "nombre corregido",
         "duplicado de",
         "no aplica al mapa",
         "cuenta oficial confirmada",

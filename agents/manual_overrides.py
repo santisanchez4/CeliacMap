@@ -47,6 +47,7 @@ DATA_CORRECTION_PHRASES = (
     "no es un comercio",
     "fuera del alcance geográfico",
     "dirección corregida",
+    "nombre corregido",
     "duplicado de",
     "no aplica al mapa",
     "cuenta oficial confirmada",
