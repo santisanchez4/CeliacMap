@@ -6,7 +6,8 @@
   Play asks for a 512 x 512 32-bit PNG up to 1 MB and rounds the corners itself.
 - grafico-funciones-1024x500.png: grafico-funciones.html rendered by a headless browser, saved without alpha
   (Play: JPEG or 24-bit PNG).
-- capturas/: real Galaxy A03 captures from db/checks/app-qa/ (none shows the person's location), with Android's status
+- capturas/: real Galaxy A03 captures from db/checks/app-qa/ and, for the two sheets, the release 1.0.0 in
+  db/checks/app-play/ (none shows the person's location), with Android's status
   bar and navigation bar cut off, since Play asks for no notifications in the status bar. 720 x 1465: Play accepts
   2 to 8 phone screenshots with sides from 320 to 3840 px and the long side at most 2.3 times the short one.
 """
@@ -26,8 +27,8 @@ NAV_BAR = 90
 SCREENSHOTS = {
     "01-mapa-uruguay.png": "db/checks/app-qa/01-mapa-encuadre-uruguay.png",
     "02-lista.png": "db/checks/app-qa/02-lista.png",
-    "03-ficha-espacio-100.png": "db/checks/app-qa/03-ficha-uruguay.png",
-    "04-ficha-argentina.png": "db/checks/app-qa/04-ficha-argentina-sin-contacto.png",
+    "03-ficha-espacio-100.png": "db/checks/app-play/03-ficha-uruguay-release-1.0.0.png",
+    "04-ficha-argentina.png": "db/checks/app-play/04-ficha-argentina-release-1.0.0.png",
     "05-sugerir.png": "db/checks/app-qa/09-sin-conexion-sugerir.png",
 }
 BROWSERS = [

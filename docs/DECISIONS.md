@@ -6385,6 +6385,15 @@ responsable carga todo a mano en Play Console.
   a la app como tarea propia**, con la política, el formulario de Seguridad de los datos y la clasificación de contenido
   cambiados juntos. La clasificación contesta que la app no comparte ni muestra contenido de usuarios. Las capturas 03 y
   04 de la ficha muestran el comienzo de la sección y se reemplazan cuando el teléfono esté desbloqueado.
+- **Capturas nuevas de las fichas y el A03 listo para probar (2026-12-08).** Con el OK del responsable se desinstaló el
+  único paquete de CeliacMap del teléfono (`org.celiacmap.app`, el APK de depuración 0.1.0 de A10) y se instaló el
+  release 1.0.0 (10000) compilado desde `main` (`f8fdbad`), con la configuración del AAB y firmado con la clave de las
+  demos porque la de subida todavía no existe. Con adb (solo lectura): no es debuggable (`run-as` lo rechaza), sin
+  `ALLOW_BACKUP`, `allowBackup=false` con `dataExtractionRules`, y permisos internet y ubicación en primer plano sin
+  conceder (más `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, interno, que AndroidX agrega a toda app). Difiere del AAB
+  solo en la firma y en el empaquetado (Play arma APK divididos y los firma con la clave de Google), así que la versión
+  de la prueba cerrada no se instala encima: hay que desinstalar este antes. Las capturas 03 (A la Pala) y 04 (Amitié
+  Cafetería, Buenos Aires, sin contacto por la D9) salen de este release, sin «La comunidad» ni la ubicación.
 
 **Fuentes leídas (solo lectura, 2026-12-08):** ayuda de Play Console sobre el requisito de prueba para cuentas
 personales, recursos gráficos, público objetivo, clasificación de contenido, Play App Signing y categorías, y la página de
