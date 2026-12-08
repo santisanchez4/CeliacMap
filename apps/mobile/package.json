@@ -1,12 +1,13 @@
 {
   "name": "celiacmap-mobile",
   "private": true,
-  "description": "Capacitor Android shell for CeliacMap: packages the site's own files for demo APKs. Never published to a store from here.",
+  "description": "Capacitor Android shell for CeliacMap: packages the site's own files for demo APKs and the Google Play bundle, built and signed on the maintainer's PC, never in CI. Nothing is uploaded from here.",
   "scripts": {
     "sync:web": "node scripts/sync-web.mjs",
     "sync": "node scripts/sync-web.mjs && cap sync android",
     "build:debug": "npm run sync && node scripts/gradle.mjs assembleDebug",
-    "build:release": "npm run sync && node scripts/gradle.mjs assembleRelease"
+    "build:release": "npm run sync && node scripts/gradle.mjs assembleRelease",
+    "build:bundle": "npm run sync && node scripts/gradle.mjs bundleRelease -PceliacmapUpload"
   },
   "dependencies": {
     "@capacitor/android": "8.5.2",

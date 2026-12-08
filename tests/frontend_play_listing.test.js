@@ -40,3 +40,38 @@ Deno.test("no «seguro», «verificado», «validado» or «sin TACC», and the 
 Deno.test("the policy URL for Play is the published page", () => {
   assert.match(doc, /^https:\/\/celiacmap\.org\/privacidad\.html$/m);
 });
+
+// A11: the listing graphics in docs/legal/play/ meet Play's preview-asset rules (Play Console help, answer 9866151).
+async function png(path) {
+  const bytes = await Deno.readFile(path);
+  assert.deepEqual([...bytes.slice(1, 4)], [80, 78, 71], `${path} is a PNG`);
+  const view = new DataView(bytes.buffer, bytes.byteOffset);
+  return { width: view.getUint32(16), height: view.getUint32(20), colorType: bytes[25], size: bytes.length };
+}
+
+Deno.test("Play graphics: a 512 px icon, a 1024 x 500 feature graphic without alpha and 2 to 8 phone screenshots", async () => {
+  const icon = await png("docs/legal/play/icono-512.png");
+  assert.deepEqual([icon.width, icon.height], [512, 512]);
+  assert.equal(icon.colorType, 6, "32-bit PNG");
+  assert.ok(icon.size <= 1024 * 1024);
+
+  const feature = await png("docs/legal/play/grafico-funciones-1024x500.png");
+  assert.deepEqual([feature.width, feature.height], [1024, 500]);
+  assert.equal(feature.colorType, 2, "24-bit PNG, no alpha");
+  const source = await Deno.readTextFile("docs/legal/play/grafico-funciones.html");
+  const shown = source.slice(source.indexOf("<body>")).replace(/<[^>]*>/g, " ");
+  assert.match(shown, /CeliacMap/);
+  for (const [word, re] of [...BANNED, ["gratis / free / #1 / mejor", /gratis|free|#1|mejor/i]]) {
+    assert.ok(!re.test(shown), `the feature graphic says ${word}`);
+  }
+
+  const shots = [...Deno.readDirSync("docs/legal/play/capturas")].map((e) => e.name).filter((n) => n.endsWith(".png"));
+  assert.ok(shots.length >= 2 && shots.length <= 8, `${shots.length} screenshots`);
+  for (const name of shots) {
+    const shot = await png(`docs/legal/play/capturas/${name}`);
+    const [short, long] = [Math.min(shot.width, shot.height), Math.max(shot.width, shot.height)];
+    assert.ok(short >= 320 && long <= 3840, name);
+    assert.ok(long <= short * 2.3, `${name}: the long side is more than 2.3 times the short one`);
+    assert.ok(shot.size <= 8 * 1024 * 1024, name);
+  }
+});

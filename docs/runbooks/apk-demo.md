@@ -1,7 +1,7 @@
 # APK de demostración (Android) — compilar, firmar, instalar y probar
 
 La app Android es la misma web empaquetada con Capacitor (`apps/mobile/`). Se distribuye como archivo APK para demos:
-**sin Play Store, sin CI y sin publicar el archivo en una URL pública.** Decisión y alcance: [DECISIONS](../DECISIONS.md#android-demo-app-with-capacitor-2026-10-03).
+**sin Play Store, sin CI y sin publicar el archivo en una URL pública.** Para Google Play se compila un AAB con otra clave (§7). Decisión y alcance: [DECISIONS](../DECISIONS.md#android-demo-app-with-capacitor-2026-10-03).
 
 ## 1. Qué hay instalado en la PC (opción «línea de comandos», sin Android Studio)
 
@@ -120,3 +120,47 @@ pedido lleva las coordenadas del teléfono, y no hay pedidos a `cloudflareinsigh
 - Los datos de Google siguen como riesgo abierto ([auditoría](../legal/auditoria-datos-google.md)): el APK no cambia esa
   situación ni es una excepción. Decidir antes de mostrarlo a instituciones o de publicar en una tienda.
 - iOS no está compilado ni probado.
+
+## 7. AAB para Google Play (clave de subida)
+
+Google Play no recibe APK sino un **AAB** (Android App Bundle), firmado con una **clave de subida** propia, distinta de la
+clave de las demos (§3). Con Play App Signing, Google guarda la clave que firma la app que se instala en los teléfonos;
+la clave de subida solo prueba ante Play que el AAB viene del responsable, y si se pierde Google la puede reemplazar.
+Se compila y se firma en esta PC, **nunca en CI**, y lo sube el responsable a mano
+([play-console.md](play-console.md)).
+
+**Crear la clave (una sola vez, la crea el responsable).** En PowerShell; `keytool` pide la contraseña dos veces y no
+queda en el historial:
+
+```powershell
+& "C:\Program Files\Android\openjdk\jdk-21.0.8\bin\keytool.exe" -genkeypair -v -storetype PKCS12 `
+  -keystore "$env:USERPROFILE\celiacmap-signing\celiacmap-upload.jks" -alias celiacmap-upload `
+  -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=CeliacMap, O=CeliacMap, C=UY"
+```
+
+Después, `%USERPROFILE%\celiacmap-signing\upload.properties` con cuatro líneas (en PKCS12 la contraseña de la clave es
+la misma que la del almacén):
+
+```text
+storeFile=C:/Users/<usuario>/celiacmap-signing/celiacmap-upload.jks
+storePassword=<la contraseña>
+keyAlias=celiacmap-upload
+keyPassword=<la contraseña>
+```
+
+Respaldar los dos archivos como los de §3. `.gitignore` rechaza `*.jks` y `upload.properties`. Para otra ruta, la
+variable `CELIACMAP_UPLOAD_PROPERTIES`.
+
+**Compilar el AAB** desde `apps/mobile/`, con `JAVA_HOME` y `ANDROID_HOME` como en §2:
+
+```bash
+npm run build:bundle   # bundleRelease -PceliacmapUpload: firma solo con la clave de subida
+```
+
+Si `upload.properties` no existe, el build **se detiene**: nunca sale un AAB sin firmar ni firmado con la clave de las
+demos. Resultado: `apps/mobile/android/app/build/outputs/bundle/release/app-release.aab`. Ver qué certificado lo firmó
+(la huella SHA-256 tiene que ser la de `keytool -list -v -keystore …\celiacmap-upload.jks`):
+
+```bash
+"$JAVA_HOME/bin/keytool" -printcert -jarfile app-release.aab
+```
