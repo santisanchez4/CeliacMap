@@ -98,9 +98,13 @@ Deno.test("the signing key stays outside the repo", async () => {
   const gradle = await Deno.readTextFile(`${MOBILE}/android/app/build.gradle`);
   assert.ok(gradle.includes('applicationId "org.celiacmap.app"'));
   assert.ok(gradle.includes("CELIACMAP_KEYSTORE_PROPERTIES"));
+  assert.ok(gradle.includes("CELIACMAP_UPLOAD_PROPERTIES"));
+  assert.match(gradle, /if \(uploadBuild && !keystorePropsFile\.exists\(\)\) \{\s+throw new GradleException/,
+    "the Play bundle stops without the upload key instead of falling back to the demo key");
+  assert.equal(pkg.scripts["build:bundle"], "npm run sync && node scripts/gradle.mjs bundleRelease -PceliacmapUpload");
   assert.ok(!/storePassword\s+['"]|keyPassword\s+['"]/.test(gradle), "no password literal in build.gradle");
   const ignore = await Deno.readTextFile(".gitignore");
-  for (const rule of ["apps/mobile/www/", "*.jks", "*.keystore", "keystore.properties"]) {
+  for (const rule of ["apps/mobile/www/", "*.jks", "*.keystore", "keystore.properties", "upload.properties"]) {
     assert.ok(ignore.split(/\r?\n/).includes(rule), `.gitignore lacks ${rule}`);
   }
 });

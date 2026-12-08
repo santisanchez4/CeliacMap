@@ -488,55 +488,6 @@ body.app {
 
 .app-place .pp-fields { margin-top: 14px; }
 
-.app-community {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--color-border);
-}
-
-.app-community h3 {
-  font-family: var(--font-serif);
-  font-size: 1.125rem;
-  color: var(--color-text);
-}
-
-.app-votes {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-  color: var(--color-text-muted);
-  font-size: 0.9375rem;
-}
-
-.app-votes .pp-vote { min-height: 44px; }
-
-.app-opinion {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-left: 3px solid var(--green-soft);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-size: 0.9375rem;
-}
-
-.app-opinion footer {
-  margin-top: 4px;
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-}
-
-.app-report {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  margin-top: 8px;
-  color: var(--green-deep);
-  font-weight: 600;
-}
-
 /* --------------------------- Lists of places ----------------------- */
 .app-list-count {
   margin-top: 4px;

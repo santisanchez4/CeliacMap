@@ -55,7 +55,7 @@ un tercero (un proveedor que lo procesa por cuenta nuestra no es un tercero).
 | Información personal (nombre, email, dirección, teléfono, etc.) | No | No | La app no pide datos de la persona. La dirección del formulario es la del negocio. El contacto abre la app de correo de la persona, fuera de CeliacMap. |
 | Actividad en la app > Otro contenido generado por el usuario | Sí, opcional, para la funcionalidad de la app | No | La sugerencia: datos del lugar, link, notas y respuestas sobre la cocina. Se guarda 2 años. Supabase, Anthropic y Resend la procesan como proveedores. |
 | Actividad en la app > Interacciones e historial de búsqueda | No | No | El idioma y la hora del último envío quedan en el teléfono; la búsqueda de la lista es local. |
-| Identificadores del dispositivo u otros | No | No | La app no crea identificadores (no tiene votos, reportes ni chat). |
+| Identificadores del dispositivo u otros | No | No | La app no crea ni guarda identificadores. |
 | Información y rendimiento de la app (fallos, diagnósticos) | No | No | La app no tiene ningún SDK; lo que muestre Play Console lo recoge Google, no la app. |
 | Salud, finanzas, mensajes, fotos, audio, archivos, calendario, contactos, navegación web, apps instaladas | No | No | No se piden. Las preguntas de cocina son sobre el negocio; el formulario pide no escribir datos de salud. |
 
@@ -68,3 +68,17 @@ un tercero (un proveedor que lo procesa por cuenta nuestra no es un tercero).
   la app (`https://localhost`, incluidos glyphs, sprites y tipografías), `mapa.celiacmap.org` y el proyecto de Supabase.
 - **Copias de seguridad:** `android:allowBackup="false"` y `data_extraction_rules.xml` excluyen todo de la copia en la
   nube y del traspaso a un teléfono nuevo (`tests/frontend_mobile.test.js`).
+
+## Gráficos (A11)
+
+En `docs/legal/play/`, generados con `python scripts/gen_play_assets.py` a partir de archivos del repo:
+
+- `icono-512.png`: el ícono de la app (el mismo del teléfono), 512 × 512, PNG de 32 bits.
+- `grafico-funciones-1024x500.png`: nombre y frase sobre el verde del sitio, sin «gratis», precios ni rankings (reglas de
+  Play); la fuente es `grafico-funciones.html`.
+- `capturas/`: cinco capturas reales del Galaxy A03 (A10), sin la barra de estado ni la de navegación de Android y
+  ninguna con la ubicación de una persona: mapa de Uruguay, lista, ficha de un espacio 100% (con su alcance), ficha de
+  Argentina y «Sugerir».
+
+`tests/frontend_play_listing.test.js` controla las medidas que pide Play. Qué se carga y dónde:
+`docs/runbooks/play-console.md`.

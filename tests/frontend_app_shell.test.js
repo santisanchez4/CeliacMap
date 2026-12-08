@@ -239,14 +239,11 @@ Deno.test("the app's modules read no location and store nothing; two reads only:
     assert.ok(!/geolocation|getCurrentPosition|watchPosition/.test(source), `${name} touches location`);
     assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie/.test(source), `${name} stores something`);
     assert.ok(!/XMLHttpRequest|sendBeacon|service_role/i.test(source), `${name} calls the network`);
-    if (name !== "app-map.js" && name !== "app-sheet.js") {
+    if (name !== "app-map.js") {
       assert.ok(!/fetch\(|supabase/i.test(source), `${name} calls the network`);
     }
   }
-  assert.equal((sheetSource.match(/fetch\(/g) || []).length, 1, "one read in the sheet");
-  assert.ok(sheetSource.includes('"/rest/v1/community_opinions?select=description,author_name,published_at"'),
-    "only the public view of published opinions, never place_reports");
-  assert.ok(sheetSource.includes('"&place_id=eq." + encodeURIComponent(placeId)'));
+  assert.ok(!/fetch\(|community_opinions|place_votes/.test(sheetSource), "A11: the sheet reads nothing");
   assert.equal((mapSource.match(/fetch\(/g) || []).length, 1, "one read");
   assert.ok(mapSource.includes("core.PLACES_QUERY"), "the same public columns as the web map");
   assert.ok(mapSource.includes("cfg.SUPABASE_ANON_KEY") && !/service_role/i.test(mapSource));
@@ -271,10 +268,10 @@ Deno.test("the list's «places in view» ignores the map while its tab is hidden
   assert.ok(report.includes("if (!container.clientWidth || !container.clientHeight) return;"), report);
 });
 
-Deno.test("app.html loads the public config, map-core, geo, the vote and the saved copy before the shell, the sheet, the location and the map", () => {
+Deno.test("app.html loads the public config, map-core, geo and the saved copy (no ranking.js, A11) before the shell, the sheet, the location and the map", () => {
   const { document } = parseHTML(html);
   const scripts = [...document.querySelectorAll("script[src]")].map((n) => n.getAttribute("src"));
-  assert.deepEqual(scripts, ["js/main.js", "js/config.js", "js/map-core.js", "js/geo.js", "js/ranking.js",
+  assert.deepEqual(scripts, ["js/main.js", "js/config.js", "js/map-core.js", "js/geo.js",
     "js/places-store.js", "js/kitchen.js", "js/suggest.js", "js/app-shell.js", "js/app-sheet.js", "js/app-location.js",
     "js/app-map.js"]);
 });
@@ -321,4 +318,31 @@ Deno.test("the card and the panels never cover the map attribution", () => {
   const { document } = parseHTML(html);
   for (const id of ["app-filters", "app-place"]) assert.ok(document.getElementById(id).classList.contains("app-sheet"), id);
   assert.ok(/\.app-sheet \{[^}]*bottom: var\(--app-attribution-clearance\);/.test(css));
+});
+
+Deno.test("A11: no script the app loads can vote or keep a voter token or the list of voted places", async () => {
+  const { document } = parseHTML(html);
+  const queue = [...document.querySelectorAll("script[src]")].map((n) => n.getAttribute("src"));
+  queue.push("apps/mobile/native/native.js");
+  const seen = new Set();
+  while (queue.length) {
+    const file = queue.shift().replace(/^\.\//, "");
+    if (seen.has(file) || file.startsWith("assets/vendor/")) continue;
+    seen.add(file);
+    const source = await Deno.readTextFile(file);
+    for (const key of ["celiacmap-voter-token", "celiacmap-voted", "celiacmap-vote-last", "place_votes"]) {
+      assert.ok(!source.includes(key), `${file} mentions ${key}`);
+    }
+    const dir = file.slice(0, file.lastIndexOf("/") + 1);
+    for (const [, spec] of source.matchAll(/(?:import|from)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g)) {
+      const parts = (dir + spec).split("/");
+      const out = [];
+      for (const part of parts) {
+        if (part === "..") out.pop();
+        else if (part !== ".") out.push(part);
+      }
+      queue.push(out.join("/"));
+    }
+  }
+  assert.ok(seen.has("js/app-sheet.js") && seen.has("js/app-pins.js") && seen.size >= 12, [...seen].join(", "));
 });

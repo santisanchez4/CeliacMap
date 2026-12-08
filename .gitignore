@@ -54,6 +54,7 @@ apps/mobile/www/
 *.jks
 *.keystore
 keystore.properties
+upload.properties
 
 # MapLibre + PMTiles spike: downloaded or heavy files are never committed
 spike/maplibre/data/

@@ -6342,6 +6342,54 @@ con la regla `versionCode = mayor×10000 + menor×100 + parche` (1.0.1 = 10001, 
 dos cifras para menor y parche y nunca baja. La fija `tests/frontend_app_qa.test.js`; «Más» muestra 1.0.0 y el runbook
 `apk-demo.md` explica cómo subirla. Nada se subió a Play.
 
+### A11: todo listo para la prueba cerrada de Google Play, y producción después de ADR-012 Uruguay (2026-12-08)
+
+**Decisión del responsable sobre la D9 (2026-12-08).** A11 prepara todo y deja lista la **prueba cerrada** de Google Play
+(12 personas durante 14 días, el requisito de las cuentas personales creadas después del 13 de noviembre de 2023). La
+**publicación en producción espera a que ADR-012 esté terminado para Uruguay**, como dice la D9: se puede pedir el acceso
+a producción al cumplir los 14 días, pero la versión de producción no se publica antes. Desde el repo no se sube nada; el
+responsable carga todo a mano en Play Console.
+
+**Qué deja `feat/app-play`:**
+
+- **AAB con clave de subida.** `npm run build:bundle` (`bundleRelease -PceliacmapUpload`) firma solo con
+  `%USERPROFILE%\celiacmap-signing\upload.properties` (o `CELIACMAP_UPLOAD_PROPERTIES`), fuera del repo; si falta, Gradle
+  se detiene, así que nunca sale un AAB sin firmar ni firmado con la clave de las demos. Comprobado sin compilar
+  (`gradlew help`). La clave la crea el responsable con `keytool` (comando en `docs/runbooks/apk-demo.md` §7); con Play
+  App Signing, Google guarda la clave que firma la app instalada y la de subida se puede reemplazar si se pierde. Nunca en
+  CI. `tests/frontend_mobile.test.js` fija el script, el freno y la regla de `.gitignore`.
+- **Gráficos de la ficha** en `docs/legal/play/`, generados por `scripts/gen_play_assets.py` desde archivos del repo: el
+  ícono de la app (512 px), un gráfico de funciones 1024 × 500 (nombre y frase sobre el verde del sitio, sin «gratis» ni
+  rankings, como pide Play) y cinco capturas reales del A03 de A10, sin la barra de estado (Play no quiere notificaciones)
+  ni la ubicación de nadie. Las capturas miden 720 × 1465; Play acepta hasta 2,3 veces de proporción.
+  `tests/frontend_play_listing.test.js` controla las medidas. El teléfono estaba bloqueado y no se sacaron capturas nuevas.
+- **Lista para Play Console** (`docs/runbooks/play-console.md`): crear la app, ficha, configuración (categoría Comida y
+  bebida, no Salud), las declaraciones de «Contenido de la app» con su respuesta, la prueba cerrada y el pedido de acceso a
+  producción. Las preguntas cuyo texto no está en la ayuda pública de Play (cuestionario de clasificación, acceso a la app,
+  apps de salud, informe previo al lanzamiento) van marcadas **[confirmar]**.
+- **Público objetivo: solo 18 años o más.** Los términos dejan que cualquiera mire el mapa y piden a los menores usar los
+  formularios con una persona adulta, pero la app no está pensada para menores; marcar menores de 13 la sometería a la
+  política de Familias.
+- **Riesgo encontrado: el informe previo al lanzamiento.** Play prueba cada AAB con un robot que toca botones y llena
+  formularios; en esta app podría mandar una sugerencia a la base de producción. La lista pide desactivarlo antes de
+  subir el AAB y avisar si no se puede.
+- **«La comunidad» sale de la ficha de la app.** La sección (cantidad de votos, botón «Votar» y opiniones publicadas)
+  entró con A5 (2026-12-03) por error: A8 había dejado votos y opiniones para después, y la política v1.2, los términos
+  v1.2 y el formulario de Seguridad de los datos describen una app sin ellos. Se notó al revisar la lista de Play. El botón
+  funcionaba (`ranking.js` cargado en `app.html`): mandaba el voto a `place_votes` y guardaba `celiacmap-voter-token`, la
+  lista de votados y la hora del último voto. **En el Galaxy A03 nunca se tocó «Votar»** (en A10 el único dato guardado
+  era el idioma). Se sacaron la sección, la lectura de opiniones, el enlace «Reportar o recomendar» que iba en ella y
+  `ranking.js` de `app.html`; la web no cambia. `tests/frontend_app_sheet.test.js` y `frontend_app_shell.test.js` fijan
+  que la ficha no lee nada, que ningún script que carga la app (con sus módulos y `native.js`) nombra el identificador,
+  la lista de votados ni `place_votes`, y que abrir fichas y tocar sus botones no guarda nada. **Votos y opiniones vuelven
+  a la app como tarea propia**, con la política, el formulario de Seguridad de los datos y la clasificación de contenido
+  cambiados juntos. La clasificación contesta que la app no comparte ni muestra contenido de usuarios. Las capturas 03 y
+  04 de la ficha muestran el comienzo de la sección y se reemplazan cuando el teléfono esté desbloqueado.
+
+**Fuentes leídas (solo lectura, 2026-12-08):** ayuda de Play Console sobre el requisito de prueba para cuentas
+personales, recursos gráficos, público objetivo, clasificación de contenido, Play App Signing y categorías, y la página de
+nivel de API (Android 16, API 36, para apps nuevas desde el 31 de agosto de 2026; la app ya apunta a 36).
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

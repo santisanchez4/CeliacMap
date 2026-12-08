@@ -371,9 +371,12 @@ read-only data from Supabase using the anon key in `js/config.js`.
 
 ### Android demo app
 
-`apps/mobile/` wraps the same site in a Capacitor WebView and builds an APK for demos (no store). It needs
-Node 22+, JDK 21 and the Android SDK; build, signing key, install steps and the device checklist are in
-[`docs/runbooks/apk-demo.md`](docs/runbooks/apk-demo.md).
+`apps/mobile/` wraps the same site in a Capacitor WebView and builds an APK for demos and, for Google Play, an AAB
+signed with a separate upload key (`npm run build:bundle`), always on the maintainer's PC, never in CI. It needs
+Node 22+, JDK 21 and the Android SDK; build, signing keys, install steps and the device checklist are in
+[`docs/runbooks/apk-demo.md`](docs/runbooks/apk-demo.md). The Play Console checklist (closed test first; production
+waits for ADR-012 in Uruguay) and the listing graphics are in [`docs/runbooks/play-console.md`](docs/runbooks/play-console.md)
+and `docs/legal/play/`.
 
 ### Agents (Python)
 

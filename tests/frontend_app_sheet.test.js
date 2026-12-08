@@ -10,17 +10,16 @@ const sources = {
   core: await Deno.readTextFile("js/map-core.js"),
   geo: await Deno.readTextFile("js/geo.js"),
   store: await Deno.readTextFile("js/places-store.js"),
-  ranking: await Deno.readTextFile("js/ranking.js"),
   shell: await Deno.readTextFile("js/app-shell.js"),
   sheet: await Deno.readTextFile("js/app-sheet.js"),
 };
 
-function load({ ranking = false, voted = [] } = {}) {
+function load() {
   const { window, document } = parseHTML(html);
   window.HTMLElement.prototype.focus = function () { document.focused = this; };
   Object.defineProperty(document, "activeElement", { get: () => document.focused || document.body });
   const requests = [];
-  const store = { "celiacmap-voted": JSON.stringify(voted) };
+  const store = {};
   const context = {
     document,
     CustomEvent: window.CustomEvent,
@@ -33,7 +32,6 @@ function load({ ranking = false, voted = [] } = {}) {
   context.window = context;
   vm.runInNewContext(sources.core, context);
   vm.runInNewContext(sources.geo, context);
-  if (ranking) vm.runInNewContext(sources.ranking, context);
   vm.runInNewContext(sources.store, context);
   vm.runInNewContext(sources.shell, context);
   vm.runInNewContext(sources.sheet, context);
@@ -47,7 +45,7 @@ function load({ ranking = false, voted = [] } = {}) {
     requests[i].resolve({ ok, status: ok ? 200 : 500, json: async () => body });
     await new Promise((r) => setTimeout(r, 0));
   };
-  return { window, context, document, $, emit, requests, reply, events };
+  return { window, context, document, $, emit, requests, reply, events, store };
 }
 
 const PLACE = {
@@ -106,13 +104,10 @@ Deno.test("a tapped pin opens the full sheet at half height: name, label with it
   for (const a of body.querySelectorAll("a[target]")) assert.equal(a.getAttribute("rel"), "noopener noreferrer");
 
   assert.equal(body.querySelector(".pp-fields"), null, "no phone or hours when the row has none");
-  assert.ok(body.querySelector(".app-votes-count").textContent.includes("3 votos de la comunidad"));
-  assert.equal(body.querySelector(".pp-vote").getAttribute("data-place-id"), "p1");
-  const report = body.querySelector(".app-report");
-  assert.ok(report.textContent.includes("Reportar o recomendar"));
-  assert.equal(report.getAttribute("href"), "https://celiacmap.org/#report-form");
-  assert.deepEqual(events.filter((e) => e[0] === "celiacmap:panel-open"), [["celiacmap:panel-open", "p1"]],
-    "ranking.js wires the vote button, as in the web panel");
+  assert.ok(!text.includes("La comunidad") && !text.includes("voto") && !text.includes("opiniones"),
+    "A11: votes and opinions are not in the app");
+  assert.equal(body.querySelector(".pp-vote, .app-votes, .app-community, .app-report"), null);
+  assert.deepEqual(events.filter((e) => e[0] === "celiacmap:panel-open"), [], "nothing for ranking.js to wire");
 });
 
 Deno.test("phone, hours, website and social show only when the published row has them; text is escaped", () => {
@@ -132,7 +127,6 @@ Deno.test("phone, hours, website and social show only when the published row has
   assert.deepEqual(links, ["Cómo llegar", "Ver en Google Maps", "Instagram", "Sitio web"]);
   assert.equal(body.querySelector('a[href^="tel:"]').getAttribute("href"), "tel:+59899123456");
   assert.ok(body.querySelector(".pp-hours").textContent.includes("Lunes: 9–18"));
-  assert.ok(body.querySelector(".app-votes-count").textContent.includes("Todavía sin votos"));
 });
 
 Deno.test("D9: a place in Argentina, or with no country, shows no phone, hours or website until its ADR-012 migration", () => {
@@ -166,32 +160,15 @@ Deno.test("D9: a place in Argentina, or with no country, shows no phone, hours o
   assert.deepEqual(links, ["Cómo llegar", "Ver en Google Maps", "Instagram", "Sitio web"], "Uruguay as before");
 });
 
-Deno.test("the place's published opinions load from the public view, as text, and a late answer never lands on another place", async () => {
-  const { $, emit, requests, reply } = load();
-  emit("celiacmap:app-open-place", PLACE);
-  assert.equal(requests.length, 1);
-  assert.equal(requests[0].url, "https://abc.supabase.co/rest/v1/community_opinions?select=description,author_name," +
-    "published_at&place_id=eq.p1&order=published_at.desc&limit=3");
-  assert.equal(requests[0].init.headers.apikey, "anon-key");
-  assert.ok($("app-place-opinions").textContent.includes("Cargando opiniones"));
-  await reply(0, [{ description: "<b>Muy rico</b>", author_name: "" }, { description: "Volvería", author_name: "Ana" }]);
-  const quotes = [...$("app-place-opinions").querySelectorAll(".app-opinion")];
-  assert.equal(quotes.length, 2);
-  assert.equal(quotes[0].querySelector("p").textContent, "<b>Muy rico</b>");
-  assert.equal($("app-place-opinions").querySelector("b"), null, "people's text never becomes HTML");
-  assert.equal(quotes[0].querySelector("footer").textContent, "Anónimo");
-  assert.equal(quotes[1].querySelector("footer").textContent, "Ana");
-
-  emit("celiacmap:app-open-place", OTHER);
-  emit("celiacmap:app-open-place", PLACE);
-  await reply(1, [{ description: "Sobre el otro lugar", author_name: "X" }]);
-  assert.ok(!$("app-place-opinions").textContent.includes("Sobre el otro lugar"));
-  await reply(2, []);
-  assert.ok($("app-place-opinions").textContent.includes("Todavía no hay opiniones publicadas"));
-
-  emit("celiacmap:app-open-place", OTHER);
-  await reply(3, null, false);
-  assert.ok($("app-place-opinions").textContent.includes("No se pudieron cargar las opiniones."));
+Deno.test("A11: opening places makes no network request (no opinions) and never writes a vote token", () => {
+  const { $, emit, requests, store } = load();
+  for (const place of [PLACE, OTHER, PLACE]) {
+    emit("celiacmap:app-open-place", place);
+    for (const button of $("app-place-body").querySelectorAll("button")) button.click();
+  }
+  assert.equal(requests.length, 0);
+  assert.equal($("app-place-opinions"), null);
+  assert.deepEqual(Object.keys(store), []);
 });
 
 Deno.test("the sheet has three heights: the handle switches half and full, a drag down goes to peek and then closes", () => {
@@ -323,19 +300,11 @@ Deno.test("the legend in Filtros and «Cómo leer las etiquetas» shows both sha
   assert.ok($("app-place-body").textContent.includes("Get directions"));
 });
 
-Deno.test("the vote button in the sheet is the web's: ranking.js shows an earlier vote", () => {
-  const { $, emit } = load({ ranking: true, voted: ["p1"] });
-  emit("celiacmap:app-open-place", PLACE);
-  const button = $("app-place-body").querySelector(".pp-vote");
-  assert.ok(button.textContent.includes("Votado"));
-  assert.equal(button.disabled, true);
-});
-
 Deno.test("the sheet never covers the attribution and its heights stay above it", () => {
   const css = Deno.readTextFileSync("css/app.css");
   const { document } = parseHTML(html);
   assert.ok(document.getElementById("app-place").classList.contains("app-sheet"));
   assert.ok(/\.app-sheet \{[^}]*bottom: var\(--app-attribution-clearance\);/.test(css));
   assert.ok(/\.app-place\[data-height="full"\] \{\s*height: calc\(100% - var\(--app-attribution-clearance\)/.test(css));
-  assert.ok(!sources.sheet.includes("place_reports"), "the sheet reads only the public opinions view");
+  assert.ok(!sources.sheet.includes("fetch(") && !sources.sheet.includes("community_opinions"), "the sheet reads nothing");
 });
