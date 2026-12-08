@@ -1,11 +1,11 @@
 # Política de privacidad de CeliacMap
 
-**Versión 1.2 · Última actualización: 7 de diciembre de 2026**
+**Versión 1.2.1 · Última actualización: 8 de diciembre de 2026**
 
 ## 1. Quién es responsable
 
-CeliacMap es un proyecto personal de **Santiago Sánchez**, persona física con domicilio en Fray Bentos, departamento de
-Río Negro, Uruguay. Es el responsable de los datos que se describen en esta política.
+CeliacMap es un proyecto personal de **Santiago Sánchez**, persona física con domicilio en Río Negro, Uruguay. Es el
+responsable de los datos que se describen en esta política.
 
 Contacto para cualquier tema de privacidad: **hola@celiacmap.org**.
 
@@ -54,7 +54,7 @@ La app no manda tu ubicación con la sugerencia: el lugar se indica con su nombr
 
 **Tu nombre en una recomendación.** Es opcional. Si lo escribís, autorizás que se publique junto a tu comentario en “La
 voz de la comunidad”, después de que lo revisemos. Te recomendamos poner solo tu nombre y una inicial (por ejemplo,
-“Santiago S.”) o un apodo. Si lo dejás vacío, el comentario se publica como “Anónimo”. Podés pedir en cualquier momento
+“Ana P.”) o un apodo. Si lo dejás vacío, el comentario se publica como “Anónimo”. Podés pedir en cualquier momento
 que saquemos tu nombre o tu comentario escribiendo a hola@celiacmap.org (sección 8).
 
 ### 3.3 Cuando votás un lugar

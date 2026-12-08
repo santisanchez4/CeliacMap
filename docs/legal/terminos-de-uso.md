@@ -1,13 +1,13 @@
 # Términos de uso de CeliacMap
 
-**Versión 1.2 · Última actualización: 7 de diciembre de 2026**
+**Versión 1.2.1 · Última actualización: 8 de diciembre de 2026**
 
 ## 1. Qué es CeliacMap
 
-CeliacMap es un mapa de lugares sin gluten en Uruguay y Argentina, en el sitio celiacmap.org y en la app para Android,
-hecho como proyecto personal por Santiago Sánchez (Fray Bentos, Río Negro, Uruguay). Podés buscar lugares, votarlos,
-sugerir lugares nuevos, dejar comentarios y consultar a un asistente automático (el chat); en la app, por ahora, podés
-ver el mapa y la lista y sugerir lugares. Es gratis y no necesita una cuenta.
+CeliacMap es un proyecto personal: un mapa de lugares sin gluten en Uruguay y Argentina, en el sitio celiacmap.org y en
+la app para Android. Podés buscar lugares, votarlos, sugerir lugares nuevos, dejar comentarios y consultar a un asistente
+automático (el chat); en la app, por ahora, podés ver el mapa y la lista y sugerir lugares. Es gratis y no necesita una
+cuenta. Contacto: hola@celiacmap.org.
 
 Al usar el sitio o la app aceptás estos términos y la [Política de privacidad](politica-de-privacidad.md). Si no estás de
 acuerdo, no uses los formularios, los votos ni el chat.
@@ -70,7 +70,7 @@ acompañamiento de una persona adulta responsable.
 - El nombre es **opcional**.
 - Si lo escribís, **autorizás que se publique junto a tu comentario** en “La voz de la comunidad”, una vez que lo
   revisemos.
-- Te recomendamos poner solo tu nombre y una inicial (por ejemplo, “Santiago S.”) o un apodo.
+- Te recomendamos poner solo tu nombre y una inicial (por ejemplo, “Ana P.”) o un apodo.
 - Si lo dejás vacío, el comentario se publica como “Anónimo”.
 - Podés pedir en cualquier momento que saquemos tu nombre o tu comentario escribiendo a **hola@celiacmap.org** (lo
   resolvemos como un pedido de borrado, ver la sección 8 de la Política de privacidad).
@@ -108,7 +108,7 @@ etiqueta «Aliado».
 
 - CeliacMap se ofrece **“tal como está”**, gratis y sin garantías de que la información sea completa, exacta o esté
   actualizada, ni de que el sitio o la app funcionen siempre sin interrupciones.
-- En la medida en que lo permita la ley, Santiago Sánchez no responde por daños que resulten de confiar en una
+- En la medida en que lo permita la ley, el responsable de CeliacMap no responde por daños que resulten de confiar en una
   etiqueta, un comentario, una respuesta del chat o cualquier dato del sitio sin confirmarlo en el lugar, ni por lo que
   hagan o dejen de hacer los negocios que aparecen en el mapa.
 - Nada de estos términos limita los derechos que la ley no permite renunciar, incluidos los que te dan las normas de

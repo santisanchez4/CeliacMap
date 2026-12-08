@@ -62,10 +62,10 @@ Deno.test("form B: the name field sits inside #rp-details, capped at 40, never a
 // consent to publish it with the comment after review, name + initial or a nickname, blank = "Anónimo", removal on
 // request by mail. The address is a mailto link OUTSIDE the translated span (main.js swaps textContent).
 const NOTICE_ES = "Opcional. Si lo escribís, autorizás que se publique junto a tu comentario, después de revisarlo. " +
-  "Sugerimos nombre e inicial (como «Santiago S.») o un apodo. Si lo dejás vacío, aparece como «Anónimo». " +
+  "Sugerimos nombre e inicial (como «Ana P.») o un apodo. Si lo dejás vacío, aparece como «Anónimo». " +
   "Podés pedir que lo saquemos:";
 const NOTICE_EN = "Optional. If you enter it, you agree to it being published with your comment after review. " +
-  'We suggest a first name and initial (like "Santiago S.") or a nickname. If left blank, it shows as "Anonymous". ' +
+  'We suggest a first name and initial (like "Ana P.") or a nickname. If left blank, it shows as "Anonymous". ' +
   "You can ask us to remove it:";
 
 Deno.test("form B: the name notice states consent, the suggestion, 'Anónimo' and a mailto, in ES and EN", async () => {

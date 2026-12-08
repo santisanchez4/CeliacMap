@@ -1257,7 +1257,6 @@ h1, h2, h3 {
   color: var(--color-bg);
   font-weight: 600;
 }
-.avatar-lg { width: 60px; height: 60px; font-size: 1.375rem; }
 .review-author div { display: flex; flex-direction: column; line-height: 1.35; }
 .avatar--anon {
   background: var(--color-primary-light)
@@ -1339,23 +1338,9 @@ h1, h2, h3 {
 
 /* ------------------------------- About ----------------------------- */
 .about-layout { max-width: 760px; margin: 0 auto; text-align: center; }
-.author-card {
-  display: inline-flex;
-  align-items: center;
-  gap: 18px;
-  margin-top: 36px;
-  padding: 22px 28px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
-  text-align: left;
-}
-.author-card div { display: flex; flex-direction: column; }
-.author-card strong { font-family: var(--font-serif); font-size: 1.1875rem; font-weight: 600; }
-.author-links { display: flex; gap: 16px; margin-top: 8px; }
-.author-links a { color: var(--color-primary); font-weight: 600; font-size: 0.875rem; }
-.author-links a:hover { text-decoration: underline; }
+.about-note { margin-top: 24px; color: var(--color-text-muted); }
+.about-note a { color: var(--color-primary); font-weight: 600; }
+.about-note a:hover { text-decoration: underline; }
 
 /* -------------------------------- CTA ------------------------------ */
 .cta {

@@ -1,6 +1,6 @@
 # CeliacMap — Metodología y criterios de evaluación
 
-**Versión 2.0 · 20 de noviembre de 2026 · para la Comisión Directiva de la Asociación Celíaca Argentina**
+**Versión 2.0.1 · 8 de diciembre de 2026 · para la Comisión Directiva de la Asociación Celíaca Argentina**
 
 Reemplaza a la versión 1.0 del 30 de septiembre de 2026.
 
@@ -324,4 +324,4 @@ No la vamos a publicar hasta que ustedes aprueben el texto.
 
 - **Correo:** hola@celiacmap.org
 - **Sitio:** https://celiacmap.org
-- **Responsable:** Santiago Sánchez, creador y administrador de CeliacMap (santiagosanchez@celiacmap.org).
+- **Responsable:** Santiago Sánchez, creador y administrador de CeliacMap, con domicilio en Río Negro, Uruguay.
