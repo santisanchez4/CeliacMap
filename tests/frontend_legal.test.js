@@ -9,10 +9,11 @@ const PAGES = [
   // 1.1.2 (2026-11-29): «calificación» left §3.6 when the map stopped showing the Google rating (ADR-012, T9).
   // 1.1.3 (2026-12-07): §3.10 covers the app's location (A6, ADR-013 D4).
   // 1.2 (2026-12-07): the Android app: §1, §3.1, §3.7 (what stays on the phone), §3.8, §3.9, §6, §7 (R2, Google Play), §10 (A9).
+  // 1.2.1 (2026-12-08): less personal data: no city (policy §1 keeps the name, «Río Negro, Uruguay»); the terms drop the name.
   { html: "privacidad.html", md: "docs/legal/politica-de-privacidad.md", title: "Política de privacidad de CeliacMap",
-    version: "Versión 1.2 · Última actualización: 7 de diciembre de 2026" },
+    version: "Versión 1.2.1 · Última actualización: 8 de diciembre de 2026" },
   { html: "terminos.html", md: "docs/legal/terminos-de-uso.md", title: "Términos de uso de CeliacMap",
-    version: "Versión 1.2 · Última actualización: 7 de diciembre de 2026" },
+    version: "Versión 1.2.1 · Última actualización: 8 de diciembre de 2026" },
 ];
 
 const squash = (s) => s.replace(/\s+/g, " ").trim();

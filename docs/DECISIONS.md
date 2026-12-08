@@ -6399,6 +6399,31 @@ responsable carga todo a mano en Play Console.
 personales, recursos gráficos, público objetivo, clasificación de contenido, Play App Signing y categorías, y la página de
 nivel de API (Android 16, API 36, para apps nuevas desde el 31 de agosto de 2026; la app ya apunta a 36).
 
+### Menos datos personales en el sitio y la app: términos y política v1.2.1, sin nombre en el pie ni en «Sobre» (2026-12-08)
+
+**Decisión del responsable (2026-12-08):** su nombre y su ciudad aparecen lo menos posible en el sitio y en la app.
+
+- **Términos v1.2.1:** sin el nombre ni «Fray Bentos, Río Negro». El §1 dice «CeliacMap es un proyecto personal» y da el
+  contacto hola@celiacmap.org; el límite de responsabilidad habla de «el responsable de CeliacMap».
+- **Política v1.2.1:** el nombre queda una sola vez, en el §1, donde se identifica al responsable de los datos (Ley
+  18.331), con domicilio «Río Negro, Uruguay» y el correo de contacto. El responsable sabe que la ley pide informar el
+  domicilio; si la URCDP lo pide, se completa.
+- **Pie de página** de la web, `privacidad.html` y `terminos.html` (las dos viajan en la app): «© 2026 CeliacMap», sin
+  «Hecho por …» ni el enlace a LinkedIn.
+- **«Sobre» de la landing:** sin la tarjeta de autor (nombre, rol y LinkedIn). Queda el texto del proyecto y una nota
+  nueva, ES / EN: «CeliacMap es un proyecto personal e independiente. Ningún lugar aparece en el mapa por pagar y las
+  etiquetas no se compran. Para escribirnos: hola@celiacmap.org».
+- **Ejemplo de nombre** en el formulario de reportes, los términos y la política: «Ana P.» en lugar del nombre del
+  responsable.
+- **Metodología v2.0.1:** el responsable una sola vez, con domicilio «Río Negro, Uruguay», sin el buzón personal; el
+  contacto es hola@celiacmap.org. El PDF se genera con `scripts/build_metodologia_pdf.ts` (marked + estilos de
+  impresión con las tipografías del sitio + Chrome sin ventana), que falla si al PDF le falta alguna palabra del `.md` o
+  si aparece el buzón personal o «Fray Bentos» como domicilio. La v2.0 enviada a la Asociación sí tenía el buzón.
+
+**No se tocan, por decisión del responsable:** el README, los borradores de aliados (v1.3 y `condiciones-aliados.md`),
+`ADMIN_EMAIL` en los workflows y los documentos internos. «Fray Bentos» sigue donde es un dato del mapa (la opción del
+buscador, el aliado Bienestar, los fixes y los tests), y el usuario de GitHub sigue en las URL del repositorio.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
