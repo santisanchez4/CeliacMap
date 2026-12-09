@@ -162,7 +162,7 @@ Deno.test("Más switches the whole app between Spanish and English, Sugerir incl
   assert.equal(text(f.document.querySelector('[data-i18n="app.more.title"]')), "More");
   assert.equal(text(f.document.querySelector('[data-i18n="app.licenses.title"]')), "Map licences and data");
   assert.equal(text(f.$("sg-offline")), "You're offline. Sending the suggestion needs a connection; what you type is not saved or sent later.");
-  assert.equal(text(f.$("app-version").closest("p")), "App version 1.0.0");
+  assert.equal(text(f.$("app-version").closest("p")), "App version 1.0.1");
   for (const node of f.document.querySelectorAll("#app-panel-more [data-i18n], #app-panel-suggest [data-i18n]")) {
     assert.notEqual(text(node), "", node.getAttribute("data-i18n"));
   }

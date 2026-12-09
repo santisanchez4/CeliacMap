@@ -134,6 +134,9 @@ body.app {
   color: var(--color-surface);
 }
 
+/* «Mi ubicación» on: the inner circle fills in, so the state does not rest on colour alone. */
+#app-fab-locate.is-active svg circle:first-of-type { fill: currentColor; }
+
 /* --------------------------- Status and sheet ---------------------- */
 .app-status {
   position: absolute;

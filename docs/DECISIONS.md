@@ -6496,6 +6496,65 @@ hacía seguro repetirlo una vez, que es lo que se hizo.
   nunca reescribe `name` ni `address` (igual que `city` / `country` / `region`), una diferencia va a `agent_log` y al
   digest, y es **bloqueante para poner `GOOGLE_PAUSED` en `False`**. Sin implementar.
 
+### App 1.0.1: nada dentro de la app lleva fuera del shell; sin landing ni chat, y Privacidad / Términos vuelven a «Más» (2026-12-09)
+
+**El error (prueba cerrada de Play, Galaxy A03, app 1.0.0):** Más → Privacidad (o Términos) → «Volver al sitio» abría
+`index.html` dentro de la WebView: la landing del sitio, sin la barra Mapa / Lista / Sugerir / Más y con el botón del chat,
+que la app no tiene (la ficha de Play declara que la app solo recoge sugerencias). La causa: la app copiaba las páginas
+legales tal cual (su cabecera y su pie llevan a `index.html`) y empaquetaba la landing entera.
+
+**Decisiones del responsable (2026-12-09):**
+
+- **El contexto de app se resuelve como hasta ahora:** al armar `apps/mobile/www` (`web-bundle.mjs` / `sync-web.mjs`) y
+  en `native.js` (solo con `window.Capacitor.Plugins.App`). Los archivos del sitio no cambian.
+- **Páginas legales dentro de la app** (`appLegalHtml`): «← Volver» a `app.html#more` en lugar de «Volver al sitio»; el
+  logo y «Inicio» a `app.html`; cargan `native.js`, y Atrás hace `location.replace("app.html#more")`. Si aparece otro
+  enlace a `index.html`, el armado se detiene. En la web siguen igual (sin scripts, «Volver al sitio»).
+- **`app.html#more`** abre en Más (`native.js` toca la pestaña y borra el hash); cualquier otro hash, en Mapa. `app-shell.js`
+  no cambia.
+- **La app no tiene landing:** su `index.html` (Capacitor exige uno en `webDir`) es una página sin scripts que redirige a
+  `app.html` con `meta refresh`. La app arranca en `app.html` (`server.appStartPath`), no pasa por ella.
+- **El chat no viaja en la app:** `js/chat.js` se borra de `www/` (`APP_EXCLUDED_FILES`) y `native.js` ya no cierra paneles
+  de la landing.
+- **El enlace «política de privacidad» del formulario de Sugerir** abre `https://celiacmap.org/privacidad.html` fuera de la
+  app (Capacitor manda los `https://` externos al navegador): la página del formulario nunca se descarga, lo escrito sigue
+  en pantalla y **no se guarda ningún borrador**. Se descartó guardar el borrador en `sessionStorage` porque contradice la
+  Política 1.2.1 §3.7 («Lo que escribís en el formulario no se guarda en el teléfono»), que no cambia.
+- **Versión 1.0.1 (10001).** El AAB se firma en esta PC con la clave de subida; lo sube el responsable.
+
+Tests: `tests/frontend_app_navigation.test.js` (escrito primero, en rojo: 14 de 19 fallaban), más `frontend_mobile`,
+`frontend_app_qa` (la versión de Más = `versionName`) y `frontend_app_more_suggest`.
+
+#### «Mi ubicación»: el botón es el único interruptor (misma 1.0.1)
+
+**El error (Galaxy A03, 1.0.0):** con la ubicación activa, el cartel «Tu ubicación está activa en el mapa» + «Quitar mi
+ubicación» quedaba fijo arriba y tapaba el mapa. Al ir a Lista y volver, el punto azul se había apagado (D4) pero aparecía
+otro cartel («Las distancias son desde tu última ubicación…» + «Quitar mi ubicación») con el botón en blanco. La causa:
+salir del mapa apagaba el seguimiento pero **conservaba la posición** para la Lista (estado `paused`), y ese estado volvía
+a mostrarse en el mapa.
+
+**Decisiones del responsable (2026-12-09), en `js/app-location.js`:**
+
+- **El botón del mapa es el único interruptor.** Apagado: un toque abre la explicación (la primera vez en la sesión) y
+  después el permiso; se enciende un `watchPosition` y el mapa se centra una vez. Activo (desde el toque, también mientras
+  explica o busca): el mapa se mueve libremente y otro toque apaga todo (seguimiento, punto, distancias y aviso).
+- **Nada fijo en el mapa:** se eliminan el cartel y su «Quitar mi ubicación». Al activarse, un aviso breve en `#app-locate`
+  (`role="status"`) que se va solo a los 3,5 s: «Tu ubicación se usa solo en tu teléfono.» / «Your location is only used
+  on your phone.». La explicación, «Buscando tu ubicación…» y los errores siguen como estaban.
+- **Salir de cualquier pestaña olvida la posición** (como el segundo plano): el botón vuelve a apagado y no queda aviso.
+  La Lista ya no hereda la posición del mapa; se ordena con su propio «Ver lugares cerca tuyo», que conserva su nota
+  «Ordenados por distancia…» con su «Quitar mi ubicación». Tocar «Mapa» estando en el mapa no apaga nada.
+- **Accesibilidad:** la etiqueta cambia («Mostrar mi ubicación» / «Quitar mi ubicación», EN «Show my location» / «Remove my
+  location»), el círculo interior del ícono se rellena y se mantiene `is-active`. Sin `aria-pressed`: con la etiqueta que
+  cambia, TalkBack lo leería dos veces (ARIA APG).
+- **D4 se mantiene:** solo con el mapa visible, nunca sale del teléfono, no se guarda. La Política 1.2.1 §3.10 y el borrador
+  v1.3 no cambian (siguen siendo ciertos: la app olvida antes de lo que dicen). La ficha de Play cambia una línea: «Ver la
+  distancia a cada lugar con «Mi ubicación» en el mapa u ordenar la lista con «Ver lugares cerca tuyo», si lo permitís.»
+  Hay que cargarla en Play Console con la 1.0.1. ADR-013 D4 lleva una nota fechada; la regla de `CLAUDE.md` se reescribió.
+
+Tests: `tests/frontend_app_location.test.js` reescrito primero (en rojo: 11 de 17 fallaban; el de la desincronización
+fallaba porque la posición quedaba guardada al salir del mapa).
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
@@ -7149,7 +7208,7 @@ every link, and its one-line-per-phase list of the finished phases. CLAUDE.md ke
 - **Privacy and legal texts (2026-09-29 → 10-06)** — `places` read by column grant, `owner_celiac` out (columns dropped 2026-10-14), retention windows, deletion requests, policy + terms v1.1 (edit the `.md` first). [grant](#places-public-read-by-column-grant--privacy-phase-1-2026-09-29) · [phase 1](#privacy-phase-1--owner_celiac-out-retention-ip-hmac-deletion-requests-2026-09-29) · [phase 2](#privacy-phase-2--retention-windows-and-providers-2026-09-30) · [v1.0](#privacy-policy-and-terms-of-use-published-v10-2026-10-05) · [v1.1](#legal-texts-v11--minors-clause-2026-10-06) · [Google reviews ToS](#google-places-reviews--tos-driven-access-restriction--30-day-expiration-2026-09-05)
 - **Partner program «CeliacMap Aliado» (2026-10-14)** — paid monthly sponsorship via Mercado Pago, built in staging first; map stays neutral (Option A), review before charging, visible only if paid + admin-approved; phase 0 = docs only, legal v1.2 drafts in separate files. [phase 0](#partner-program-celiacmap-aliado--phase-0-documents-2026-10-14) · [phase 1 staging](#partner-program--phase-1-staging-project-and-its-database-2026-10-15) · [frontend](#partner-program--phase-1-frontend-behind-the-switch-2026-10-17) · [ADR-011](architecture/ADR-011-partner-program-payments.md) · [plan](plans/PLAN-partner-program.md)
 - **Own data and store app — tasks A2–A5 (2026-12-03)** — [A2 map-core](#a2-lo-común-del-mapa-sale-a-jsmap-corejs-2026-12-03) · [A3 app.html](#a3-apphtml-el-esqueleto-de-la-app-2026-12-03) · [A4 pines](#a4-pines-grupos-y-leyenda-en-el-mapa-de-la-app-2026-12-03) · [A5 ficha](#a5-ficha-en-hoja-inferior-n-lugares-en-este-punto-y-pestaña-lista-2026-12-03)
-- **Own data (ADR-012) and store app (ADR-013) (2026-11-29 → 12-08)** — ADR-012: Google only for discovery, only `external_id` kept; ADR-013: Capacitor + `app.html` + MapLibre/PMTiles on R2, 2D, pins by shape, blue dot only with the map visible (D1–D8); since 2026-12-04 UY + AR; D9 (12-07): publish with Uruguay migrated, AR contact hidden in the app. [propuesta](#datos-propios-y-app-en-tiendas-propuestos-2026-11-29) · [plan ADR-012](#plan-de-datos-propios-adr-012-aprobado-2026-11-29) · [fase 1 + licencias](#fase-1-medida-y-licencias-de-geocodificación-2026-11-29) · [§3.2.3: T5 en pausa](#google-en-un-directorio-323-diii-t5-en-pausa-y-evaluación-de-alternativas-2026-11-29) · [Google en pausa](#pausa-temporal-de-los-pasos-que-usan-google-2026-11-29) · [prueba MapLibre](#prueba-de-maplibre--pmtiles-sin-teléfono-físico-2026-11-29) · [plan app](plans/PLAN-app-tiendas.md) · [ADR-013 aceptado](#adr-013-aceptado-app-con-maplibre--pmtiles-decisiones-d1d8-2026-12-03) · [UY + AR](#la-app-muestra-uruguay-y-argentina-mosaicos-uy--ar-z15-y-publicación-abierta-d9-2026-12-04) · [D9](#d9-la-app-se-publica-con-uruguay-migrado-y-sin-el-contacto-de-argentina-2026-12-07) · [A6 ubicación](#a6-la-ubicación-en-la-app-punto-azul-con-el-mapa-visible-distancias-y-lista-ordenada-2026-12-07) · [A7 copia](#a7-copia-de-los-lugares-de-uruguay-en-la-app-indexeddb-30-días-y-argentina-solo-en-línea-2026-12-07) · [A8 Sugerir y Más](#a8-pestañas-sugerir-y-más-en-la-app-y-atribución-fija-del-mapa-2026-12-07) · [A9 textos legales](#a9-política-y-términos-v12-para-la-app-ficha-de-google-play-y-sin-copias-de-seguridad-2026-12-07) · [A10 QA](#a10-qa-de-la-app-en-el-galaxy-a03-tres-errores-arreglados-2026-12-08) · [A11 Play](#a11-todo-listo-para-la-prueba-cerrada-de-google-play-y-producción-después-de-adr-012-uruguay-2026-12-08)
+- **Own data (ADR-012) and store app (ADR-013) (2026-11-29 → 12-09)** — ADR-012: Google only for discovery, only `external_id` kept; ADR-013: Capacitor + `app.html` + MapLibre/PMTiles on R2, 2D, pins by shape, blue dot only with the map visible (D1–D8); since 2026-12-04 UY + AR; D9 (12-07): publish with Uruguay migrated, AR contact hidden in the app. [propuesta](#datos-propios-y-app-en-tiendas-propuestos-2026-11-29) · [plan ADR-012](#plan-de-datos-propios-adr-012-aprobado-2026-11-29) · [fase 1 + licencias](#fase-1-medida-y-licencias-de-geocodificación-2026-11-29) · [§3.2.3: T5 en pausa](#google-en-un-directorio-323-diii-t5-en-pausa-y-evaluación-de-alternativas-2026-11-29) · [Google en pausa](#pausa-temporal-de-los-pasos-que-usan-google-2026-11-29) · [prueba MapLibre](#prueba-de-maplibre--pmtiles-sin-teléfono-físico-2026-11-29) · [plan app](plans/PLAN-app-tiendas.md) · [ADR-013 aceptado](#adr-013-aceptado-app-con-maplibre--pmtiles-decisiones-d1d8-2026-12-03) · [UY + AR](#la-app-muestra-uruguay-y-argentina-mosaicos-uy--ar-z15-y-publicación-abierta-d9-2026-12-04) · [D9](#d9-la-app-se-publica-con-uruguay-migrado-y-sin-el-contacto-de-argentina-2026-12-07) · [A6 ubicación](#a6-la-ubicación-en-la-app-punto-azul-con-el-mapa-visible-distancias-y-lista-ordenada-2026-12-07) · [A7 copia](#a7-copia-de-los-lugares-de-uruguay-en-la-app-indexeddb-30-días-y-argentina-solo-en-línea-2026-12-07) · [A8 Sugerir y Más](#a8-pestañas-sugerir-y-más-en-la-app-y-atribución-fija-del-mapa-2026-12-07) · [A9 textos legales](#a9-política-y-términos-v12-para-la-app-ficha-de-google-play-y-sin-copias-de-seguridad-2026-12-07) · [A10 QA](#a10-qa-de-la-app-en-el-galaxy-a03-tres-errores-arreglados-2026-12-08) · [A11 Play](#a11-todo-listo-para-la-prueba-cerrada-de-google-play-y-producción-después-de-adr-012-uruguay-2026-12-08) · [1.0.1 sin landing ni chat](#app-101-nada-dentro-de-la-app-lleva-fuera-del-shell-sin-landing-ni-chat-y-privacidad--términos-vuelven-a-más-2026-12-09)
 - **Validator, evidence and overrides (2026-11-18 → 12-08)** — «sin gluten» = «sin TACC», the 100% only by a person, unsupported 100% labels lowered, Ramona. [sin gluten = sin TACC](#validator-sin-gluten-y-sin-tacc-pesan-igual--rubric-a3-una-sola-palabra-para-el-modelo-y-veredicto-estructurado-2026-11-18) · [100% solo por una persona](#el-100-lo-asigna-solo-una-persona-y-el-chequeo-de-exclusividad-ignora-frases-negadas-2026-11-20) · [100% sin respaldo baja, metodología v2](#el-100-sin-respaldo-propio-baja-acelu-sale-del-mapa-y-metodología-v2-2026-11-20) · [Ramona 100%](#ramona-montevideo-los-cuatro-locales-vuelven-a-espacio-100-sin-gluten-y-carrasco-entra-al-mapa-2026-12-08) · [nombre corregido + T8a](#ramona-carrasco-el-nombre-del-linktree-oficial-nombre-corregido-como-corrección-de-datos-y-el-updater-bloquea-reactivar-google-2026-12-08)
 
 ### Finished phases (✅)

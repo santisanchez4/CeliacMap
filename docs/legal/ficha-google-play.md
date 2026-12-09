@@ -26,7 +26,7 @@ Qué podés hacer
 • Distinguir dos etiquetas: «Espacio 100% sin gluten», según lo que declara el propio local, y «Tiene opciones sin gluten», según lo que publica el local o cuentan sus clientes.
 • Ver el aviso «Reportado por la comunidad» cuando alguien informó hace poco un problema en un lugar.
 • Abrir la ficha de cada lugar con su dirección y, en Uruguay, su teléfono, horario y sitio web.
-• Ver la distancia a cada lugar y ordenar la lista con «Mi ubicación», si lo permitís.
+• Ver la distancia a cada lugar con «Mi ubicación» en el mapa u ordenar la lista con «Ver lugares cerca tuyo», si lo permitís.
 • Sugerir un lugar que todavía no está en el mapa.
 • Ver los lugares de Uruguay sin conexión, con una copia guardada en el teléfono por hasta 30 días. Los de Argentina necesitan conexión.
 

@@ -144,4 +144,6 @@ Deno.test("the first Play version is 1.0.0 and versionCode = major×10000 + mino
   assert.ok(minor < 100 && patch < 100, "minor and patch fit in two digits");
   assert.equal(Number(code[1]), major * 10000 + minor * 100 + patch);
   assert.ok(Number(code[1]) >= 10000, "never below the first Play version (1.0.0 = 10000)");
+  const shown = (await Deno.readTextFile("app.html")).match(/<span id="app-version">([^<]+)<\/span>/);
+  assert.equal(shown[1], name.slice(1).join("."), "Más shows the same version as the build");
 });

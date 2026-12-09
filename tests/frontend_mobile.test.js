@@ -5,12 +5,11 @@ import { parseHTML } from "npm:linkedom@0.18.12";
 import vm from "node:vm";
 import assert from "node:assert/strict";
 import {
-  APP_PAGE, NATIVE_SCRIPT, SITE_DIRS, SITE_FILES, WEB_ONLY_FILES, appIndexHtml, appPageHtml,
+  APP_PAGE, NATIVE_SCRIPT, SITE_DIRS, SITE_FILES, WEB_ONLY_FILES, appPageHtml,
 } from "../apps/mobile/scripts/web-bundle.mjs";
 
 const MOBILE = "apps/mobile";
 const html = await Deno.readTextFile("index.html");
-const appHtml = appIndexHtml(html);
 const manifestXml = await Deno.readTextFile(`${MOBILE}/android/app/src/main/AndroidManifest.xml`);
 const config = JSON.parse(await Deno.readTextFile(`${MOBILE}/capacitor.config.json`));
 const pkg = JSON.parse(await Deno.readTextFile(`${MOBILE}/package.json`));
@@ -26,22 +25,6 @@ Deno.test("the app packages the same files GitHub Pages publishes, minus the PWA
   assert.deepEqual([...SITE_FILES, ...WEB_ONLY_FILES].sort(), files.sort());
   assert.deepEqual([...SITE_DIRS].sort(), dirs.sort());
   assert.deepEqual(WEB_ONLY_FILES.sort(), ["manifest.webmanifest", "service-worker.js"]);
-});
-
-Deno.test("the app's index.html has no analytics beacon and no web manifest, and is otherwise the site's page", () => {
-  assert.ok(!/cloudflareinsights|cf-beacon/i.test(appHtml));
-  assert.ok(!/rel="manifest"/.test(appHtml));
-  const site = scriptSrcs(html).filter((src) => !src.includes("cloudflareinsights"));
-  assert.deepEqual(scriptSrcs(appHtml), [...site, NATIVE_SCRIPT]);
-  const kept = new Set(appHtml.split(/\r?\n/));
-  const removed = html.split(/\r?\n/).filter((line) => line.trim() && !kept.has(line));
-  assert.equal(removed.length, 5, "the beacon (comment + 2 lines), its preconnect and the manifest link");
-  assert.ok(removed.every((line) => /cloudflare|data-cf-beacon|rel="manifest"/i.test(line)), removed.join("\n"));
-});
-
-Deno.test("the build stops if the beacon or the manifest link are no longer where it expects them", () => {
-  assert.throws(() => appIndexHtml(appHtml), /expected the Cloudflare beacon exactly once, found 0/);
-  assert.throws(() => appIndexHtml(html.replace('rel="manifest"', 'rel="x-manifest"')), /web manifest link/);
 });
 
 Deno.test("the app ships js/config.js as the site does: the partner program stays off in the APK", async () => {
@@ -121,47 +104,6 @@ Deno.test("inside the app pwa.js keeps the offline notice and registers no servi
   assert.equal(registered, 0);
 });
 
-function loadNative({ withApp = true } = {}) {
-  const { document } = parseHTML(html);
-  const calls = { minimize: 0, clicks: [] };
-  let back = null;
-  const app = {
-    addListener: (name, fn) => { if (name === "backButton") back = fn; },
-    minimizeApp: () => { calls.minimize += 1; },
-  };
-  for (const id of ["chat-panel-close", "place-panel-close", "map-expand"]) {
-    document.getElementById(id).click = () => {
-      calls.clicks.push(id);
-      if (id === "chat-panel-close") document.getElementById("chat-panel").hidden = true;
-      if (id === "place-panel-close") document.getElementById("place-panel").classList.remove("is-open");
-      if (id === "map-expand") document.getElementById("map-expand").setAttribute("aria-expanded", "false");
-    };
-  }
-  const window = withApp ? { Capacitor: { Plugins: { App: app } } } : {};
-  vm.runInNewContext(nativeSource, { window, document });
-  return { document, calls, back: () => back() , registered: () => back !== null };
-}
-
-Deno.test("Back closes the chat, then the place panel, then the expanded map, and only then leaves the app", () => {
-  const { document, calls, back } = loadNative();
-  document.getElementById("chat-panel").hidden = false;
-  document.getElementById("place-panel").classList.add("is-open");
-  document.getElementById("map-expand").setAttribute("aria-expanded", "true");
-
-  back(); back(); back();
-  assert.deepEqual(calls.clicks, ["chat-panel-close", "place-panel-close", "map-expand"]);
-  assert.equal(calls.minimize, 0);
-  back();
-  assert.equal(calls.minimize, 1);
-  assert.equal(calls.clicks.length, 3);
-});
-
-Deno.test("native.js does nothing on the website and never touches location, storage or the network", () => {
-  assert.equal(loadNative({ withApp: false }).registered(), false);
-  assert.ok(!/geolocation|localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|sendBeacon/.test(nativeSource));
-  assert.ok(!scriptSrcs(html).includes(NATIVE_SCRIPT), "the website does not load native.js");
-});
-
 const appPage = await Deno.readTextFile(APP_PAGE);
 
 Deno.test("the app opens app.html: same scripts as the web page plus native.js, no beacon and no manifest", () => {
@@ -173,7 +115,7 @@ Deno.test("the app opens app.html: same scripts as the web page plus native.js, 
     /analytics or a web manifest/);
 });
 
-function loadNativeOnApp() {
+function loadNativeOnApp({ withApp = true, hash = "" } = {}) {
   const { window: page, document } = parseHTML(appPage);
   page.HTMLElement.prototype.focus = function () { document.focused = this; };
   page.HTMLElement.prototype.blur = function () { if (document.focused === this) document.focused = null; };
@@ -190,11 +132,23 @@ function loadNativeOnApp() {
   vm.runInNewContext(coreSource, shell);
   vm.runInNewContext(appShellSource, shell);
   vm.runInNewContext(appSheetSource, shell);
-  vm.runInNewContext(nativeSource, { window: { Capacitor: { Plugins: { App: app } } }, document, CustomEvent: page.CustomEvent });
+  const location = { hash, search: "", pathname: "/app.html" };
+  const history = { replaceState: () => {} };
+  const window = { location, history, ...(withApp ? { Capacitor: { Plugins: { App: app } } } : {}) };
+  vm.runInNewContext(nativeSource, { window, document, CustomEvent: page.CustomEvent });
   const openPlace = () => document.dispatchEvent(new page.CustomEvent("celiacmap:app-open-place",
     { detail: { id: "p1", name: "Lugar", safety_level: "gluten_free_100", city: "Montevideo" } }));
-  return { document, calls, back: () => back(), openPlace };
+  return { document, calls, back: () => back(), openPlace, registered: () => back !== null };
 }
+
+Deno.test("native.js does nothing on the website and never touches location, storage or the network", () => {
+  const web = loadNativeOnApp({ withApp: false, hash: "#more" });
+  assert.equal(web.registered(), false);
+  assert.equal(web.document.getElementById("app-tab-map").getAttribute("aria-selected"), "true", "no tab opened by hash");
+  assert.ok(!/geolocation|localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|sendBeacon/.test(nativeSource));
+  assert.ok(!scriptSrcs(html).includes(NATIVE_SCRIPT), "the website does not load native.js");
+  assert.ok(!scriptSrcs(appPage).includes(NATIVE_SCRIPT), "the published app.html does not load native.js");
+});
 
 Deno.test("native.js listens only to Back: Capacitor «pause» also fires under Android's permission dialog (A6, A03)", () => {
   const { calls } = loadNativeOnApp();

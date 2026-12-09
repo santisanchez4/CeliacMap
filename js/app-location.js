@@ -2,10 +2,12 @@
    CeliacMap — app-location.js (app.html only; ADR-013 D4, plan §5)
    «Mi ubicación» on the map and «Ver lugares cerca tuyo» in Lista.
    Nothing is asked or read when the app opens: only after a tap and the
-   explanation. On the Map tab one watchPosition moves the blue dot and
-   the distances; it stops on leaving the map, when the app goes to the
-   background and with «Quitar mi ubicación», and only a new tap starts
-   it again. In Lista one reading sorts the list. The position lives in
+   explanation. The map button is the only switch (1.0.1): a tap turns on
+   one watchPosition that moves the blue dot and the distances, a second
+   tap turns it off. Once on, a brief notice and nothing fixed on the map.
+   Leaving a tab, the background and pagehide forget the position, and
+   only a new tap starts it again. In Lista one reading sorts the list,
+   with its own «Quitar mi ubicación». The position lives in
    this closure and is passed in memory to the map and the sheet
    (celiacmap:app-position); it is never stored, sent or written to the
    page. The system may answer with a reading of its own up to a minute
@@ -27,9 +29,12 @@
   var watchId = null;
   var request = 0;         // a reading that arrives for an older request is ignored
   var explained = false;   // the explanation is shown once per app session
-  var state = "off";       // off · explain · locating · on · paused · denied · failed · timeout
+  var state = "off";       // off · explain · locating · on · sorted (Lista) · denied · failed · timeout
   var from = "map";        // which control asked: "map" (the button) or "list" (Lista)
-  var mapVisible = true;
+  var tab = "map";
+  var NOTICE_MS = 3500;
+  var notice = false;      // the brief «solo en tu teléfono» notice after the map turns it on
+  var noticeTimer = null;
 
   var TEXT = {
     explain: [
@@ -43,9 +48,8 @@
     use: ["Usar mi ubicación", "Use my location"],
     notNow: ["Ahora no", "Not now"],
     locating: ["Buscando tu ubicación…", "Finding your location…"],
-    on: ["Tu ubicación está activa en el mapa.", "Your location is on in the map."],
-    paused: ["Las distancias son desde tu última ubicación. Tocá «Mi ubicación» para seguirla en el mapa.",
-      "Distances are from your last location. Tap «My location» to follow it on the map."],
+    notice: ["Tu ubicación se usa solo en tu teléfono.", "Your location is only used on your phone."],
+    show: ["Mostrar mi ubicación", "Show my location"],
     denied: [
       "La app no tiene permiso para usar tu ubicación. Podés darlo en los ajustes del teléfono (Aplicaciones → CeliacMap → " +
         "Permisos). El mapa y la lista funcionan igual.",
@@ -97,6 +101,23 @@
     return "failed";
   }
 
+  /* ----------------------------- Notice ------------------------------ */
+  function endNotice() {
+    if (noticeTimer !== null) clearTimeout(noticeTimer);
+    noticeTimer = null;
+    notice = false;
+  }
+
+  function startNotice() {
+    endNotice();
+    notice = true;
+    noticeTimer = setTimeout(function () {
+      noticeTimer = null;
+      notice = false;
+      render();
+    }, NOTICE_MS);
+  }
+
   /* ----------------------------- Reading ----------------------------- */
   function stopWatch() {
     request++;
@@ -105,9 +126,10 @@
   }
 
   function startWatch() {
-    if (!mapVisible) return;
+    if (tab !== "map") return;
     if (!geolocation) { set("failed"); return; }
     stopWatch();
+    endNotice();
     var id = request;
     var first = true;
     set("locating");
@@ -117,6 +139,7 @@
         if (document.visibilityState === "hidden") { stopAll(); return; }
         keep(pos);
         share(true, first);
+        if (first) startNotice();
         first = false;
         set("on");
       }, function (error) {
@@ -143,7 +166,7 @@
         if (document.visibilityState === "hidden") { stopAll(); return; }
         keep(pos);
         share(false, false);
-        set("paused");
+        set("sorted");
       }, function (error) {
         if (id !== request) return;
         var next = errorState(error);
@@ -155,22 +178,19 @@
     }
   }
 
-  // Background, «Quitar mi ubicación» or a denied permission: nothing is left.
+  // A second tap, leaving a tab, the background, pagehide or Lista's «Quitar mi ubicación»: nothing is left.
   function stopAll() {
     stopWatch();
+    endNotice();
     var had = position !== null;
     position = null;
     if (had) share(false, false);
     set("off");
   }
 
-  // Leaving the Map tab: the watch and the dot stop; the last reading stays for the distances in Lista.
-  function pause() {
-    if (watchId === null && state !== "locating") return;
-    if (state === "locating" && from === "list") return;
-    stopWatch();
-    if (position) share(false, false);
-    set(position ? "paused" : "off");
+  // The map button is on from the tap that asks until it is turned off: explaining, searching or following.
+  function mapOn() {
+    return from === "map" && (state === "explain" || state === "locating" || state === "on");
   }
 
   /* ----------------------------- Controls ---------------------------- */
@@ -197,7 +217,7 @@
   }
 
   function returnFocus() {
-    if (near && !mapVisible) {
+    if (near && tab !== "map") {
       var el = near.querySelector('[data-locate-action="near"]');
       if (el) el.focus();
       return;
@@ -211,13 +231,13 @@
     if (name === "near") { ask("list"); return; }
     if (name === "clear") { stopAll(); returnFocus(); return; }
     if (name === "not-now" || name === "close") {
-      set(position ? "paused" : "off");
+      set(position ? "sorted" : "off");
       returnFocus();
     }
   }
 
   button.addEventListener("click", function () {
-    if (watchId !== null && position && state === "on") { share(true, true); return; }
+    if (mapOn()) { stopAll(); button.focus(); return; }
     ask("map");
   });
 
@@ -236,12 +256,11 @@
   }
 
   function mapHtml() {
-    if (from === "list" && state !== "on" && state !== "paused") return "";
+    if (from === "list") return "";
     switch (state) {
       case "explain": return message("explain", action("use", "use", true) + action("not-now", "notNow"));
       case "locating": return message("locating");
-      case "on": return message("on", action("clear", "clear"));
-      case "paused": return message("paused", action("clear", "clear"));
+      case "on": return notice ? message("notice") : "";
       case "denied": return message("denied", action("close", "close"));
       case "failed": return message("failed", action("retry", "retry", true) + action("close", "close"));
       case "timeout": return message("timeout", action("retry", "retry", true) + action("close", "close"));
@@ -250,7 +269,7 @@
   }
 
   function listHtml() {
-    if (position && (state === "on" || state === "paused")) return message("sorted", action("clear", "clear"));
+    if (position && state === "sorted") return message("sorted", action("clear", "clear"));
     if (from === "list") {
       switch (state) {
         case "explain": return message("explain", action("use", "use", true) + action("not-now", "notNow"));
@@ -267,16 +286,17 @@
     var html = mapHtml();
     box.innerHTML = html;
     box.hidden = !html;
-    button.setAttribute("aria-pressed", state === "on" ? "true" : "false");
-    button.classList.toggle("is-active", state === "on");
+    button.setAttribute("aria-label", t(mapOn() ? "clear" : "show"));
+    button.classList.toggle("is-active", mapOn());
     if (near) near.innerHTML = listHtml();
   }
 
   /* ------------------------------ Events ----------------------------- */
+  // Any change of tab forgets everything: back on Map the button is off until it is tapped.
   document.addEventListener("celiacmap:app-tab", function (event) {
-    mapVisible = event.detail === "map";
-    if (!mapVisible) pause();
-    render();
+    if (event.detail === tab) return;
+    tab = event.detail;
+    stopAll();
   });
 
   document.addEventListener("visibilitychange", function () {
