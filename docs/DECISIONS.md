@@ -6511,7 +6511,9 @@ legales tal cual (su cabecera y su pie llevan a `index.html`) y empaquetaba la l
   logo y «Inicio» a `app.html`; cargan `native.js`, y Atrás hace `location.replace("app.html#more")`. Si aparece otro
   enlace a `index.html`, el armado se detiene. En la web siguen igual (sin scripts, «Volver al sitio»).
 - **`app.html#more`** abre en Más (`native.js` toca la pestaña y borra el hash); cualquier otro hash, en Mapa. `app-shell.js`
-  no cambia.
+  no cambia. El título «Más» recibe el foco (TalkBack empieza ahí) **sin anillo visible**: Chrome trata un foco hecho
+  apenas carga la página como de teclado y dibujaba el `:focus-visible` (visto en el A03). `native.js` le pone
+  `data-quiet-focus`, `app.css` oculta el anillo solo con ese atributo, y una tecla o salir del título lo devuelve.
 - **La app no tiene landing:** su `index.html` (Capacitor exige uno en `webDir`) es una página sin scripts que redirige a
   `app.html` con `meta refresh`. La app arranca en `app.html` (`server.appStartPath`), no pasa por ella.
 - **El chat no viaja en la app:** `js/chat.js` se borra de `www/` (`APP_EXCLUDED_FILES`) y `native.js` ya no cierra paneles
