@@ -154,6 +154,8 @@ const appSheetSource = await read("js/app-sheet.js");
 // native.js on the packaged app.html, opened with the given hash.
 function loadNativeOnApp(hash) {
   const { window: page, document } = parseHTML(bundle.appPageHtml(appPage));
+  page.HTMLElement.prototype.focus = function () { document.focused = this; };
+  Object.defineProperty(document, "activeElement", { get: () => document.focused || document.body });
   const calls = { minimize: 0, cleared: [] };
   let back = null;
   const app = {
@@ -170,7 +172,8 @@ function loadNativeOnApp(hash) {
   const window = { Capacitor: { Plugins: { App: app } }, location, history };
   vm.runInNewContext(nativeSource, { window, document, location, history, CustomEvent: page.CustomEvent });
   const selected = () => document.querySelector(".app-tablist [aria-selected='true']").getAttribute("data-tab");
-  return { document, calls, selected, back: () => back() };
+  const event = (type) => new page.Event(type);
+  return { document, calls, selected, event, back: () => back() };
 }
 
 Deno.test("app.html#more opens on Más; Back then goes to Map and only then leaves the app", () => {
@@ -190,4 +193,38 @@ Deno.test("app.html with no hash or an unknown one opens on Map", () => {
     assert.equal(selected(), "map", hash);
     assert.equal(calls.minimize, 0);
   }
+});
+
+// Galaxy A03: back from Privacidad / Términos, the «Más» heading had Chrome's focus ring (a focus made right after the page
+// loads counts as a keyboard one). The heading keeps the focus, for TalkBack, without the ring until a key is pressed.
+Deno.test("back on Más the heading has the focus but no ring; a key press or leaving it brings the ring back", () => {
+  for (const end of ["keydown", "blur"]) {
+    const { document, event } = loadNativeOnApp("#more");
+    const heading = document.querySelector("#app-panel-more [data-app-focus]");
+    assert.equal(document.activeElement, heading, "TalkBack starts on the «Más» heading");
+    assert.equal(heading.hasAttribute("data-quiet-focus"), true);
+    if (end === "keydown") document.dispatchEvent(event("keydown"));
+    else heading.dispatchEvent(event("blur"));
+    assert.equal(heading.hasAttribute("data-quiet-focus"), false, end);
+  }
+});
+
+Deno.test("only the opening from the hash is quiet: no other heading is marked", () => {
+  for (const hash of ["", "#chat"]) {
+    const { document } = loadNativeOnApp(hash);
+    assert.equal(document.querySelector("[data-quiet-focus]"), null, hash);
+  }
+  const { document } = loadNativeOnApp("#more");
+  document.getElementById("app-tab-suggest").click();
+  assert.equal(document.querySelector("#app-panel-suggest [data-quiet-focus]"), null, "a tapped tab keeps the usual focus");
+});
+
+Deno.test("the ring is hidden only on the quiet heading, and only for :focus-visible", async () => {
+  const css = await read("css/app.css");
+  const rule = css.match(/\[data-quiet-focus\]:focus-visible \{([^}]*)\}/);
+  assert.ok(rule, "app.css hides the ring for [data-quiet-focus]:focus-visible");
+  assert.match(rule[1], /outline: none;/);
+  const site = await read("css/styles.css");
+  assert.match(site, /:focus-visible \{/, "the site's ring for keyboard navigation is still there");
+  assert.ok(!/data-quiet-focus/.test(site), "the website's stylesheet is unchanged");
 });

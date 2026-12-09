@@ -44,7 +44,23 @@
     return;
   }
 
+  // Opening Más from the hash is not a keyboard move, but Chrome draws its focus ring on a focus made right after the page
+  // loads. The heading keeps the focus (TalkBack starts there) without the ring until a key is pressed or it is left.
+  function quietFocus() {
+    var el = document.activeElement;
+    if (!el || !el.hasAttribute || !el.hasAttribute("data-app-focus")) return;
+    el.setAttribute("data-quiet-focus", "");
+    function ring() {
+      el.removeAttribute("data-quiet-focus");
+      el.removeEventListener("blur", ring);
+      document.removeEventListener("keydown", ring, true);
+    }
+    el.addEventListener("blur", ring);
+    document.addEventListener("keydown", ring, true);
+  }
+
   if (window.location.hash === "#more" && clickIf("app-tab-more", function () { return true; })) {
+    quietFocus();
     window.history.replaceState(null, "", window.location.pathname);
   }
   app.addListener("backButton", function () {
