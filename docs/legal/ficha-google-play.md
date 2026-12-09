@@ -31,7 +31,7 @@ Qué podés hacer
 • Ver los lugares de Uruguay sin conexión, con una copia guardada en el teléfono por hasta 30 días. Los de Argentina necesitan conexión.
 
 Tu ubicación queda en tu teléfono
-La app usa tu ubicación solo si tocás «Mi ubicación» y lo aceptás, solo mientras el mapa está en pantalla y nunca en segundo plano. La distancia se calcula en el teléfono: tu ubicación no se envía a CeliacMap ni se guarda.
+La app usa tu ubicación solo cuando la pedís y lo aceptás: con «Mi ubicación», mientras el mapa está en pantalla, o con «Ver lugares cerca tuyo» en la lista, que la lee una sola vez. Nunca en segundo plano. La distancia se calcula en el teléfono: tu ubicación no se envía a CeliacMap ni se guarda.
 
 Importante
 Las etiquetas son una estimación que sale de fuentes públicas, de aportes de la comunidad y de un sistema de revisión con inteligencia artificial. CeliacMap no inspecciona ni certifica los lugares, y las etiquetas no son una garantía médica. Antes de comer, confirmá siempre en el lugar cómo preparan la comida.
