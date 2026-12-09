@@ -71,9 +71,13 @@ ranking, opiniones, formularios, bilingüe) para un responsable que trabaja solo
 10. **Ubicación (D4).** El permiso se pide solo al tocar «Mi ubicación» o «Ver lugares cerca tuyo», después de la
     explicación, y solo «mientras se usa la app». Después de ese toque, un `watchPosition` mueve el punto azul y recalcula
     distancias **solo con la pestaña Mapa visible**. Se apaga al salir del mapa, al pasar a segundo plano o bloquear la
-    pantalla, y con «Quitar mi ubicación». No vuelve a encenderse sin un toque nuevo. Nunca sale del teléfono ni se
+    pantalla, y con un segundo toque del botón. No vuelve a encenderse sin un toque nuevo. Nunca sale del teléfono ni se
     guarda. Nunca hay ubicación en segundo plano (`ACCESS_BACKGROUND_LOCATION`, «Always»). La web sigue con una lectura
     por toque.
+    *Nota (2026-12-09, app 1.0.1):* el botón del mapa es el único interruptor. Sin cartel fijo ni «Quitar mi ubicación»
+    en el mapa: al activarse, un aviso breve (3,5 s). Salir de cualquier pestaña olvida la posición (la Lista ya no hereda
+    la del mapa; se ordena con su propio «Ver lugares cerca tuyo», que conserva su «Quitar mi ubicación»). El botón
+    cambia etiqueta e ícono, sin `aria-pressed`. Detalle en `docs/DECISIONS.md` (entrada de la app 1.0.1).
 11. **Atribución.** «Protomaps © OpenStreetMap» sobre el mapa, con enlace a `openstreetmap.org/copyright`, visible sin
     tocar el mapa (no se compacta). Con la hoja inferior abierta, el crédito sube por encima de ella. En Más hay «Licencias
     y datos del mapa», que incluye el crédito de las ubicaciones de OSM (L4 / L5).

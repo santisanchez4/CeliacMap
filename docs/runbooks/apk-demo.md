@@ -29,8 +29,10 @@ Resultado: `apps/mobile/android/app/build/outputs/apk/release/app-release.apk`, 
 `npm run build:debug` genera `…/debug/app-debug.apk`, que permite inspeccionar la app con `chrome://inspect`; lleva otra
 firma, así que **no se instala encima del release** (hay que desinstalar antes).
 
-`www/` es una copia generada (nunca se versiona): `index.html` sin el beacon de Cloudflare ni el enlace al manifest,
-`privacidad.html` y `terminos.html` tal cual (no cargan scripts), `css/`, `js/`, `assets/` y `native.js`. Si el beacon o el manifest cambian de lugar en `index.html`, el build se detiene.
+`www/` es una copia generada (nunca se versiona): `app.html` con `native.js`; `privacidad.html` y `terminos.html` con
+«← Volver» a Más, el logo e «Inicio» a `app.html` y `native.js`; un `index.html` sin scripts que solo redirige a `app.html`
+(la app no tiene landing); `css/`, `js/` sin `chat.js`, `assets/` y `native.js`. Si una página legal pierde su «Volver al
+sitio» o suma otro enlace a `index.html`, el build se detiene (desde 1.0.1).
 
 Antes de cada APK nuevo: subir `versionName` (MAYOR.MENOR.PARCHE) y `versionCode` en `apps/mobile/android/app/build.gradle`, con `versionCode = mayor×10000 + menor×100 + parche` (1.0.0 = 10000, la primera de Play; 1.0.1 = 10001; 1.1.0 = 10100). Lo controla `tests/frontend_app_qa.test.js`.
 
@@ -87,21 +89,23 @@ Marcar cada punto; ante una falla, anotar qué se vio y en qué paso.
 3. Buscar por nombre, filtrar por categoría y nivel, abrir una ficha, «Expandir mapa».
 
 **Botón Atrás**
-4. Con el chat abierto, Atrás cierra el chat. Con una ficha abierta, cierra la ficha. Con el mapa expandido, lo contrae.
+4. Atrás cierra la ficha, después los filtros, después el teclado, vuelve a Mapa desde otra pestaña.
 5. Sin nada abierto, Atrás manda la app al fondo (no la cierra de golpe ni queda en blanco).
+5b. Más → Privacidad / Términos: «← Volver» y Atrás vuelven a Más; el logo e «Inicio» a Mapa. Nada lleva a la landing ni
+    muestra el chat. En Sugerir, «política de privacidad» abre el navegador y lo escrito sigue al volver (desde 1.0.1).
 
 **«Cerca mío»**
 6. Primer toque: explicación propia y después el permiso de Android (*precisa / aproximada*, *solo esta vez / mientras se usa*).
-7. Concedido: marcador azul, lista de cercanos y distancia dentro de la ficha.
+7. Concedido: punto azul y distancia dentro de la ficha; un aviso breve que se va solo y nada fijo sobre el mapa; el botón
+   queda verde con el ícono relleno y otro toque lo apaga. Ir a Lista y volver: apagado, sin carteles (desde 1.0.1).
 8. Aproximada: aviso de ubicación aproximada y kilómetros enteros.
-9. Rechazado: ofrece elegir ciudad; mapa y chat siguen funcionando.
+9. Rechazado: el mapa sigue funcionando.
 10. Ir a otra app y volver: la ubicación ya no está (hay que tocar de nuevo).
 11. Ajustes → Apps → CeliacMap → Permisos: solo «Ubicación», nunca «todo el tiempo».
 
-**Chat y formularios**
-12. El asistente responde (`chat` v25, desplegado el 2026-10-03, acepta el origen `https://localhost` de la app).
-13. El teclado no tapa el campo del chat ni los formularios; el atajo «Lugares cerca mío» abre el flujo de cercanía.
-14. No enviar sugerencias, reportes ni votos de prueba: escriben en producción.
+**Formulario** (la app no tiene chat desde 1.0.1: `js/chat.js` no se empaqueta)
+13. El teclado no tapa los campos de Sugerir.
+14. No enviar sugerencias de prueba: escriben en producción.
 
 **Enlaces e idioma**
 15. «Cómo llegar», el sitio web y las redes de una ficha abren fuera de la app (Maps / navegador); el teléfono abre el marcador.

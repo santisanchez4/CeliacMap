@@ -1,15 +1,20 @@
 /* =====================================================================
    CeliacMap — native.js (Android app only; the website never loads it)
-   The Back button closes what is open, in the order a person expects,
-   before sending the app to the background. In app.html: the place card, the filters,
-   then the keyboard, then back to the Map tab. Nothing else is native:
-   location, map and chat run the same code as the website.
+   In app.html the Back button closes what is open, in the order a person
+   expects: the place card, the filters, the keyboard, then back to the
+   Map tab, and only then sends the app to the background. app.html#more
+   opens on Más: the way back from the legal pages.
+   On privacidad.html / terminos.html, «Volver» and Back return to Más:
+   nothing in the app leads to the website's landing. Location and map
+   run the same code as the website.
    ===================================================================== */
 (function () {
   "use strict";
 
   var app = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if (!app) return;
+
+  var BACK_FROM_LEGAL = "app.html#more";
 
   function clickIf(id, isOpen) {
     var el = document.getElementById(id);
@@ -34,17 +39,31 @@
     return clickIf("app-tab-map", function (el) { return el.getAttribute("aria-selected") !== "true"; });
   }
 
-  function closeSitePanels() {
-    var chat = document.getElementById("chat-panel");
-    if (chat && !chat.hidden && clickIf("chat-panel-close", function () { return true; })) return true;
-
-    var place = document.getElementById("place-panel");
-    if (place && place.classList.contains("is-open") && clickIf("place-panel-close", function () { return true; })) return true;
-
-    return clickIf("map-expand", function (el) { return el.getAttribute("aria-expanded") === "true"; });
+  if (document.querySelector(".legal-back")) {
+    app.addListener("backButton", function () { window.location.replace(BACK_FROM_LEGAL); });
+    return;
   }
 
+  // Opening Más from the hash is not a keyboard move, but Chrome draws its focus ring on a focus made right after the page
+  // loads. The heading keeps the focus (TalkBack starts there) without the ring until a key is pressed or it is left.
+  function quietFocus() {
+    var el = document.activeElement;
+    if (!el || !el.hasAttribute || !el.hasAttribute("data-app-focus")) return;
+    el.setAttribute("data-quiet-focus", "");
+    function ring() {
+      el.removeAttribute("data-quiet-focus");
+      el.removeEventListener("blur", ring);
+      document.removeEventListener("keydown", ring, true);
+    }
+    el.addEventListener("blur", ring);
+    document.addEventListener("keydown", ring, true);
+  }
+
+  if (window.location.hash === "#more" && clickIf("app-tab-more", function () { return true; })) {
+    quietFocus();
+    window.history.replaceState(null, "", window.location.pathname);
+  }
   app.addListener("backButton", function () {
-    if (!closeAppShell() && !closeSitePanels()) app.minimizeApp();
+    if (!closeAppShell()) app.minimizeApp();
   });
 })();
