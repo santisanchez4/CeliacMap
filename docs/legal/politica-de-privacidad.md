@@ -2,6 +2,14 @@
 
 **Versión 1.2.1 · Última actualización: 8 de diciembre de 2026**
 
+## Cambios anunciados para la versión 1.2.2
+
+Esta es la versión 1.2.1, la vigente. Desde el 17 de diciembre de 2026 rige la versión 1.2.2, con estos cambios:
+
+- Vas a poder reportar un problema desde la ficha de un lugar, en la web y en la app, eligiendo un motivo (por ejemplo, “Cerró o se mudó”) y, si querés, con una nota. El reporte no se publica.
+- Vas a poder recomendar lugares también desde la app (“Lo recomiendo”), como ya se puede en la web.
+- Los reportes y las recomendaciones se envían con un identificador al azar guardado en tu navegador o en la app, para no contarlos dos veces. No te pedimos nombre ni email.
+
 ## 1. Quién es responsable
 
 CeliacMap es un proyecto personal de **Santiago Sánchez**, persona física con domicilio en Río Negro, Uruguay. Es el
