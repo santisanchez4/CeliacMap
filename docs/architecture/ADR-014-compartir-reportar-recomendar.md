@@ -219,3 +219,20 @@ compartirlo, ni avisar que algo está mal, ni recomendarlo. Lo que hay hoy (leí
   cuenta que limite un voto por persona. Requiere su propio ADR, política y formulario de Play.
 - **Android App Links**, para que el enlace compartido abra la app si está instalada.
 - **Vista previa por lugar** (Open Graph) con una página generada o una función en el servidor.
+
+## Enmienda (2026-12-10): todo en la 1.0.2, con fecha de entrada
+
+Decisión del responsable del 2026-12-10. El detalle está en `docs/DECISIONS.md`, en la entrada «App 1.0.2 y web».
+
+- **Fecha de entrada.** La política y los términos 1.2.2 rigen desde el 2026-12-17 a las 00:44 de Uruguay, siete días
+  después del aviso (§11). Esa fecha está en una sola constante, en `js/terms-date.js`.
+  - Hasta entonces, «Reportar un problema» no aparece ni en la web ni en la app.
+  - «Lo recomiendo» no aparece en la app. En la web sigue, porque ya lo cubre la §3.3 de la 1.2.1.
+  - La línea de aviso se ve hasta esa fecha y después se oculta sola.
+  - Desde esa fecha, las dos funciones aparecen sin otra publicación.
+- **La 1.2.2 se publica antes de regir.** Su encabezado dice «Rige desde el 17 de diciembre de 2026» y enlaza a la 1.2.1,
+  que sigue publicada en `privacidad-1.2.1.html` y `terminos-1.2.1.html`.
+- **Ficha.** Suma «Llamar» y, para un celular uruguayo, «WhatsApp» (`https://wa.me/598…`), con el mismo criterio que el
+  teléfono. No manda nada a CeliacMap.
+- **Inglés.** El horario se muestra traducido en inglés sin cambiar los datos.
+- **Play.** Las dos viñetas de «Recomendar» y «Reportar» de la ficha de Play se cargan desde el 17.

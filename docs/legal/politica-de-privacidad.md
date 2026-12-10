@@ -1,6 +1,8 @@
 # Política de privacidad de CeliacMap
 
-**Versión 1.2.2 · Última actualización: 17 de diciembre de 2026**
+**Versión 1.2.2 · Rige desde el 17 de diciembre de 2026**
+
+Hasta el 16 de diciembre rige la [versión 1.2.1](https://celiacmap.org/privacidad-1.2.1.html).
 
 ## Qué cambió en la versión 1.2.2
 

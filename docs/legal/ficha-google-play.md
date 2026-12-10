@@ -25,7 +25,10 @@ Qué podés hacer
 • Ver en el mapa restaurantes, cafés, panaderías y tiendas con opciones sin gluten.
 • Distinguir dos etiquetas: «Espacio 100% sin gluten», según lo que declara el propio local, y «Tiene opciones sin gluten», según lo que publica el local o cuentan sus clientes.
 • Ver el aviso «Reportado por la comunidad» cuando alguien informó hace poco un problema en un lugar.
-• Abrir la ficha de cada lugar con su dirección y, en Uruguay, su teléfono, horario y sitio web.
+• Abrir la ficha de cada lugar con su dirección y, en Uruguay, su teléfono, horario y sitio web. Desde la ficha podés llamar y, si es un celular, escribirle por WhatsApp.
+• Compartir un lugar con un enlace que abre su ficha.
+• Recomendar los lugares que te gustan y ver cuántas personas los recomiendan.
+• Reportar un problema en un lugar: si cerró, si sus datos están mal o si ya no es como dice su etiqueta.
 • Ver la distancia a cada lugar con «Mi ubicación» en el mapa u ordenar la lista con «Ver lugares cerca tuyo», si lo permitís.
 • Sugerir un lugar que todavía no está en el mapa.
 • Ver los lugares de Uruguay sin conexión, con una copia guardada en el teléfono por hasta 30 días. Los de Argentina necesitan conexión.
@@ -43,6 +46,10 @@ Contacto: hola@celiacmap.org
 
 «No tiene publicidad» vale mientras la app no muestre aliados; si algún día los muestra, esa frase cambia.
 
+**1.0.2 (ADR-014):** «Recomendar» y «Reportar» aparecen en la app desde el 2026-12-17 a las 00:44 (hora de Uruguay), cuando
+rigen la política y los términos 1.2.2; hasta entonces la app no los muestra. Las dos viñetas se pueden cargar en Play
+recién ese día; las demás (llamar, WhatsApp, compartir) valen desde que se publica la 1.0.2.
+
 ## Formulario «Seguridad de los datos» (borrador de respuestas)
 
 Definiciones de Play ([ayuda de Play Console](https://support.google.com/googleplay/android-developer/answer/10787469)):
@@ -53,9 +60,10 @@ un tercero (un proveedor que lo procesa por cuenta nuestra no es un tercero).
 |---|---|---|---|
 | Ubicación precisa y aproximada | No | No | Se usa solo en el teléfono para calcular distancias; nunca se envía ni se guarda. No deducimos la ubicación por la IP. |
 | Información personal (nombre, email, dirección, teléfono, etc.) | No | No | La app no pide datos de la persona. La dirección del formulario es la del negocio. El contacto abre la app de correo de la persona, fuera de CeliacMap. |
-| Actividad en la app > Otro contenido generado por el usuario | Sí, opcional, para la funcionalidad de la app | No | La sugerencia: datos del lugar, link, notas y respuestas sobre la cocina. Se guarda 2 años. Supabase, Anthropic y Resend la procesan como proveedores. |
+| Actividad en la app > Otro contenido generado por el usuario | Sí, opcional, para la funcionalidad de la app | No | La sugerencia: datos del lugar, link, notas y respuestas sobre la cocina. Desde la 1.0.2, también el reporte de un problema (motivo y nota opcional). Se guardan 2 años. Supabase, Anthropic y Resend los procesan como proveedores. |
 | Actividad en la app > Interacciones e historial de búsqueda | No | No | El idioma y la hora del último envío quedan en el teléfono; la búsqueda de la lista es local. |
-| Identificadores del dispositivo u otros | No | No | La app no crea ni guarda identificadores. |
+| Identificadores del dispositivo u otros | **Sí (1.0.2)**, opcional, funcionalidad de la app y prevención de fraudes | No | Desde la 1.0.2 (ADR-014): un identificador al azar que la app genera para «Lo recomiendo» y otro para los reportes, para no contarlos dos veces. No es el ID de Android ni el de publicidad. Antes de la 1.0.2: No. |
+| Actividad en la app > Otras acciones | **Sí (1.0.2)**, opcional, funcionalidad de la app | No | Desde la 1.0.2: las recomendaciones («Lo recomiendo»). Se publica solo el total por lugar. |
 | Información y rendimiento de la app (fallos, diagnósticos) | No | No | La app no tiene ningún SDK; lo que muestre Play Console lo recoge Google, no la app. |
 | Salud, finanzas, mensajes, fotos, audio, archivos, calendario, contactos, navegación web, apps instaladas | No | No | No se piden. Las preguntas de cocina son sobre el negocio; el formulario pide no escribir datos de salud. |
 
@@ -66,6 +74,9 @@ un tercero (un proveedor que lo procesa por cuenta nuestra no es un tercero).
   se usa para deducir la ubicación, y no la usamos así.
 - **Destinos de red medidos** en el Galaxy A03 el 2026-12-07, al abrir el mapa, moverlo y acercarlo: solo los archivos de
   la app (`https://localhost`, incluidos glyphs, sprites y tipografías), `mapa.celiacmap.org` y el proyecto de Supabase.
+- **Sin cambios por «Compartir», «Llamar» ni «WhatsApp» (1.0.2):** abren el selector de Android, el marcador o WhatsApp
+  (o el navegador) con un enlace `https://wa.me/…`, fuera de la app y por decisión de la persona. A CeliacMap no le llega
+  nada y la app no hace ningún pedido de red por eso.
 - **Copias de seguridad:** `android:allowBackup="false"` y `data_extraction_rules.xml` excluyen todo de la copia en la
   nube y del traspaso a un teléfono nuevo (`tests/frontend_mobile.test.js`).
 

@@ -271,7 +271,7 @@ Deno.test("the list's «places in view» ignores the map while its tab is hidden
 Deno.test("app.html loads the public config, map-core, the card's actions, geo and the saved copy (no ranking.js) before the shell, the sheet, the location and the map", () => {
   const { document } = parseHTML(html);
   const scripts = [...document.querySelectorAll("script[src]")].map((n) => n.getAttribute("src"));
-  assert.deepEqual(scripts, ["js/main.js", "js/config.js", "js/map-core.js", "js/place-actions.js", "js/geo.js",
+  assert.deepEqual(scripts, ["js/main.js", "js/config.js", "js/map-core.js", "js/terms-date.js", "js/place-actions.js", "js/geo.js",
     "js/places-store.js", "js/kitchen.js", "js/suggest.js", "js/app-shell.js", "js/app-sheet.js", "js/app-location.js",
     "js/app-map.js"]);
 });

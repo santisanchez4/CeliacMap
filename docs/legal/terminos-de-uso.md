@@ -1,6 +1,8 @@
 # Términos de uso de CeliacMap
 
-**Versión 1.2.2 · Última actualización: 17 de diciembre de 2026**
+**Versión 1.2.2 · Rige desde el 17 de diciembre de 2026**
+
+Hasta el 16 de diciembre rige la [versión 1.2.1](https://celiacmap.org/terminos-1.2.1.html).
 
 ## 1. Qué es CeliacMap
 

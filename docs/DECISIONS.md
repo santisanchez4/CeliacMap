@@ -6557,6 +6557,50 @@ a mostrarse en el mapa.
 Tests: `tests/frontend_app_location.test.js` reescrito primero (en rojo: 11 de 17 fallaban; el de la desincronización
 fallaba porque la posición quedaba guardada al salir del mapa).
 
+### App 1.0.2 y web: compartir, reportar con motivo y «Lo recomiendo» (ADR-014), con fecha de entrada del 17, llamar / WhatsApp y textos en inglés (2026-12-10)
+
+Todo sale en una versión, 1.0.2 (10002), desde la rama del ADR-014. Decisiones del responsable del 2026-12-10:
+
+- **ADR-014 completo** (motivos en `place_reports.reason`, aplicado en producción; `review_handler` sin modelo para los
+  motivos y sin bajar la etiqueta; `js/place-actions.js` en la ficha de la web y de la app; `?lugar=<id>`;
+  `@capacitor/share` 8.0.3).
+- **Fecha de entrada (política §11, términos §8).** El aviso se publicó el 2026-12-10 a las 00:44 (Uruguay), así que la
+  política y los términos 1.2.2 rigen desde el **2026-12-17 a las 00:44** (`Date.UTC(2026, 11, 17, 3, 44)`, en
+  `js/terms-date.js`). Hasta entonces:
+  - «Reportar un problema» no aparece ni en la web ni en la app; «Lo recomiendo» (y su total) no aparece en la app. En la
+    web sigue, porque la §3.3 de la 1.2.1 ya lo cubre. Desde la fecha aparecen solos, sin otra publicación.
+  - La línea de aviso vuelve al pie del sitio, de las páginas legales y a «Más» de la app, con `data-until-terms`, y se
+    oculta sola desde la fecha.
+  - Usa el reloj del teléfono o de la computadora (aceptado: con la fecha mal puesta aparecen antes o después). Sin
+    `terms-date.js`, la ficha no ofrece nada nuevo.
+  - `terms-date.js` es el único script de las páginas legales (antes no tenían ninguno): solo lee el reloj y oculta una línea.
+- **La 1.2.2 se publica ya** con «Versión 1.2.2 · Rige desde el 17 de diciembre de 2026» y «Hasta el 16 de diciembre rige
+  la versión 1.2.1», con enlace a `privacidad-1.2.1.html` / `terminos-1.2.1.html`: copia exacta de `main` más `noindex`,
+  publicadas en Pages y empaquetadas en la app. No van en el `SHELL` del service worker, que no guarda ninguna página
+  legal; sí `js/terms-date.js`. Así la 1.2.1 sigue publicada mientras rige, y la app 1.0.2 lleva la 1.2.2 que rige cuando
+  sus funciones se activan.
+- **«Llamar» y «WhatsApp» en la ficha (web y app).** El número sigue a la vista con «Llamar» (`tel:`); un celular uruguayo
+  (09 + 7 dígitos, o +598 9…) en un lugar de Uruguay suma «WhatsApp» (`https://wa.me/5989XXXXXXX`, sin el 0, abierto fuera
+  de la app). Fijos y números de Argentina: solo «Llamar». Aparece solo donde ya aparece el teléfono (en la app, D9).
+  No manda nada a CeliacMap: no cambia la política ni Seguridad de los datos. **Límite medido el 2026-12-10 (solo
+  lectura):** ninguno de los 76 teléfonos ni de los 62 horarios aprobados de Uruguay tiene todavía fila en
+  `place_field_sources` (T10b pendiente); se muestran por la misma regla que en la 1.0.1, y T12 vacía los que no se
+  confirmen.
+- **Horario en inglés.** Los datos son el `weekday_text` de Google en español («lunes: 9:00–20:00», «domingo: Cerrado»,
+  «Abierto 24 horas»). En EN se traducen solo al mostrarlos el día y esas palabras; las horas y lo guardado no cambian, y
+  una línea con otro formato se muestra tal cual. La fuente del horario frente a ADR-012 queda para decidir aparte.
+- **Etiqueta tapada en la ficha (A03, 1.0.1 en EN, Bicoque).** A media altura, un deslizamiento sobre el contenido lo
+  desplazaba bajo el nombre y dejaba solo «inspect or certify.». Ahora, por debajo de la altura completa, el contenido no
+  se desplaza (`overflow-y: hidden`, `touch-action: none`) y el deslizamiento cambia la altura; en altura completa sí se
+  desplaza, con una línea bajo el nombre. Dalbertt no lo mostraba porque su contenido entraba entero.
+- **Textos en español con la página en inglés:** las etiquetas para lectores de pantalla y el `alt` del logo de la landing
+  (`data-i18n-aria` / `data-i18n-alt` en `js/main.js`), el título de la pestaña y la brújula y el nombre del mapa de la app
+  (`MAP_LOCALE` en `js/app-map.js`). Los nombres, direcciones, ciudades y comentarios son datos y no se traducen.
+
+Tests: `frontend_policy_notice`, `frontend_place_actions` (a un segundo de cada lado de la fecha, web y app),
+`frontend_place_contact` (nuevo), `frontend_i18n_en` (nuevo), `frontend_app_sheet`, `frontend_legal`,
+`frontend_app_navigation`; cada uno empezó en rojo.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

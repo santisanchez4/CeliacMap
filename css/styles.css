@@ -1118,6 +1118,11 @@ h1, h2, h3 {
 .pp-link:hover { text-decoration: underline; }
 .pp-ico { flex: none; }
 
+/* Phone: the number, «Llamar» and, for a Uruguayan mobile, «WhatsApp» (1.0.2). */
+.pp-phone { display: block; }
+.pp-phone-actions { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 2px; }
+.pp-phone-actions .pp-link { min-height: 32px; }
+
 /* Opening hours: one line per day, today's row emphasized. */
 .pp-hours { display: flex; flex-direction: column; gap: 2px; }
 .pp-hours li { font-size: 0.88rem; color: var(--color-text-muted); }
@@ -1632,6 +1637,9 @@ h1, h2, h3 {
 .footer-contact-link span { overflow-wrap: anywhere; }
 .footer-bottom { padding-top: 26px; font-size: 0.8125rem; color: #84938a; }
 .footer-sources { margin-top: 8px; font-size: 0.75rem; overflow-wrap: anywhere; }
+.footer-notice { margin-top: 8px; max-width: 72ch; }
+.footer-notice a { text-decoration: underline; text-underline-offset: 2px; }
+.footer-notice a:hover { color: var(--color-bg); }
 .footer-sources a { text-decoration: underline; text-underline-offset: 2px; }
 .footer-sources a:hover { color: var(--color-bg); }
 

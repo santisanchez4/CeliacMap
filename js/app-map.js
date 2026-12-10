@@ -27,6 +27,36 @@ const PAGE_SIZE = 500;
 // Room for a group at the edge of the country (radius up to 26 px).
 const FIT = { padding: 32, animate: false };
 
+// MapLibre's own labels (the compass, the attribution button, the map's name for screen readers), in both languages:
+// fixed in Spanish they stayed Spanish with the app in English (1.0.2).
+const MAP_LOCALE = {
+  es: {
+    "NavigationControl.ResetBearing": "Volver al norte",
+    "AttributionControl.ToggleAttribution": "Mostrar u ocultar la atribución",
+    "Map.Title": "Mapa"
+  },
+  en: {
+    "NavigationControl.ResetBearing": "Reset bearing to north",
+    "AttributionControl.ToggleAttribution": "Show or hide the attribution",
+    "Map.Title": "Map"
+  }
+};
+
+const mapLocale = () => MAP_LOCALE[core && core.lang() === "en" ? "en" : "es"];
+
+// After a language change: the labels MapLibre already wrote on its controls and canvas.
+function relabelMap() {
+  const t = mapLocale();
+  const set = (selector, text, attrs) => {
+    const node = container.querySelector(selector);
+    if (node) attrs.forEach((a) => node.setAttribute(a, text));
+  };
+  set(".maplibregl-ctrl-compass", t["NavigationControl.ResetBearing"], ["title", "aria-label"]);
+  set(".maplibregl-ctrl-attrib-button", t["AttributionControl.ToggleAttribution"], ["title", "aria-label"]);
+  set(".maplibregl-canvas", t["Map.Title"], ["aria-label"]);
+}
+document.addEventListener("celiacmap:lang", relabelMap);
+
 function hasWebGL() {
   try {
     const canvas = document.createElement("canvas");
@@ -264,11 +294,7 @@ function start() {
       touchPitch: false,
       // A fixed credit: a source's attribution shows only after its tiles load, and offline they never do (A8).
       attributionControl: { compact: false, customAttribution: ATTRIBUTION },
-      locale: {
-        "NavigationControl.ResetBearing": "Volver al norte",
-        "AttributionControl.ToggleAttribution": "Mostrar u ocultar la atribución",
-        "Map.Title": "Mapa"
-      }
+      locale: mapLocale()
     });
   } catch (e) {
     showFallback();

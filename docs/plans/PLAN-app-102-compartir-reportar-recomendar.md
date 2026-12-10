@@ -4,6 +4,11 @@
 > `main`. TDD: cada paso empieza con tests que fallan. El AAB se firma localmente con la clave de subida y no se sube
 > nada a Play.
 
+> **Cambio de plan del 2026-12-10:** todo sale ya en la 1.0.2. «Reportar» (web y app) y «Lo recomiendo» (app) aparecen
+> solos desde el 2026-12-17 a las 00:44 (`js/terms-date.js`). La 1.2.2 se publica con «Rige desde» y enlace a la 1.2.1.
+> Además: «Llamar» / «WhatsApp», horario en inglés, la etiqueta tapada y los textos en inglés. Ver la enmienda de ADR-014 y
+> `docs/DECISIONS.md`.
+
 ## Orden y por qué
 
 1. **Migración.** Sin la columna `reason`, la web y la app no pueden mandar el motivo: PostgREST rechaza una columna

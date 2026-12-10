@@ -6,7 +6,7 @@
   <meta name="description"
     content="CeliacMap — mapa de lugares sin gluten en Argentina y Uruguay: mapa interactivo, opiniones de la comunidad y revisión con inteligencia artificial." />
   <meta name="theme-color" content="#2d6a4f" />
-  <title>CeliacMap — Mapa de lugares sin gluten</title>
+  <title data-i18n="meta.title">CeliacMap — Mapa de lugares sin gluten</title>
   <!-- No eliminar: verificación de Google Search Console (Google la revalida de forma continua) -->
   <meta name="google-site-verification" content="Y-xfOgPqeCrEqipEx7Ymj0f5FhW11zkvcFItanOqIkA" />
   <link rel="icon" type="image/png" sizes="96x96" href="assets/icons/favicon-96.png" />
@@ -38,7 +38,7 @@
   <!-- ============================= HEADER / NAV ============================= -->
   <header class="site-header" id="top">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="CeliacMap inicio">
+      <a class="brand" href="#top" aria-label="CeliacMap inicio" data-i18n-aria="a11y.home">
         <svg class="brand-mark" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
           <path fill="currentColor"
             d="M12 2C7.6 2 4 5.6 4 10c0 5.2 6.5 11.2 7.4 12a1 1 0 0 0 1.3 0C13.5 21.2 20 15.2 20 10c0-4.4-3.6-8-8-8Z" />
@@ -50,7 +50,7 @@
         <span class="brand-name">Celiac<strong>Map</strong></span>
       </a>
 
-      <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
+      <nav class="main-nav" id="main-nav" aria-label="Navegación principal" data-i18n-aria="a11y.mainNav">
         <ul class="nav-list">
           <li><a href="#problem" data-i18n="nav.problem">Problema</a></li>
           <li><a href="#solution" data-i18n="nav.solution">Solución</a></li>
@@ -69,7 +69,7 @@
           <span class="lang-other" data-i18n="lang.other">EN</span>
         </button>
         <button class="nav-toggle" id="nav-toggle" type="button"
-          aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú">
+          aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú" data-i18n-aria="a11y.openMenu">
           <span class="nav-toggle-bar"></span>
           <span class="nav-toggle-bar"></span>
           <span class="nav-toggle-bar"></span>
@@ -158,18 +158,18 @@
               </svg>
               <input type="search" id="place-search" class="map-search-input" autocomplete="off"
                 placeholder="Buscar un lugar sin gluten…" data-i18n-placeholder="map.searchPlaceholder"
-                aria-label="Buscar lugar por nombre" role="combobox" aria-expanded="false"
+                aria-label="Buscar lugar por nombre" data-i18n-aria="a11y.search" role="combobox" aria-expanded="false"
                 aria-controls="search-suggest" aria-autocomplete="list" />
               <button type="button" id="search-clear" class="map-search-clear"
-                aria-label="Limpiar búsqueda" hidden>&times;</button>
+                aria-label="Limpiar búsqueda" data-i18n-aria="a11y.clearSearch" hidden>&times;</button>
               <ul class="map-suggest" id="search-suggest" role="listbox"
-                aria-label="Sugerencias de lugares" hidden></ul>
+                aria-label="Sugerencias de lugares" data-i18n-aria="a11y.suggestions" hidden></ul>
             </div>
           <button type="button" class="nearby-button" id="nearby-button" aria-controls="nearby"
             data-explorer-es="Cerca mío" data-explorer-en="Near me" hidden>Cerca mío</button>
           <details class="explorer-filters" id="explorer-filters">
           <summary data-explorer-es="Filtros" data-explorer-en="Filters">Filtros</summary>
-          <div class="map-chips" role="group" aria-label="Filtros del mapa">
+          <div class="map-chips" role="group" aria-label="Filtros del mapa" data-i18n-aria="a11y.mapFilters">
             <button type="button" class="chip chip-active" data-category="all"
               aria-pressed="true" data-i18n="map.chip1">Todos</button>
             <button type="button" class="chip" data-category="restaurant"
@@ -187,7 +187,7 @@
           </div>
 
           <div class="map-toolbar">
-            <select id="city-select" class="map-select" aria-label="Elegir ciudad">
+            <select id="city-select" class="map-select" aria-label="Elegir ciudad" data-i18n-aria="a11y.city">
               <option value="all" data-i18n="map.allCities">Todas las ciudades</option>
               <optgroup label="Uruguay">
                 <option value="Montevideo" data-lat="-34.9011" data-lng="-56.1645" data-zoom="13">Montevideo</option>
@@ -239,7 +239,7 @@
           <p class="map-result-count" id="map-result-count" role="status" aria-live="polite" hidden></p>
 
           <div class="map-wrap">
-            <div id="cm-map" role="application" aria-label="Mapa de lugares sin gluten"></div>
+            <div id="cm-map" role="application" aria-label="Mapa de lugares sin gluten" data-i18n-aria="a11y.map"></div>
             <div class="map-status" id="map-status" role="status" aria-live="polite"></div>
             <div class="map-explore-tools" hidden>
               <button type="button" id="map-expand" aria-expanded="false" aria-controls="map-workspace">Expandir mapa</button>
@@ -253,7 +253,7 @@
             </aside>
           </div>
 
-          <section class="nearby" id="nearby" aria-label="Cerca mío" hidden></section>
+          <section class="nearby" id="nearby" aria-label="Cerca mío" data-i18n-aria="a11y.nearby" hidden></section>
 
           <ul class="map-legend">
             <li><span class="dot dot-safe"></span><span>Espacio 100% sin gluten</span></li>
@@ -268,7 +268,7 @@
         <aside class="map-top3" id="map-top3" hidden aria-labelledby="map-top3-title">
           <h3 class="map-top3-title" id="map-top3-title"
             data-i18n="ranking.top3.title">Top 3 de la comunidad</h3>
-          <div class="map-top3-tabs" role="group" aria-label="País del ranking">
+          <div class="map-top3-tabs" role="group" aria-label="País del ranking" data-i18n-aria="a11y.rankingCountry">
             <button type="button" class="chip chip-active" data-country="Argentina"
               aria-pressed="true">Argentina</button>
             <button type="button" class="chip" data-country="Uruguay"
@@ -487,7 +487,7 @@
         <div class="ranking-layout">
           <ol class="ranking-list reveal" id="ranking-list"></ol>
           <aside class="ranking-aside reveal">
-            <div class="ranking-tabs" role="group" aria-label="País del ranking">
+            <div class="ranking-tabs" role="group" aria-label="País del ranking" data-i18n-aria="a11y.rankingCountry">
               <button type="button" class="chip chip-active" data-country="Argentina"
                 aria-pressed="true">Argentina</button>
               <button type="button" class="chip" data-country="Uruguay"
@@ -664,7 +664,7 @@
               data-i18n="report.form.clear">Cambiar lugar</button>
             <input type="hidden" id="rp-place-id" name="place_id" />
             <ul id="rp-results" class="map-suggest" role="listbox"
-              aria-label="Sugerencias de lugares" hidden></ul>
+              aria-label="Sugerencias de lugares" data-i18n-aria="a11y.suggestions" hidden></ul>
           </div>
 
           <div id="rp-no-match-positive" class="rp-no-match" hidden aria-live="polite">
@@ -831,7 +831,7 @@
         </div>
         <article class="partner-card reveal">
           <img class="partner-logo" src="assets/images/bienestar-gluten-free.webp"
-            alt="Logo de Bienestar Gluten Free" width="192" height="192" loading="lazy" decoding="async">
+            alt="Logo de Bienestar Gluten Free" data-i18n-alt="a11y.partnerLogo" width="192" height="192" loading="lazy" decoding="async">
           <div class="partner-body">
             <span class="partner-label" data-i18n="partners.label">Aliado</span>
             <h3 class="partner-name">Bienestar Gluten Free</h3>
@@ -856,7 +856,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <a class="brand" href="#top" aria-label="CeliacMap inicio">
+        <a class="brand" href="#top" aria-label="CeliacMap inicio" data-i18n-aria="a11y.home">
           <svg class="brand-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
             <path fill="currentColor"
               d="M12 2C7.6 2 4 5.6 4 10c0 5.2 6.5 11.2 7.4 12a1 1 0 0 0 1.3 0C13.5 21.2 20 15.2 20 10c0-4.4-3.6-8-8-8Z" />
@@ -872,7 +872,7 @@
         </p>
       </div>
 
-      <nav class="footer-nav" aria-label="Enlaces del pie">
+      <nav class="footer-nav" aria-label="Enlaces del pie" data-i18n-aria="a11y.footerNav">
         <a href="#problem" data-i18n="nav.problem">Problema</a>
         <a href="#solution" data-i18n="nav.solution">Solución</a>
         <a href="#features" data-i18n="nav.features">Funciones</a>
@@ -903,6 +903,7 @@
     </div>
     <div class="container footer-bottom">
       <p>© <span id="year">2026</span> CeliacMap</p>
+      <p class="footer-notice" id="aviso-1-2-2" data-until-terms><span data-i18n="notice.lead">Aviso: desde el 17 de diciembre de 2026 rigen la</span> <a href="privacidad.html" data-i18n="notice.policy">política de privacidad</a> <span data-i18n="notice.and">y los</span> <a href="terminos.html" data-i18n="notice.terms">términos</a> <span data-i18n="notice.rest">1.2.2. Se suman reportar un problema desde la ficha de un lugar, eligiendo un motivo, y recomendar lugares también desde la app. Los dos se envían con un identificador al azar, sin tu nombre ni tu email.</span> <a href="privacidad.html#cambios-1-2-2" data-i18n="notice.more">Ver los cambios</a></p>
       <p class="footer-sources">
         <span data-i18n="footer.sources">Límites de barrios que usa el asistente (simplificados):</span>
         <a href="https://sig.montevideo.gub.uy/" target="_blank" rel="noopener noreferrer"
@@ -981,6 +982,7 @@
   <script src="js/config.js"></script>
   <script src="js/geo.js"></script>
   <script src="js/map-core.js"></script>
+  <script src="js/terms-date.js"></script>
   <script src="js/place-actions.js"></script>
   <script src="js/map.js"></script>
   <script src="js/kitchen.js"></script>
