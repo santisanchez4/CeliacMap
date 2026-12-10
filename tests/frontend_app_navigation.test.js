@@ -8,9 +8,7 @@ import vm from "node:vm";
 import assert from "node:assert/strict";
 import * as bundle from "../apps/mobile/scripts/web-bundle.mjs";
 
-// 1.2.2 and the 1.2.1 copies linked from it until 2026-12-17; only 1.2.2 loads js/terms-date.js (its notice line).
-const LEGAL = ["privacidad.html", "terminos.html", "privacidad-1.2.1.html", "terminos-1.2.1.html"];
-const legalScripts = (page) => (page.includes("-1.2.1") ? [] : ["js/terms-date.js"]);
+const LEGAL = ["privacidad.html", "terminos.html"];
 const squash = (s) => s.replace(/\s+/g, " ").trim();
 const read = (path) => Deno.readTextFile(path);
 const nativeSource = await read("apps/mobile/native/native.js");
@@ -27,7 +25,7 @@ async function packagedPages() {
 
 // Links that keep a person inside the app: its own pages, anchors, the contact address, and outside https pages,
 // which Capacitor hands to the phone's browser.
-const INSIDE = /^(app\.html(#more)?|privacidad\.html(#cambios-1-2-2)?|terminos\.html|(privacidad|terminos)-1\.2\.1\.html|#[\w-]+|mailto:hola@celiacmap\.org|https:\/\/\S+)$/;
+const INSIDE = /^(app\.html(#more)?|privacidad\.html(#cambios-1-2-2)?|terminos\.html|#[\w-]+|mailto:hola@celiacmap\.org|https:\/\/\S+)$/;
 
 for (const page of LEGAL) {
   Deno.test(`inside the app ${page} says «Volver» and goes back to Más, not to the site`, async () => {
@@ -38,7 +36,7 @@ for (const page of LEGAL) {
     assert.equal(back.querySelector("[aria-hidden='true']").textContent, "←", "the arrow is not read aloud");
     assert.equal(document.querySelector(".brand").getAttribute("href"), "app.html");
     assert.ok(!document.querySelector('a[href="index.html"]'), "no link to the landing");
-    assert.deepEqual(scriptSrcs(document.documentElement.outerHTML), [...legalScripts(page), bundle.NATIVE_SCRIPT]);
+    assert.deepEqual(scriptSrcs(document.documentElement.outerHTML), [bundle.NATIVE_SCRIPT]);
   });
 
   Deno.test(`the build stops if ${page} no longer has its «Volver al sitio» link`, async () => {
@@ -48,12 +46,12 @@ for (const page of LEGAL) {
       /index\.html/);
   });
 
-  Deno.test(`on the website ${page} is unchanged: «Volver al sitio» to index.html, no script but terms-date.js`, async () => {
+  Deno.test(`on the website ${page} is unchanged: «Volver al sitio» to index.html, no script`, async () => {
     const { document } = parseHTML(await read(page));
     const back = document.querySelector(".legal-back");
     assert.equal(back.getAttribute("href"), "index.html");
     assert.equal(squash(back.textContent), "Volver al sitio");
-    assert.deepEqual([...document.querySelectorAll("script")].map((s) => s.getAttribute("src")), legalScripts(page));
+    assert.equal(document.querySelectorAll("script").length, 0);
   });
 }
 

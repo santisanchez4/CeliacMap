@@ -46,9 +46,9 @@ Contacto: hola@celiacmap.org
 
 «No tiene publicidad» vale mientras la app no muestre aliados; si algún día los muestra, esa frase cambia.
 
-**1.0.2 (ADR-014):** «Recomendar» y «Reportar» aparecen en la app desde el 2026-12-17 a las 00:44 (hora de Uruguay), cuando
-rigen la política y los términos 1.2.2; hasta entonces la app no los muestra. Las dos viñetas se pueden cargar en Play
-recién ese día; las demás (llamar, WhatsApp, compartir) valen desde que se publica la 1.0.2.
+**1.0.2 (ADR-014):** las cuatro viñetas nuevas (llamar y WhatsApp, compartir, recomendar, reportar) y las filas de
+Seguridad de los datos marcadas «1.0.2» se cargan en Play Console con esta versión, antes de enviarla a revisión. La
+política y los términos 1.2.2 rigen desde el merge (2026-12-10).
 
 ## Formulario «Seguridad de los datos» (borrador de respuestas)
 

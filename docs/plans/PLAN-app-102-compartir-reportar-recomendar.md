@@ -4,9 +4,8 @@
 > `main`. TDD: cada paso empieza con tests que fallan. El AAB se firma localmente con la clave de subida y no se sube
 > nada a Play.
 
-> **Cambio de plan del 2026-12-10:** todo sale ya en la 1.0.2. «Reportar» (web y app) y «Lo recomiendo» (app) aparecen
-> solos desde el 2026-12-17 a las 00:44 (`js/terms-date.js`). La 1.2.2 se publica con «Rige desde» y enlace a la 1.2.1.
-> Además: «Llamar» / «WhatsApp», horario en inglés, la etiqueta tapada y los textos en inglés. Ver la enmienda de ADR-014 y
+> **Cambio de plan del 2026-12-10:** todo sale ya en la 1.0.2. «Reportar» y «Lo recomiendo» se ven desde que sale la
+> versión, en la web y en la app; la política y los términos 1.2.2 rigen desde el merge, sin línea de aviso. Además: «Llamar» / «WhatsApp», horario en inglés, la etiqueta tapada y los textos en inglés. Ver la enmienda de ADR-014 y
 > `docs/DECISIONS.md`.
 
 ## Orden y por qué
@@ -167,11 +166,12 @@ mismos cambios ahora (decisión del 2026-12-09), para que no se separen.
 
 **Aviso previo (§11):** para la app son datos nuevos. Propuesta:
 
-- una línea en el pie del sitio durante 7 días antes de publicar la 1.0.2: «Actualizamos la política de privacidad
+- una línea en el pie del sitio antes de publicar la 1.0.2: «Actualizamos la política de privacidad
   (versión 1.2.2): la app suma recomendar y reportar»;
 - un resumen de los cambios arriba de la política.
 
-Aprobado el 2026-12-09: la línea en el pie durante 7 días.
+Aprobado el 2026-12-09: la línea en el pie. Publicada el 2026-12-10; ese mismo día el responsable decidió que la 1.2.2
+rige desde el merge y la línea se saca (ver la enmienda de ADR-014).
 
 ## Texto propuesto: términos 1.2.2
 
@@ -190,6 +190,13 @@ Aprobado el 2026-12-09: la línea en el pie durante 7 días.
 • Recomendar los lugares que te gustan y ver cuántas personas los recomiendan.
 • Reportar un problema en un lugar: si cerró, si sus datos están mal o si ya no es como dice su etiqueta.
 ```
+
+## Para la 1.0.3 (de la revisión en el A03, 2026-12-10)
+
+- Páginas legales en inglés: hoy la política, los términos y «← Volver» están solo en español aunque la app esté en EN.
+  Necesita la revisión del texto por el responsable.
+- Mapa base (OSM / Protomaps): algunos nombres quedan tapados por los botones o por la atribución, y en EN se lee
+  «Río de la Plata» porque es un dato de OSM.
 
 ## Fuera de esta versión
 

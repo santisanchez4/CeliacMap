@@ -1,6 +1,5 @@
-// Published legal pages (privacidad.html, terminos.html): they carry the text of docs/legal/*.md, load only
-// js/terms-date.js (which hides the 1.2.2 notice line after the date and sends nothing), are deployed and packaged,
-// and the landing links to them from the footer, both forms and the chat.
+// Published legal pages (privacidad.html, terminos.html): they carry the text of docs/legal/*.md, load no script,
+// are deployed and packaged, and the landing links to them from the footer, both forms and the chat.
 // deno test --allow-read --no-lock --node-modules-dir=none tests/frontend_legal.test.js
 import { parseHTML } from "npm:linkedom@0.18.12";
 import assert from "node:assert/strict";
@@ -11,13 +10,12 @@ const PAGES = [
   // 1.1.3 (2026-12-07): §3.10 covers the app's location (A6, ADR-013 D4).
   // 1.2 (2026-12-07): the Android app: §1, §3.1, §3.7 (what stays on the phone), §3.8, §3.9, §6, §7 (R2, Google Play), §10 (A9).
   // 1.2.1 (2026-12-08): less personal data: no city (policy §1 keeps the name, «Río Negro, Uruguay»); the terms drop the name.
-  // 1.2.2 (2026-12-17): ADR-014: report reasons from the card, «Lo recomiendo» (web and app), sharing (policy §3.2, §3.3, §3.7,
-  // §4, §5, §6, §9; terms §1, §4), announced in the footer from 2026-12-10; published before the date with «Rige desde»
-  // and a link to the 1.2.1 copies (privacidad-1.2.1.html, terminos-1.2.1.html; tests/frontend_policy_notice.test.js).
+  // 1.2.2 (2026-12-10, the merge of app 1.0.2): ADR-014: report reasons from the card, «Lo recomiendo» (web and app), sharing (policy §3.2, §3.3, §3.7,
+  // §4, §5, §6, §9; terms §1, §4), announced in the footer from 2026-12-10.
   { html: "privacidad.html", md: "docs/legal/politica-de-privacidad.md", title: "Política de privacidad de CeliacMap",
-    version: "Versión 1.2.2 · Rige desde el 17 de diciembre de 2026" },
+    version: "Versión 1.2.2 · Última actualización: 10 de diciembre de 2026" },
   { html: "terminos.html", md: "docs/legal/terminos-de-uso.md", title: "Términos de uso de CeliacMap",
-    version: "Versión 1.2.2 · Rige desde el 17 de diciembre de 2026" },
+    version: "Versión 1.2.2 · Última actualización: 10 de diciembre de 2026" },
 ];
 
 const squash = (s) => s.replace(/\s+/g, " ").trim();
@@ -66,11 +64,11 @@ for (const page of PAGES) {
     assert.ok(!/BORRADOR|PENDIENTE|A CONFIRMAR/.test(text));
   });
 
-  Deno.test(`${page.html} is a static Spanish page: only terms-date.js, no beacon, same stylesheet and fonts as the site`, async () => {
+  Deno.test(`${page.html} is a static Spanish page: no scripts, no beacon, same stylesheet and fonts as the site`, async () => {
     const source = await Deno.readTextFile(page.html);
     const { document } = parseHTML(source);
     assert.equal(document.documentElement.getAttribute("lang"), "es");
-    assert.deepEqual([...document.querySelectorAll("script")].map((x) => x.getAttribute("src")), ["js/terms-date.js"]);
+    assert.equal(document.querySelectorAll("script").length, 0);
     assert.ok(!/cloudflareinsights|unpkg.com|rel="manifest"/.test(source));
     const sheets = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute("href"));
     assert.equal(sheets.length, 2);
@@ -88,7 +86,7 @@ for (const page of PAGES) {
         seen.push(href);
         continue;
       }
-      assert.ok(/^(index\.html|privacidad\.html(#cambios-1-2-2)?|terminos\.html|(privacidad|terminos)-1\.2\.1\.html|#main|mailto:hola@celiacmap\.org)$/.test(href), href);
+      assert.ok(/^(index\.html|privacidad\.html(#cambios-1-2-2)?|terminos\.html|#main|mailto:hola@celiacmap\.org)$/.test(href), href);
     }
     assert.deepEqual(seen.sort(), [...outside].sort());
     assert.equal(document.querySelectorAll("table caption").length, document.querySelectorAll("table").length);

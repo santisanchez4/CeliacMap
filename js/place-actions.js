@@ -12,10 +12,6 @@
    - Sharing sends nothing to CeliacMap: the text and the link go to the app
      the person picks (Android's chooser in the app, navigator.share or the
      clipboard on the web). It never carries a distance or a position.
-   - Until policy and terms 1.2.2 apply (js/terms-date.js, 2026-12-17 00:44
-     in Uruguay), the card leaves out «Reportar un problema» everywhere and
-     «Lo recomiendo» with its count in the app; the web keeps «Lo
-     recomiendo», which policy 1.2.1 §3.3 already covers.
    ===================================================================== */
 (function () {
   "use strict";
@@ -205,26 +201,22 @@
   }
 
   /* ------------------------------------ Card ------------------------------------ */
-  // Without terms-date.js nothing new is offered.
-  function newTermsInForce() {
-    var terms = window.CeliacMapTerms;
-    return !!(terms && terms.inForce());
-  }
-  function inApp() {
-    return !!(document.body && document.body.classList.contains("app"));
-  }
-
   function html(p) {
     var esc = core.esc;
-    var inForce = newTermsInForce();
-    var withRecommend = inForce || !inApp();
     var done = hasRecommended(p.id);
     var count = countText(p.vote_count);
     var reasons = reasonsFor(p).map(function (r) {
       return '<label class="place-report-reason"><input type="radio" name="place-report-reason" value="' + esc(r.value) +
         '"> ' + esc(r.label) + "</label>";
     }).join("");
-    var report = !inForce ? "" :
+    return (
+      '<div class="place-actions">' +
+        '<p class="place-recommend-count" data-recommend-count' + (count ? "" : " hidden") + ">" + esc(count) + "</p>" +
+        '<div class="place-actions-row">' +
+          '<button type="button" class="place-action' + (done ? " is-done" : "") + '" data-place-action="recommend"' +
+            (done ? " disabled" : "") + ">" + esc(t(done ? "recommended" : "recommend")) + "</button>" +
+          '<button type="button" class="place-action" data-place-action="share">' + esc(t("share")) + "</button>" +
+        "</div>" +
         '<button type="button" class="place-report-toggle" data-place-action="report" aria-expanded="false" ' +
           'aria-controls="place-report-form">' + esc(t("report")) + "</button>" +
         '<form class="place-report" id="place-report-form" novalidate hidden>' +
@@ -239,20 +231,7 @@
             '<button type="submit" class="place-action place-action--primary">' + esc(t("send")) + "</button>" +
             '<button type="button" class="place-action" data-place-action="report-cancel">' + esc(t("cancel")) + "</button>" +
           "</div>" +
-        "</form>";
-    return (
-      '<div class="place-actions">' +
-        (withRecommend
-          ? '<p class="place-recommend-count" data-recommend-count' + (count ? "" : " hidden") + ">" + esc(count) + "</p>"
-          : "") +
-        '<div class="place-actions-row">' +
-          (withRecommend
-            ? '<button type="button" class="place-action' + (done ? " is-done" : "") + '" data-place-action="recommend"' +
-              (done ? " disabled" : "") + ">" + esc(t(done ? "recommended" : "recommend")) + "</button>"
-            : "") +
-          '<button type="button" class="place-action" data-place-action="share">' + esc(t("share")) + "</button>" +
-        "</div>" +
-        report +
+        "</form>" +
         '<p class="place-action-status" role="status"></p>' +
       "</div>"
     );
@@ -268,7 +247,11 @@
     var toggle = slot.querySelector('[data-place-action="report"]');
     var countEl = slot.querySelector("[data-recommend-count]");
 
-    function say(key) { status.textContent = key ? t(key) : ""; }
+    // Each answer is scrolled into view: under the buttons it could sit below the screen (A03, 1.0.2).
+    function say(key) {
+      status.textContent = key ? t(key) : "";
+      if (key && status.scrollIntoView) status.scrollIntoView({ block: "nearest" });
+    }
     function clearForm() {
       Array.prototype.forEach.call(form.querySelectorAll('input[name="place-report-reason"]'), function (r) { r.checked = false; });
       form.querySelector("textarea").value = "";
@@ -277,6 +260,7 @@
       form.hidden = !open;
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       if (open) say("");
+      if (open && form.scrollIntoView) form.scrollIntoView({ block: "nearest" });
     }
     function paintDone(btn) {
       btn.textContent = t("recommended");
@@ -320,7 +304,6 @@
       }
     });
 
-    if (!form) return;
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var checked = Array.prototype.filter.call(form.querySelectorAll('input[name="place-report-reason"]'),

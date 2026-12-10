@@ -255,6 +255,54 @@ Deno.test("1.0.2: at full height a scrolled card shows a line under the name, so
   assert.ok(/\.app-place \.app-sheet-head\.is-scrolled \{[^}]*border-bottom/.test(css));
 });
 
+Deno.test("1.0.2: a card that fits opens at its own height (up to full), so «Compartir» is never cut; a longer one at half", () => {
+  const { $, emit } = load();
+  const sheet = $("app-place");
+  const body = $("app-place-body");
+  emit("celiacmap:app-open-place", OTHER);
+  assert.equal(sheet.getAttribute("data-height"), "half");
+  assert.ok(sheet.classList.contains("is-fit"), "the whole card fits: it takes its own height");
+  Object.defineProperty(body, "scrollHeight", { configurable: true, get: () => 1400 });
+  Object.defineProperty(body, "clientHeight", { configurable: true, get: () => 900 });
+  emit("celiacmap:app-open-place", PLACE);
+  assert.ok(!sheet.classList.contains("is-fit"), "taller than the screen allows: half height, as before");
+  $("app-place-handle").click();
+  assert.equal(sheet.getAttribute("data-height"), "full");
+  assert.ok(!sheet.classList.contains("is-fit"), "only the half height adapts");
+  Object.defineProperty(body, "scrollHeight", { configurable: true, get: () => 600 });
+  Object.defineProperty(body, "clientHeight", { configurable: true, get: () => 600 });
+  $("app-place-handle").click();
+  assert.equal(sheet.getAttribute("data-height"), "half");
+  assert.ok(sheet.classList.contains("is-fit"));
+  const css = Deno.readTextFileSync("css/app.css");
+  assert.match(css, /\.app-place\[data-height="half"\]\.is-fit \{\s*height: auto;\s*max-height: calc\(100% - var\(--app-attribution-clearance\) - 16px - env\(safe-area-inset-top\)\);/,
+    "its maximum is today's full height");
+});
+
+Deno.test("1.0.2: «Reportar un problema» below full height opens the sheet full, and the card never scrolls under the name there", () => {
+  const { $, emit, window } = load();
+  const sheet = $("app-place");
+  const body = $("app-place-body");
+  emit("celiacmap:app-open-place", PLACE);
+  body.insertAdjacentHTML("beforeend", '<button type="button" data-place-action="report">Reportar</button>');
+  body.scrollTop = 80;
+  body.dispatchEvent(new window.Event("scroll"));
+  assert.equal(body.scrollTop, 0, "below full height nothing scrolls the card, not even a script");
+  body.querySelector('[data-place-action="report"]').click();
+  assert.equal(sheet.getAttribute("data-height"), "full", "the form opens where it can be read and scrolled");
+  body.scrollTop = 80;
+  body.dispatchEvent(new window.Event("scroll"));
+  assert.equal(body.scrollTop, 80, "at full height it scrolls");
+});
+
+Deno.test("1.0.2: when the places load after an offline start, the «Sin conexión» line goes away by itself", () => {
+  const { $, emit } = load();
+  emit("celiacmap:app-places-error", { reason: "saved", savedAt: Date.UTC(2026, 11, 10) });
+  assert.equal($("app-status").hidden, false);
+  emit("celiacmap:app-places-online");
+  assert.equal($("app-status").hidden, true);
+});
+
 Deno.test("the sheet closes with its button, Escape, a map tap outside, «Mi ubicación», Filtros and another tab", () => {
   const { $, emit, window } = load();
   const sheet = $("app-place");

@@ -180,9 +180,19 @@
     if (head) head.classList.toggle("is-scrolled", body.scrollTop > 0);
   }
 
+  // A card that fits opens at its own height, up to full (css/app.css .is-fit), so «Compartir» is never cut; a longer
+  // one stays at half height (1.0.2).
+  function fit() {
+    sheet.classList.remove("is-fit");
+    if (sheet.hidden || sheet.getAttribute("data-height") !== "half") return;
+    sheet.classList.add("is-fit");
+    if (body.scrollHeight > body.clientHeight + 1) sheet.classList.remove("is-fit");
+  }
+
   function setHeight(height) {
     sheet.setAttribute("data-height", height);
     if (height !== "full") body.scrollTop = 0;
+    fit();
     markScrolled();
     if (handle) {
       handle.setAttribute("aria-expanded", height === "full" ? "true" : "false");
@@ -209,6 +219,7 @@
     if (sheet.hidden) setHeight("half");
     sheet.hidden = false;
     body.scrollTop = 0;
+    fit();
     markScrolled();
     title.focus();
   }
@@ -226,6 +237,10 @@
       if (event.key === "Escape") close();
     });
     body.addEventListener("click", function (event) {
+      // «Reportar un problema» below full height: the form opens where it can be read and scrolled.
+      var report = event.target && event.target.closest ? event.target.closest('[data-place-action="report"]') : null;
+      if (report && sheet.getAttribute("data-height") !== "full") setHeight("full");
+      setTimeout(fit, 0);
       var item = event.target && event.target.closest ? event.target.closest("[data-place-id].app-list-item") : null;
       if (!item || !current || current.mode !== "stack") return;
       var id = item.getAttribute("data-place-id");
@@ -277,7 +292,11 @@
         startY = event.clientY;
         fromCard = true;
       });
-      body.addEventListener("scroll", markScrolled);
+      body.addEventListener("scroll", function () {
+        // Below full height nothing scrolls the card, not even a script (the label stays under the name).
+        if (sheet.getAttribute("data-height") !== "full" && body.scrollTop) body.scrollTop = 0;
+        markScrolled();
+      });
     }
     document.addEventListener("pointerup", function (event) {
       if (startY === null) return;

@@ -1,8 +1,7 @@
 // What goes into the app's www/ folder and how index.html differs from the site's. Pure: no file system, no network.
 // The lists mirror the "Stage static site" step of .github/workflows/deploy-pages.yml (tests/frontend_mobile.test.js).
 
-// privacidad-1.2.1.html / terminos-1.2.1.html: the versions in force until 1.2.2 applies (2026-12-17), linked from it.
-export const SITE_FILES = ["index.html", "app.html", "privacidad.html", "terminos.html", "privacidad-1.2.1.html", "terminos-1.2.1.html"];
+export const SITE_FILES = ["index.html", "app.html", "privacidad.html", "terminos.html"];
 // The page the app opens (capacitor.config.json server.appStartPath, ADR-013 D2); also published on the web, noindex.
 export const APP_PAGE = "app.html";
 export const SITE_DIRS = ["css", "js", "assets"];

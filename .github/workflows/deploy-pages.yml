@@ -50,7 +50,7 @@ jobs:
       - name: Stage static site
         run: |
           mkdir -p _site
-          cp index.html app.html privacidad.html terminos.html privacidad-1.2.1.html terminos-1.2.1.html manifest.webmanifest service-worker.js _site/
+          cp index.html app.html privacidad.html terminos.html manifest.webmanifest service-worker.js _site/
           cp -r css js assets _site/
 
       - name: Upload Pages artifact

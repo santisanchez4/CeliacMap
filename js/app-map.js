@@ -13,7 +13,8 @@
 import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import * as basemaps from "@protomaps/basemaps";
-import { ATTRIBUTION, MAX_BOUNDS, URUGUAY_BOUNDS, keepFramed, mapStyle } from "./app-map-style.js";
+import { ATTRIBUTION, MAX_BOUNDS, TILES_URL, URUGUAY_BOUNDS, keepFramed, mapStyle } from "./app-map-style.js";
+import { onReconnect, readView, reloadTiles, saveView } from "./app-map-session.js";
 import {
   LAYER_IDS, PINS, PIN_CSS_PX, SOURCE_ID, COLORS, STACK_BADGE, USER_LOCATION_BEFORE, USER_SOURCE_ID, pinLayers,
   placeFeatures, placesSource, tapGate, tapTarget, touchBox, userLocationData, userLocationLayers
@@ -26,6 +27,8 @@ const cfg = window.CELIACMAP_CONFIG || {};
 const PAGE_SIZE = 500;
 // Room for a group at the edge of the country (radius up to 26 px).
 const FIT = { padding: 32, animate: false };
+// Set once «Mi ubicación» passes a position on this page: from then on the map's view is not kept (ADR-013 D4).
+let usedLocation = false;
 
 // MapLibre's own labels (the compass, the attribution button, the map's name for screen readers), in both languages:
 // fixed in Spanish they stayed Spanish with the app in English (1.0.2).
@@ -259,6 +262,7 @@ function wireUserLocation(map, ready) {
   document.addEventListener("celiacmap:app-position", (event) => {
     const d = event.detail;
     live = d && d.live ? { lat: d.lat, lng: d.lng, accuracy: d.accuracy } : null;
+    if (live) usedLocation = true;
     draw();
     if (live && d.center) map.easeTo({ center: [live.lng, live.lat], zoom: Math.max(map.getZoom(), 14) });
   });
@@ -279,14 +283,17 @@ function placesError() {
 function start() {
   if (!container) return;
   if (!hasWebGL()) { showFallback(); return; }
-  maplibregl.addProtocol("pmtiles", new Protocol().tile);
+  const protocol = new Protocol();
+  maplibregl.addProtocol("pmtiles", protocol.tile);
+  // Back from a legal page, the map opens where it was (1.0.2); otherwise on the whole of Uruguay.
+  const saved = readView(MAX_BOUNDS);
+  const view = saved ? { center: [saved.lng, saved.lat], zoom: saved.zoom } : { bounds: URUGUAY_BOUNDS, fitBoundsOptions: FIT };
   let map;
   try {
     map = new maplibregl.Map({
       container,
       style: mapStyle(basemaps, new URL("assets/vendor/", document.baseURI).href),
-      bounds: URUGUAY_BOUNDS,
-      fitBoundsOptions: FIT,
+      ...view,
       maxBounds: MAX_BOUNDS,
       maxZoom: 18,
       maxPitch: 0,
@@ -300,12 +307,21 @@ function start() {
     showFallback();
     return;
   }
-  keepFramed(map, URUGUAY_BOUNDS, FIT);
+  if (!saved) keepFramed(map, URUGUAY_BOUNDS, FIT);
+  window.addEventListener("pagehide", () => saveView(
+    { lng: map.getCenter().lng, lat: map.getCenter().lat, zoom: map.getZoom() }, usedLocation));
   map.addControl(new maplibregl.NavigationControl({ showZoom: false, visualizePitch: false }), "top-left");
   map.on("rotate", () => container.classList.toggle("is-rotated", Math.abs(map.getBearing()) > 0.5));
-  map.on("error", (e) => console.warn("map error", e && e.error && e.error.message));
+  // Offline the tiles fail (and pmtiles keeps the failure); the places come from the copy, or not at all.
+  let tilesFailed = false;
+  let placesFresh = false;
+  map.on("error", (e) => {
+    if (e && e.sourceId === "protomaps") tilesFailed = true;
+    console.warn("map error", e && e.error && e.error.message);
+  });
 
-  const fetchFresh = () => (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? fetchPlaces() : Promise.reject(new Error("no config")));
+  const fetchFresh = () => (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY ? fetchPlaces() : Promise.reject(new Error("no config")))
+    .then((rows) => { placesFresh = true; return rows; });
   // style.load, not load: the pins show even when the base-map tiles fail (no signal).
   const loaded = new Promise((resolve) => map.once("style.load", resolve));
   wireUserLocation(map, loaded);
@@ -316,6 +332,19 @@ function start() {
     return;
   }
   store.boot(fetchFresh, drawWhenReady, Date.now()).catch(placesError);
+
+  // When the connection comes back: the tiles again, and the places if they came from the copy (1.0.2).
+  onReconnect(window, async () => {
+    if (tilesFailed || !placesFresh) {
+      reloadTiles(map, protocol, "protomaps", "pmtiles://" + TILES_URL);
+      tilesFailed = false;
+    }
+    if (placesFresh) return;
+    const rows = await fetchFresh();
+    await drawWhenReady(rows);
+    await store.save(rows, Date.now());
+    emit("celiacmap:app-places-online");
+  });
 }
 
 start();

@@ -15,16 +15,12 @@ const src = {
   store: await read("js/places-store.js"),
   shell: await read("js/app-shell.js"),
   sheet: await read("js/app-sheet.js"),
-  terms: await read("js/terms-date.js"),
   actions: await read("js/place-actions.js"),
   map: await read("js/map.js"),
   ranking: await read("js/ranking.js"),
 };
 const appHtml = await read("app.html");
 const indexHtml = await read("index.html");
-
-// 1.2.2 applies from 2026-12-17 00:44 in Uruguay (js/terms-date.js). The tests run after that date unless they say so.
-const IN_FORCE_AT = Date.UTC(2026, 11, 17, 3, 44);
 
 const ID_100 = "0b6f3a52-7c1e-4c8e-9a51-2f4d6e8a1b11";
 const ID_OPT = "5d2c9e10-3b7a-4f21-8c44-9e0a1b2c3d22";
@@ -35,7 +31,7 @@ const OPTIONS = { id: ID_OPT, name: "A la Pala", city: "Fray Bentos", country: "
   community_warning_at: new Date(Date.now() - 864e5).toISOString() };
 
 // One page (app.html by default) with map-core and place-actions loaded; `app` adds the Capacitor Share stub.
-function load({ html = appHtml, app = false, lang = "es", store = {}, extra = [], now = IN_FORCE_AT, terms = true } = {}) {
+function load({ html = appHtml, app = false, lang = "es", store = {}, extra = [] } = {}) {
   const { window, document } = parseHTML(html);
   document.documentElement.setAttribute("lang", lang);
   window.HTMLElement.prototype.focus = function () { document.focused = this; };
@@ -48,7 +44,7 @@ function load({ html = appHtml, app = false, lang = "es", store = {}, extra = []
     CELIACMAP_CONFIG: { SUPABASE_URL: "https://abc.supabase.co/", SUPABASE_ANON_KEY: "anon-key" },
     setTimeout: () => 0,
     clearTimeout: () => {},
-    Date: class extends Date { static now() { return now; } },
+    Date,
     localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } },
     crypto: { randomUUID: () => "11111111-2222-4333-8444-555555555555" },
     fetch: (url, init) => new Promise((resolve, reject) => requests.push({ url: String(url), init, resolve, reject })),
@@ -59,7 +55,6 @@ function load({ html = appHtml, app = false, lang = "es", store = {}, extra = []
     context.Capacitor = { Plugins: { Share: { share: (opts) => { shared.push(opts); return Promise.resolve({}); } } } };
   }
   vm.runInNewContext(src.core, context);
-  if (terms) vm.runInNewContext(src.terms, context);
   vm.runInNewContext(src.actions, context);
   for (const s of extra) vm.runInNewContext(s, context);
   const reply = async (i, status = 201) => {
@@ -324,6 +319,26 @@ Deno.test("app sheet: the report form lists the reasons, asks for one, and on su
   assert.equal(body().querySelector(".place-action-status").textContent, "Gracias. Lo vamos a revisar. El reporte no se publica.");
 });
 
+Deno.test("1.0.2: each answer of the report form, and the opened form, is scrolled into view (A03: it sat below the buttons)", async () => {
+  const { emit, body, click, requests, reply, window, settle } = loadAppSheet();
+  const seen = [];
+  window.HTMLElement.prototype.scrollIntoView = function (opts) { seen.push([this.className, JSON.stringify(opts)]); };
+  emit("celiacmap:app-open-place", { ...DEDICATED });
+  click(body().querySelector('[data-place-action="report"]'));
+  assert.deepEqual(seen, [["place-report", '{"block":"nearest"}']], "the opened form");
+  const form = body().querySelector("form.place-report");
+  seen.length = 0;
+  form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await settle();
+  assert.deepEqual(seen, [["place-action-status", '{"block":"nearest"}']], "«Elegí un motivo.»");
+  form.querySelector('input[value="closed_moved"]').checked = true;
+  form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  seen.length = 0;
+  await reply(0, 201);
+  assert.deepEqual(seen, [["place-action-status", '{"block":"nearest"}']], "«Gracias…»");
+  assert.equal(requests.length, 1);
+});
+
 Deno.test("the report form says that sending accepts the privacy policy, linking to the published page (outside the app)", () => {
   const { emit, body, click } = loadAppSheet();
   emit("celiacmap:app-open-place", { ...DEDICATED });
@@ -387,7 +402,7 @@ Deno.test("the app ships the Share plugin pinned, and no other new plugin", asyn
 /* ---------------------------------------- Web ---------------------------------------- */
 
 // index.html with Leaflet stubbed, map-core, place-actions and map.js; `search` is the page's query string.
-async function loadWeb(search = "", now = IN_FORCE_AT) {
+async function loadWeb(search = "") {
   const { window, document } = parseHTML(indexHtml);
   window.HTMLElement.prototype.focus = function () {};
   window.HTMLElement.prototype.scrollIntoView = function () {};
@@ -418,14 +433,12 @@ async function loadWeb(search = "", now = IN_FORCE_AT) {
     history: { replaceState: (_s, _t, url) => replaced.push(url) },
   };
   const context = {
-    window: browser, document, L, navigator: {}, CustomEvent: window.CustomEvent, Event: window.Event,
-    Date: class extends Date { static now() { return now; } },
+    window: browser, document, L, navigator: {}, CustomEvent: window.CustomEvent, Event: window.Event, Date,
     localStorage: { getItem: () => null, setItem() {} },
     fetch: async () => ({ ok: true, json: async () => rows }),
     setTimeout, clearTimeout,
   };
   vm.runInNewContext(src.core, context);
-  vm.runInNewContext(src.terms, context);
   vm.runInNewContext(src.actions, context);
   vm.runInNewContext(src.map, context);
   for (let k = 0; k < 5; k++) await new Promise((r) => setTimeout(r, 0));
@@ -440,58 +453,6 @@ Deno.test("web: the place panel has the three actions and no longer the old «Vo
   assert.deepEqual(actions.slice(0, 3), ["recommend", "share", "report"]);
   assert.equal(w.panel.querySelector(".pp-vote, .pp-report, [data-pp-report]"), null);
   assert.doesNotMatch(w.panel.textContent, /Votar|Reportar un error/);
-});
-
-/* ----------- Until 1.2.2 applies (2026-12-17 00:44 Uruguay, policy §11): the published notice ----------- */
-
-const actionsOf = (root) => [...root.querySelectorAll("[data-place-action]")].map((n) => n.getAttribute("data-place-action"));
-
-Deno.test("app, before 00:44 on the 17th: only «Compartir»; «Lo recomiendo», its count and «Reportar» are not there", () => {
-  const { emit, body } = loadAppSheet({ now: IN_FORCE_AT - 1000 });
-  emit("celiacmap:app-open-place", { ...DEDICATED });
-  assert.deepEqual(actionsOf(body()), ["share"]);
-  assert.equal(body().querySelector("[data-recommend-count]"), null);
-  assert.equal(body().querySelector("form.place-report"), null);
-  assert.doesNotMatch(body().textContent, /recomiend|Reportar/);
-});
-
-Deno.test("app, from 00:44 on the 17th: the count and the three actions show by themselves", () => {
-  const { emit, body } = loadAppSheet({ now: IN_FORCE_AT });
-  emit("celiacmap:app-open-place", { ...DEDICATED });
-  assert.deepEqual(actionsOf(body()).slice(0, 3), ["recommend", "share", "report"]);
-  assert.equal(body().querySelector("[data-recommend-count]").textContent, "3 personas lo recomiendan");
-});
-
-Deno.test("web, before 00:44 on the 17th: «Lo recomiendo» (policy 1.2.1 §3.3) and «Compartir», without «Reportar»", async () => {
-  const w = await loadWeb("", IN_FORCE_AT - 1000);
-  w.document.dispatchEvent(new w.window.CustomEvent("celiacmap:open-place", { detail: { id: ID_100 } }));
-  assert.deepEqual(actionsOf(w.panel), ["recommend", "share"]);
-  assert.equal(w.panel.querySelector("form.place-report"), null);
-  assert.equal(w.panel.querySelector("[data-recommend-count]").textContent, "3 personas lo recomiendan");
-});
-
-Deno.test("web, from 00:44 on the 17th: «Reportar un problema» shows by itself", async () => {
-  const w = await loadWeb("", IN_FORCE_AT);
-  w.document.dispatchEvent(new w.window.CustomEvent("celiacmap:open-place", { detail: { id: ID_100 } }));
-  assert.deepEqual(actionsOf(w.panel).slice(0, 3), ["recommend", "share", "report"]);
-});
-
-Deno.test("without terms-date.js nothing new is offered: the app shows only «Compartir», the web has no «Reportar»", () => {
-  const app = loadAppSheet({ terms: false });
-  app.emit("celiacmap:app-open-place", { ...DEDICATED });
-  assert.deepEqual(actionsOf(app.body()), ["share"]);
-  const { PA, document } = load({ html: indexHtml, terms: false });
-  const host = document.createElement("div");
-  host.innerHTML = "<div data-place-actions></div>";
-  PA.mount(host, { ...DEDICATED });
-  assert.deepEqual(actionsOf(host), ["recommend", "share"]);
-});
-
-Deno.test("both pages load terms-date.js before place-actions.js", () => {
-  for (const page of [appHtml, indexHtml]) {
-    const at = (s) => page.indexOf(`<script src="js/${s}"></script>`);
-    assert.ok(at("terms-date.js") > -1 && at("terms-date.js") < at("place-actions.js"));
-  }
 });
 
 Deno.test("web: ?lugar=<id> opens that place once the places load, and the parameter leaves the address bar", async () => {
@@ -521,4 +482,14 @@ Deno.test("the app never reads ?lugar=", async () => {
     assert.doesNotMatch(await read(f), /lugar=|location\.search/, f);
   }
   assert.doesNotMatch(src.actions, /location\.search/, "place-actions.js only builds the link");
+});
+
+Deno.test("1.0.2: the card's buttons and links fill or underline on hover only with a real pointer, never stuck after a tap", () => {
+  const css = Deno.readTextFileSync("css/styles.css");
+  const outside = css.replace(/@media \(hover: hover\) \{[^{}]*(\{[^{}]*\}[^{}]*)*\}/g, "");
+  for (const sel of [".place-action:hover", ".pp-link:hover", ".place-report-toggle:hover"]) {
+    assert.ok(css.includes(sel), sel);
+    assert.ok(!outside.includes(sel), `${sel} must sit inside @media (hover: hover)`);
+  }
+  assert.match(css, /:focus-visible \{/, "the keyboard focus ring stays");
 });
