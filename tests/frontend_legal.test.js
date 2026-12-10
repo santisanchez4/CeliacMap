@@ -10,10 +10,12 @@ const PAGES = [
   // 1.1.3 (2026-12-07): §3.10 covers the app's location (A6, ADR-013 D4).
   // 1.2 (2026-12-07): the Android app: §1, §3.1, §3.7 (what stays on the phone), §3.8, §3.9, §6, §7 (R2, Google Play), §10 (A9).
   // 1.2.1 (2026-12-08): less personal data: no city (policy §1 keeps the name, «Río Negro, Uruguay»); the terms drop the name.
+  // 1.2.2 (2026-12-17): ADR-014: report reasons from the card, «Lo recomiendo» (web and app), sharing (policy §3.2, §3.3, §3.7,
+  // §4, §5, §6, §9; terms §1, §4), announced in the footer from 2026-12-10.
   { html: "privacidad.html", md: "docs/legal/politica-de-privacidad.md", title: "Política de privacidad de CeliacMap",
-    version: "Versión 1.2.1 · Última actualización: 8 de diciembre de 2026" },
+    version: "Versión 1.2.2 · Última actualización: 17 de diciembre de 2026" },
   { html: "terminos.html", md: "docs/legal/terminos-de-uso.md", title: "Términos de uso de CeliacMap",
-    version: "Versión 1.2.1 · Última actualización: 8 de diciembre de 2026" },
+    version: "Versión 1.2.2 · Última actualización: 17 de diciembre de 2026" },
 ];
 
 const squash = (s) => s.replace(/\s+/g, " ").trim();

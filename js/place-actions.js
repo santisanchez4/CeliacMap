@@ -22,6 +22,8 @@
   var REST = (cfg.SUPABASE_URL || "").replace(/\/+$/, "") + "/rest/v1";
 
   var SITE = "https://celiacmap.org/";
+  // The published page, also from the app: the app opens it outside, so the card and its form stay as they were.
+  var PRIVACY_URL = SITE + "privacidad.html";
   var PLACE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   // The same keys js/ranking.js and js/report.js used, so votes and tokens already in a browser are kept.
@@ -52,6 +54,8 @@
     note: ["Nota (opcional)", "Note (optional)"],
     noteHint: ["No escribas datos de salud ni datos personales. El reporte no se publica.",
       "Don't write health or personal details. The report is not published."],
+    consentLead: ["Al enviar aceptás la", "By sending, you accept the"],
+    consentLink: ["política de privacidad", "privacy policy (in Spanish)"],
     send: ["Enviar reporte", "Send report"],
     cancel: ["Cancelar", "Cancel"],
     thanksVote: ["Gracias por recomendarlo.", "Thanks for recommending it."],
@@ -221,6 +225,8 @@
           '<textarea id="place-report-note" class="place-report-note" rows="3" maxlength="' + NOTE_MAX + '" ' +
             'aria-describedby="place-report-hint"></textarea>' +
           '<p class="place-report-hint" id="place-report-hint">' + esc(t("noteHint")) + "</p>" +
+          '<p class="place-report-consent">' + esc(t("consentLead")) + ' <a href="' + PRIVACY_URL + '">' +
+            esc(t("consentLink")) + "</a>.</p>" +
           '<div class="place-report-buttons">' +
             '<button type="submit" class="place-action place-action--primary">' + esc(t("send")) + "</button>" +
             '<button type="button" class="place-action" data-place-action="report-cancel">' + esc(t("cancel")) + "</button>" +

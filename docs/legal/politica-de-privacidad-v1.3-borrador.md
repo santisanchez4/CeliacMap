@@ -24,7 +24,7 @@ Esta política cubre el sitio celiacmap.org y la app de CeliacMap para Android.
 
 ## 2. Lo más importante, en pocas líneas
 
-- No tenés que crear una cuenta. Para usar el mapa, los formularios de lugares, los votos y el chat no te pedimos email,
+- No tenés que crear una cuenta. Para usar el mapa, los formularios de lugares, “Lo recomiendo” y el chat no te pedimos email,
   teléfono ni documento. Solo si tu comercio pide ser aliado te pedimos datos de contacto (3.11).
 - Lo que escribís en los formularios y en el chat lo leen personas y un sistema de inteligencia artificial para revisar
   los lugares del mapa y para responderte.
@@ -50,18 +50,15 @@ Esta política cubre el sitio celiacmap.org y la app de CeliacMap para Android.
 
 La app no manda tu ubicación con la sugerencia: el lugar se indica con su nombre, dirección y ciudad.
 
-### 3.2 Cuando dejás un comentario sobre un lugar (formulario “Contanos” o el chat)
+### 3.2 Cuando dejás un comentario o reportás un problema (formulario “Contanos”, “Reportar un problema” en la ficha de un lugar, o el chat)
 
-- **Qué:** el lugar, si es una recomendación o un problema, tu comentario y, en las recomendaciones del formulario, un
-  nombre para mostrar si querés poner uno.
+- **Qué:** el lugar, si es una recomendación o un problema, tu comentario y, en las recomendaciones del formulario, un nombre para mostrar si querés poner uno. Desde la ficha de un lugar, en la web o en la app, mandás el motivo que elegiste y, si querés, una nota.
 - **Para qué:**
-  - Un **problema** (reporte) hace que el sistema vuelva a revisar el lugar. Si hay varios reportes, el lugar puede
-    mostrar el aviso “Reportado por la comunidad” o salir del mapa hasta que una persona lo revise. El texto del reporte
-    **nunca se publica**.
+  - Un **problema** (reporte) hace que el sistema vuelva a revisar el lugar. Según el motivo o lo que cuenta el reporte, el lugar puede mostrar el aviso “Reportado por la comunidad”; si hay varios reportes distintos de que cerró o de que ya no tiene opciones sin gluten, puede salir del mapa hasta que una persona lo revise. Un reporte nunca cambia la etiqueta del lugar. El motivo y el texto del reporte **nunca se publican**.
   - Una **recomendación** enviada con el formulario puede publicarse en la sección “La voz de la comunidad” si la
     aprobamos.
   - Una recomendación que llega por el chat **no se publica**: la usamos solo para revisar el lugar.
-- Tu navegador genera un identificador al azar para contar cuántos reportes distintos recibe un lugar. Ese
+- Tu navegador o la app generan un identificador al azar para contar cuántos reportes distintos recibe un lugar. Ese
   identificador no dice quién sos.
 
 **Tu nombre en una recomendación.** Es opcional. Si lo escribís, autorizás que se publique junto a tu comentario en “La
@@ -69,10 +66,9 @@ voz de la comunidad”, después de que lo revisemos. Te recomendamos poner solo
 “Santiago S.”) o un apodo. Si lo dejás vacío, el comentario se publica como “Anónimo”. Podés pedir en cualquier momento
 que saquemos tu nombre o tu comentario escribiendo a hola@celiacmap.org (sección 8).
 
-### 3.3 Cuando votás un lugar
+### 3.3 Cuando tocás “Lo recomiendo” en un lugar
 
-Guardamos el voto y un identificador al azar que genera tu navegador, para que el mismo navegador no vote dos veces el
-mismo lugar. Solo se publica el total de votos de cada lugar.
+Guardamos que lo recomendaste y un identificador al azar que genera tu navegador o la app, para que el mismo navegador o la misma instalación de la app no recomiende dos veces el mismo lugar. Solo se publica cuántas personas recomiendan cada lugar.
 
 ### 3.4 Cuando usás el chat
 
@@ -116,8 +112,7 @@ escribió**. Se borran a los 30 días.
 ### 3.7 Lo que queda en tu navegador o en tu teléfono
 
 No usamos cookies propias. En el almacenamiento local de tu navegador (`localStorage`) guardamos el idioma, el país
-elegido en el ranking, qué lugares votaste, la hora de tu último envío (para frenar el spam) y los identificadores al
-azar del chat, de los votos y de los reportes. No vencen solos: los podés borrar desde la configuración de tu navegador
+elegido en el ranking, qué lugares recomendaste con “Lo recomiendo”, la hora de tu último envío (para frenar el spam) y los identificadores al azar del chat, de “Lo recomiendo” y de los reportes. No vencen solos: los podés borrar desde la configuración de tu navegador
 (“borrar datos del sitio”).
 
 **En la app** quedan en el teléfono solo estas cosas:
@@ -126,11 +121,13 @@ azar del chat, de los votos y de los reportes. No vencen solos: los podés borra
   guardó, para poder verlos sin conexión. Se usa como máximo 30 días: pasado ese plazo la app la borra y, sin conexión,
   muestra un aviso en lugar de lugares viejos. Los lugares de Argentina no se guardan: se ven solo con conexión;
 - el idioma, si lo cambiaste;
-- la hora de tu último envío de una sugerencia, para frenar el spam.
+- la hora de tu último envío (sugerencia, reporte o “Lo recomiendo”), para frenar el spam;
+- qué lugares recomendaste y los identificadores al azar de “Lo recomiendo” y de los reportes.
 
 Lo que escribís en el formulario no se guarda en el teléfono ni queda en cola para enviarse después, y tu ubicación
-tampoco se guarda (3.10). La app no hace copias de seguridad de estos datos en tu cuenta de Google. Se borran al
-desinstalar la app o al borrar sus datos desde los ajustes del teléfono.
+tampoco se guarda (3.10). La app no hace copias de seguridad de estos datos en tu cuenta de Google. Se borran al desinstalar la app o al borrar sus datos desde los ajustes del teléfono.
+
+Cuando compartís un lugar, el texto y el enlace van a la app que elijas en tu teléfono o en tu computadora; a CeliacMap no le llega nada.
 
 ### 3.8 Estadísticas de visitas
 
@@ -186,7 +183,7 @@ navegador o, en la app, desde los ajustes de tu teléfono.
 
 ## 4. Base legal y consentimiento
 
-- Tratamos los datos que nos mandás **con tu consentimiento**: al enviar un formulario, un voto o un mensaje al chat
+- Tratamos los datos que nos mandás **con tu consentimiento**: al enviar un formulario, un reporte, un “Lo recomiendo” o un mensaje al chat
   aceptás esta política (Ley 18.331 de Uruguay, art. 9; Ley 25.326 de Argentina, art. 5). Podés retirarlo cuando quieras
   (sección 8).
 - Los datos de una solicitud de aliado se tratan con tu consentimiento y, si la alianza se concreta, porque hacen falta
@@ -199,12 +196,12 @@ navegador o, en la app, desde los ajustes de tu teléfono.
 
 ## 5. Qué se publica
 
-- Los lugares aprobados: sus datos de negocio, su etiqueta, el total de votos y, si corresponde, el aviso “Reportado
+- Los lugares aprobados: sus datos de negocio, su etiqueta, cuántas personas lo recomiendan y, si corresponde, el aviso “Reportado
   por la comunidad”.
 - Las recomendaciones enviadas con el formulario que aprobamos, con el nombre elegido o “Anónimo”, el lugar y la fecha.
   Una recomendación publicada deja de verse si la sacamos o si el lugar sale del mapa.
 - La tarjeta de cada aliado, con el contenido que el comercio aprobó, mientras la alianza esté vigente y el pago al día.
-- **Nunca** se publican: los reportes de problemas, las recomendaciones que llegan por el chat, tus notas, las
+- **Nunca** se publican: los reportes de problemas (con su motivo y su nota), las recomendaciones que llegan por el chat, tus notas, las
   respuestas sobre la cocina, los identificadores, los textos del chat, los emails de contacto de los negocios ni los
   datos de la persona responsable de un aliado o de su pago.
 
@@ -215,7 +212,7 @@ navegador o, en la app, desde los ajustes de tu teléfono.
 | Sugerencias de lugares (con sus notas y respuestas sobre la cocina) | 2 años desde que las mandaste |
 | Comentarios que no están publicados (reportes, recomendaciones no aprobadas u ocultadas) | 2 años desde que los mandaste |
 | Recomendaciones publicadas | Mientras estén publicadas; si se ocultan, rige el plazo de 2 años |
-| Votos | Mientras el lugar esté en la base |
+| “Lo recomiendo” | Mientras el lugar esté en la base |
 | Texto de los turnos marcados del chat y registro de turnos | 30 días |
 | Contadores del chat (identificador al azar y la IP transformada con clave) | 7 días |
 | Fragmentos de reseñas de Google | 30 días |
@@ -228,7 +225,7 @@ navegador o, en la app, desde los ajustes de tu teléfono.
 | Constancia de un pedido de borrado (fecha, tablas y cantidad de filas, sin lo borrado) | 5 años |
 | Avisos internos por email (copias de sugerencias y reportes para revisarlos) | 90 días |
 | Copia de los lugares de Uruguay en la app | 30 días como máximo; se borra antes si desinstalás la app |
-| Otros datos en tu navegador o en la app (idioma, hora del último envío y, en la web, votos e identificadores) | Hasta que los borres vos o desinstales la app |
+| Otros datos en tu navegador o en la app (idioma, hora del último envío, lugares recomendados e identificadores) | Hasta que los borres vos o desinstales la app |
 
 Los borrados son automáticos y corren una vez por semana. Si nos pedís que borremos algo, lo borramos antes (sección 8).
 
@@ -293,7 +290,7 @@ protección de datos personales.
 ## 9. Menores de edad
 
 CeliacMap está pensado para personas adultas, aunque cualquiera puede mirar el mapa. Si sos menor de 18 años, te pedimos
-que uses los formularios, los votos y el chat con el acompañamiento de una persona adulta responsable. Como no pedimos
+que uses los formularios, “Lo recomiendo” y el chat con el acompañamiento de una persona adulta responsable. Como no pedimos
 cuenta ni datos de identidad, no podemos verificar la edad de quien nos escribe; por eso pedimos a todas las personas
 que no escriban datos personales propios ni de terceros. Si una madre, un padre o un tutor nos avisa que una persona
 menor de edad nos mandó datos, los borramos.

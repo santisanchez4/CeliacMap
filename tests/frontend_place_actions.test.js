@@ -319,6 +319,17 @@ Deno.test("app sheet: the report form lists the reasons, asks for one, and on su
   assert.equal(body().querySelector(".place-action-status").textContent, "Gracias. Lo vamos a revisar. El reporte no se publica.");
 });
 
+Deno.test("the report form says that sending accepts the privacy policy, linking to the published page (outside the app)", () => {
+  const { emit, body, click } = loadAppSheet();
+  emit("celiacmap:app-open-place", { ...DEDICATED });
+  click(body().querySelector('[data-place-action="report"]'));
+  const line = body().querySelector("form.place-report .place-report-consent");
+  assert.equal(line.textContent.replace(/\s+/g, " ").trim(), "Al enviar aceptás la política de privacidad.");
+  assert.equal(line.querySelector("a").getAttribute("href"), "https://celiacmap.org/privacidad.html");
+  const en = load({ lang: "en" }).PA.html(DEDICATED);
+  assert.match(en, /By sending, you accept the <a [^>]*>privacy policy \(in Spanish\)<\/a>\./);
+});
+
 Deno.test("app sheet: on a place with options the form has four reasons, without «No es 100%»", () => {
   const { emit, body, click } = loadAppSheet();
   emit("celiacmap:app-open-place", { ...OPTIONS });
