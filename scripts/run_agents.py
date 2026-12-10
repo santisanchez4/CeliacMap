@@ -83,8 +83,8 @@ class DryRunSupabase:
     def fetch_place_evidence(self, place_id: str, limit: int = 5) -> list[dict]:
         return self._inner.fetch_place_evidence(place_id, limit=limit)
 
-    def fetch_recent_negative_report_count(self, place_id: str, days: int = 30) -> int:
-        return self._inner.fetch_recent_negative_report_count(place_id, days=days)
+    def fetch_recent_negative_report_count(self, place_id: str, days: int = 30, reasons: tuple | None = None) -> int:
+        return self._inner.fetch_recent_negative_report_count(place_id, days=days, reasons=reasons)
 
     def fetch_places_for_admin(self, status=None, **kwargs: Any) -> list[dict]:
         return self._inner.fetch_places_for_admin(status, **kwargs)

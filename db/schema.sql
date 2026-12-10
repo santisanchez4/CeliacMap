@@ -704,6 +704,21 @@ create index if not exists place_reports_negative_recent_idx
   on public.place_reports (place_id, created_at) where report_type = 'negative';
 -- COMMUNITY-WARNING-END
 
+-- PLACE-REPORTS-REASON-BEGIN
+-- ADR-014: the reason of a report sent from a place's card («Reportar un problema»). The note is optional there, so
+-- description may be NULL only when there is a reason. The «Contanos» form and the chat send no reason.
+alter table public.place_reports add column if not exists reason text;
+alter table public.place_reports drop constraint if exists place_reports_reason_check;
+alter table public.place_reports add constraint place_reports_reason_check
+  check (reason is null or (report_type = 'negative' and place_id is not null and reason in
+         ('not_100', 'no_gf_options', 'closed_moved', 'wrong_info', 'other')));
+-- The column check (5 to 2000 characters) stays: a NULL passes it, a short note does not.
+alter table public.place_reports alter column description drop not null;
+alter table public.place_reports drop constraint if exists place_reports_has_content;
+alter table public.place_reports add constraint place_reports_has_content
+  check (description is not null or reason is not null);
+-- PLACE-REPORTS-REASON-END
+
 -- PLACES-REGION-BEGIN
 -- The department (Uruguay) or province (Argentina) of a place, so the chatbot can answer
 -- "lugares en Cerro Largo" when every place there is filed under a smaller city (Melo).
@@ -931,7 +946,8 @@ create policy "public can submit suggestions"
 -- forces a safe initial state (status='new'), requires either a matched
 -- place_id or a free-text place_name_text (place_reports_has_target already
 -- enforces this at the column level, restated here for defense-in-depth),
--- and re-bounds description length; the column CHECKs above are the primary
+-- and re-bounds description length (a report with a reason, ADR-014, may come without
+-- a note; one without a reason still needs one); the column CHECKs above are the primary
 -- enforcement. No SELECT/UPDATE/DELETE policy => those are denied to anon
 -- (ReviewHandler reads/writes via the service_role key, which bypasses RLS).
 -- published_at must be NULL on insert: only the admin (service_role) publishes,
@@ -945,7 +961,8 @@ create policy "public can submit place reports"
     status = 'new'
     and published_at is null
     and (place_id is not null or place_name_text is not null)
-    and char_length(description) between 5 and 2000
+    and (description is not null or reason is not null)
+    and (description is null or char_length(description) between 5 and 2000)
   );
 
 -- place_votes: the public may only INSERT a community vote. The WITH CHECK

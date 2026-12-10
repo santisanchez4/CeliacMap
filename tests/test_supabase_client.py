@@ -663,3 +663,36 @@ def test_the_flag_filter_reaches_postgrest_as_a_jsonb_array_not_a_postgres_array
     client.fetch_places_for_admin(None, flag=PENDING_ADMIN_FLAG, limit=5)
 
     assert captured["flags"] == 'cs.["' + PENDING_ADMIN_FLAG + '"]'
+
+
+# --- fetch_recent_negative_report_count (ADR-014: only some reasons count) ------
+
+
+def _reports_client(rows):
+    client = _client_with_mock_db()
+    chain = client._db.table.return_value.select.return_value.eq.return_value.eq.return_value.gte
+    chain.return_value.execute.return_value = MagicMock(data=rows)
+    return client
+
+
+ROWS = [
+    {"id": "1", "reporter_token": "tok-a", "reason": "closed_moved"},
+    {"id": "2", "reporter_token": "tok-a", "reason": None},
+    {"id": "3", "reporter_token": "tok-b", "reason": "no_gf_options"},
+    {"id": "4", "reporter_token": "tok-c", "reason": "not_100"},
+    {"id": "5", "reporter_token": "tok-d", "reason": "wrong_info"},
+    {"id": "6", "reporter_token": None, "reason": None},
+]
+
+
+def test_report_count_is_by_distinct_token_over_every_reason_by_default():
+    assert _reports_client(ROWS).fetch_recent_negative_report_count("p1") == 5
+
+
+def test_report_count_can_be_limited_to_the_reasons_that_take_a_place_off_the_map():
+    client = _reports_client(ROWS)
+
+    n = client.fetch_recent_negative_report_count("p1", days=30, reasons=("no_gf_options", "closed_moved", None))
+
+    assert n == 3  # tok-a, tok-b and the tokenless report; not_100 and wrong_info do not count
+    client._db.table.return_value.select.assert_called_once_with("id, reporter_token, reason")

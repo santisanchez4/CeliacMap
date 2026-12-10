@@ -22,8 +22,16 @@ any place:
   a credible contamination / symptoms report: ``status='needs_review'`` (off the map)
   until the admin reviews it.
 
-The re-evaluation also never raises the safety level, and never erases or overturns an
-admin's manual decision (audit plan step 3).
+A report never changes the safety level (ADR-014, owner decision 2026-12-09): taking a place
+off the map sends it to the admin, who decides the level. It never erases or overturns an
+admin's manual decision either (audit plan step 3).
+
+A report sent from a place's card carries a reason (ADR-014) and never goes to the model:
+- «No es 100%» (not_100): public warning + admin; never takes the place off the map.
+- «Ya no tiene opciones» (no_gf_options) / «Cerró o se mudó» (closed_moved): public warning +
+  admin; the third distinct one in 30 days takes the place off the map.
+- «Dirección, horario o teléfono incorrecto» (wrong_info) / «Otro» (other): only the admin.
+A report without a reason (the «Contanos» form, the chat) follows the flow above.
 """
 
 from __future__ import annotations
@@ -48,8 +56,28 @@ ACTIONABLE_STATUSES = ("approved",)
 # Owner decision 2026-09-24: the third distinct negative report in 30 days hides a place.
 REPORTS_TO_HIDE = 3
 REPORT_WINDOW_DAYS = 30
-# Lowest -> highest. A report can only keep or LOWER a place's level.
-SAFETY_ORDER = ("options_available", "celiac_friendly", "gluten_free_100")
+# ADR-014: what each reason of a card report does. An unknown reason only reaches the admin.
+WARNING_REASONS = ("not_100", "no_gf_options", "closed_moved")
+HIDING_REASONS = ("no_gf_options", "closed_moved")
+# The reports that count towards taking a place off the map: those two reasons and the reports
+# without a reason (the form and the chat), never «No es 100%», a wrong phone or «Otro».
+COUNTED_FOR_HIDING = HIDING_REASONS + (None,)
+REASON_TEXT = {
+    "not_100": "No es 100% sin gluten (también usan gluten)",
+    "no_gf_options": "Ya no tiene opciones sin gluten",
+    "closed_moved": "Cerró o se mudó",
+    "wrong_info": "Dirección, horario o teléfono incorrecto",
+    "other": "Otro",
+}
+
+
+def report_line(report: dict) -> str:
+    """One report for the admin (email digest, review queue): its reason, if any, and its note."""
+    note = (report.get("description") or "").strip()
+    reason = report.get("reason")
+    if not reason:
+        return note or "(sin nota)"
+    return f"{REASON_TEXT.get(reason, reason)}: {note or '(sin nota)'}"
 
 
 def _build_report_prompt(
@@ -72,15 +100,6 @@ def _build_report_prompt(
         "con gluten o síntomas después de comer en el lugar Y te resulta creíble "
         "(concreto, coherente con el resto de la evidencia); en cualquier otro caso, false."
     )
-
-
-def _lower_level(current: str | None, proposed: str | None) -> str | None:
-    """The lower of two safety levels; an unknown value never wins."""
-    if current not in SAFETY_ORDER:
-        return proposed
-    if proposed not in SAFETY_ORDER:
-        return current
-    return min(current, proposed, key=SAFETY_ORDER.index)
 
 
 class ReviewHandler(BaseAgent):
@@ -187,6 +206,10 @@ class ReviewHandler(BaseAgent):
             )
             return {"skipped": f"report_type={report_type}"}
 
+        reason = report.get("reason")
+        if reason:
+            return self._handle_reason(place, report_id, reason, (report.get("description") or "").strip())
+
         description = (report.get("description") or "").strip()
         if not description:
             self.db.update_place_report_status(report_id, "error")
@@ -237,7 +260,9 @@ class ReviewHandler(BaseAgent):
         contamination = raw_verdict.get("reporte_contaminacion_creible") is True
         try:
             distinct_reports = int(
-                self.db.fetch_recent_negative_report_count(place_id, days=REPORT_WINDOW_DAYS)
+                self.db.fetch_recent_negative_report_count(
+                    place_id, days=REPORT_WINDOW_DAYS, reasons=COUNTED_FOR_HIDING
+                )
             )
         except Exception:  # noqa: BLE001 - count once, conservatively, if the read fails
             logger.exception("counting recent reports failed for %s", place_id)
@@ -265,9 +290,8 @@ class ReviewHandler(BaseAgent):
                     # The previous notes (and any manual-override record) are kept below.
                     notes=f"{header}\n\n{old_notes}" if old_notes else header,
                     category=None if manual else v["category"],
-                    safety_level=(
-                        None if manual else _lower_level(place.get("safety_level"), v["safety_level"])
-                    ),
+                    # A report never changes the label (ADR-014): the admin decides it on review.
+                    safety_level=None,
                     flags=v["flags"],
                     recommendation=v["recommendation"],
                 )
@@ -308,6 +332,108 @@ class ReviewHandler(BaseAgent):
         )
         self._alert_admin(place, description, v, hide, contamination, distinct_reports)
         return {"place_id": place_id, "status": db_status, "outcome": "hidden" if hide else "warning"}
+
+    def _hide(self, place: dict, why: str) -> None:
+        """Off the map (needs_review) until the admin reviews it. Only the status and a header on
+        top of the notes change: the level, confidence and category stay as they are."""
+        header = f"RETIRADO DEL MAPA POR REPORTES ({date.today().isoformat()}): {why}."
+        old_notes = (place.get("validation_notes") or "").strip()
+        self.db.update_place_validation(
+            place["id"],
+            status="needs_review",
+            notes=f"{header}\n\n{old_notes}" if old_notes else header,
+        )
+
+    def _handle_reason(self, place: dict, report_id: str, reason: str, note: str) -> dict:
+        """A report from a place's card (ADR-014): routed by its reason, never sent to the model."""
+        place_id = place["id"]
+        known = reason in REASON_TEXT
+        warns = reason in WARNING_REASONS
+        distinct_reports = 0
+        if reason in HIDING_REASONS:
+            try:
+                distinct_reports = int(
+                    self.db.fetch_recent_negative_report_count(
+                        place_id, days=REPORT_WINDOW_DAYS, reasons=COUNTED_FOR_HIDING
+                    )
+                )
+            except Exception:  # noqa: BLE001 - count once, conservatively, if the read fails
+                logger.exception("counting recent reports failed for %s", place_id)
+                distinct_reports = 1
+        hide = distinct_reports >= REPORTS_TO_HIDE
+        outcome = "hidden" if hide else ("warning" if warns else "admin")
+
+        try:
+            if hide:
+                self._hide(place, f"{distinct_reports} reportes distintos en {REPORT_WINDOW_DAYS} días "
+                                  f"(último motivo: {REASON_TEXT[reason]})")
+            elif warns:
+                self.db.set_community_warning(place_id, datetime.now(timezone.utc).isoformat())
+            self.db.update_place_report_status(report_id, "processed")
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("persisting a reason report failed for %s", place_id)
+            self.log(
+                "review_persist_failed",
+                {"place_id": place_id, "report_id": report_id, "error": str(exc)},
+                status="error",
+                place_id=place_id,
+            )
+            return {"skipped": "persist failed"}
+
+        db_status = "needs_review" if hide else (place.get("status") or "approved")
+        # The note may hold anything a person typed: it goes to the admin's email, never to agent_log.
+        self.log(
+            "review_reason_routed",
+            {
+                "place_id": place_id,
+                "report_id": report_id,
+                "reason": reason if known else "unknown",
+                "outcome": outcome,
+                "status": db_status,
+                "distinct_reports_30d": distinct_reports,
+            },
+            status="success",
+            place_id=place_id,
+        )
+        self._alert_admin_reason(place, reason, note, outcome, distinct_reports)
+        return {"place_id": place_id, "status": db_status, "outcome": outcome, "reason": reason}
+
+    def _alert_admin_reason(self, place: dict, reason: str, note: str, outcome: str,
+                            distinct_reports: int) -> None:
+        if not self.notifier:
+            return
+        name = place.get("name") or place.get("id")
+        where = ", ".join(x for x in (place.get("city"), place.get("country")) if x)
+        label = REASON_TEXT.get(reason, f"motivo desconocido ({reason})")
+        if outcome == "hidden":
+            subject = f"URGENTE: retirado del mapa por reportes — {name}"
+            result = (f"Salió del mapa (needs_review): {distinct_reports} reportes distintos en "
+                      f"{REPORT_WINDOW_DAYS} días. La etiqueta no cambió.")
+        elif outcome == "warning":
+            subject = f"Reporte: {label} — {name} (aviso en el mapa)"
+            result = "Sigue en el mapa con el aviso 'Reportado por la comunidad'. La etiqueta no cambió."
+            if reason in HIDING_REASONS:
+                result += f" ({distinct_reports} de {REPORTS_TO_HIDE} reportes para sacarlo del mapa.)"
+            else:
+                result += " Este motivo nunca lo saca del mapa. El 100% lo decidís vos."
+        else:
+            subject = f"Reporte para revisar: {label} — {name}"
+            result = "Sin aviso público y sin cambios en el lugar: solo para tu revisión."
+        text = "\n".join([
+            f"Lugar: {name} — {where}",
+            f"Nivel: {place.get('safety_level')} · id {place.get('id')}",
+            "",
+            f"Motivo: {label}",
+            result,
+            "",
+            "Nota (no verificada, no se publica):",
+            note or "(sin nota)",
+            "",
+            "Qué podés hacer:",
+            "  python -m scripts.review_queue --warnings",
+            f"  python -m scripts.review_queue --clear-warning {place.get('id')} --apply   # si el reporte no aplica",
+        ])
+        self.notifier.urgent(subject, text, agent=self.name, place_id=place.get("id"))
 
     def sweep(self, limit: int = 50) -> dict:
         """Monthly safety net (8th pipeline stage): re-drive any negative

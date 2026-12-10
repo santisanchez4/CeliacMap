@@ -170,3 +170,15 @@ def test_locate_places_a_needs_location_suggestion_as_pending():
 
 def test_invalid_id_is_refused():
     assert go(FakeDB(), "--clear-warning", "nope")[0] == 2
+
+
+def test_a_card_report_shows_its_reason_and_a_missing_note_is_not_none():
+    db = FakeDB()
+    db.fetch_recent_negative_reports = lambda pid, days=30: [
+        {"created_at": "2026-12-10", "reason": "not_100", "description": None},
+        {"created_at": "2026-12-11", "reason": "other", "description": "Cambiaron de dueño."},
+    ]
+    _, text = go(db, "--warnings")
+    assert "No es 100% sin gluten (también usan gluten): (sin nota)" in text
+    assert "Otro: Cambiaron de dueño." in text
+    assert not [line for line in text.splitlines() if "reporte:" in line and "None" in line]

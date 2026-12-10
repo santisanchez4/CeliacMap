@@ -177,3 +177,18 @@ def test_a_long_list_of_location_differences_is_cut_with_a_pointer_to_agent_log(
     _, text = build_digest(DigestDB(log=log))
     assert "Lugar 29:" in text and "Lugar 30:" not in text
     assert "(y 5 más en agent_log, action 'location_mismatch')" in text
+
+
+def test_the_digest_shows_the_reason_of_a_card_report_and_its_note():
+    """ADR-014: «Dirección…» and «Otro» set no warning, so the digest (and their email) is where the admin sees them."""
+    place = {"name": "Cafe X", "city": "Salto", "country": "Uruguay"}
+    db = DigestDB(reports=[
+        {"report_type": "negative", "reason": "wrong_info", "description": "El teléfono cambió.", "places": place},
+        {"report_type": "negative", "reason": "closed_moved", "description": None, "places": place},
+        {"report_type": "negative", "reason": None, "description": "cerraron", "places": place},
+    ])
+    _, text = build_digest(db)
+    assert "Dirección, horario o teléfono incorrecto: El teléfono cambió." in text
+    assert "Cerró o se mudó: (sin nota)" in text
+    assert "Cafe X (Salto, Uruguay): cerraron" in text or ": cerraron" in text
+    assert "None" not in text
