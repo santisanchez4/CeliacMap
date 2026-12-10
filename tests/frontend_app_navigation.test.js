@@ -25,7 +25,7 @@ async function packagedPages() {
 
 // Links that keep a person inside the app: its own pages, anchors, the contact address, and outside https pages,
 // which Capacitor hands to the phone's browser.
-const INSIDE = /^(app\.html(#more)?|privacidad\.html|terminos\.html|#[\w-]+|mailto:hola@celiacmap\.org|https:\/\/\S+)$/;
+const INSIDE = /^(app\.html(#more)?|privacidad\.html(#cambios-1-2-2)?|terminos\.html|#[\w-]+|mailto:hola@celiacmap\.org|https:\/\/\S+)$/;
 
 for (const page of LEGAL) {
   Deno.test(`inside the app ${page} says «Volver» and goes back to Más, not to the site`, async () => {
@@ -103,7 +103,7 @@ Deno.test("in the app the Sugerir privacy link opens the published policy outsid
   assert.equal(bundle.PUBLIC_PRIVACY_URL, "https://celiacmap.org/privacidad.html");
   const packaged = parseHTML(bundle.appPageHtml(appPage)).document;
   assert.equal(packaged.querySelector("#sg-privacy a").getAttribute("href"), "https://celiacmap.org/privacidad.html");
-  const more = [...packaged.querySelectorAll("#app-panel-more a[href$='.html']")].map((a) => a.getAttribute("href"));
+  const more = [...packaged.querySelectorAll("#app-panel-more .app-links a[href$='.html']")].map((a) => a.getAttribute("href"));
   assert.deepEqual(more, ["privacidad.html", "terminos.html"]);
   const published = parseHTML(appPage).document;
   assert.equal(published.querySelector("#sg-privacy a").getAttribute("href"), "privacidad.html", "the web page is unchanged");

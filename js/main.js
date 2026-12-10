@@ -262,6 +262,12 @@
     "privacy.notice.send": "By sending, you accept the",
     "privacy.notice.link": "privacy policy (in Spanish)",
     "footer.sources": "Neighbourhood boundaries the assistant uses (simplified):",
+    "notice.lead": "Notice: from 17 December 2026, the",
+    "notice.policy": "privacy policy",
+    "notice.and": "and",
+    "notice.terms": "terms",
+    "notice.rest": "1.2.2 apply. They add reporting a problem from a place's card, by choosing a reason, and recommending places in the app too. Both are sent with a random identifier, without your name or email.",
+    "notice.more": "See the changes",
     "footer.sources.mvd": "Montevideo: Intendencia de Montevideo, from INE (free use, Res. 640/10)",
     "footer.sources.caba": "Buenos Aires: Government of the City of Buenos Aires (GCBA)",
 

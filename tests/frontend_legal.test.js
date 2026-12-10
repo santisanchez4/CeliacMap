@@ -84,7 +84,7 @@ for (const page of PAGES) {
         seen.push(href);
         continue;
       }
-      assert.ok(/^(index\.html|privacidad\.html|terminos\.html|#main|mailto:hola@celiacmap\.org)$/.test(href), href);
+      assert.ok(/^(index\.html|privacidad\.html(#cambios-1-2-2)?|terminos\.html|#main|mailto:hola@celiacmap\.org)$/.test(href), href);
     }
     assert.deepEqual(seen.sort(), [...outside].sort());
     assert.equal(document.querySelectorAll("table caption").length, document.querySelectorAll("table").length);
