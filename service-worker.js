@@ -20,6 +20,7 @@ var SHELL = [
   "js/config.js",
   "js/geo.js",
   "js/map-core.js",
+  "js/place-actions.js",
   "js/map.js",
   "js/kitchen.js",
   "js/suggest.js",

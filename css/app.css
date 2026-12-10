@@ -497,6 +497,12 @@ body.app {
 
 .app-place .pp-fields { margin-top: 14px; }
 
+/* «Lo recomiendo», «Compartir», «Reportar un problema» (ADR-014): same rules as the web, with the app's touch size. */
+.app-place-community { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--color-border); }
+.app-place-community .place-action { min-height: 44px; font-size: 0.9375rem; }
+.app-place-community .place-report-toggle { min-height: 44px; }
+.app-place-community .place-report-reason { min-height: 44px; align-items: center; }
+
 /* --------------------------- Lists of places ----------------------- */
 .app-list-count {
   margin-top: 4px;

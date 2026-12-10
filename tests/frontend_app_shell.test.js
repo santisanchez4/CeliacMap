@@ -268,10 +268,10 @@ Deno.test("the list's «places in view» ignores the map while its tab is hidden
   assert.ok(report.includes("if (!container.clientWidth || !container.clientHeight) return;"), report);
 });
 
-Deno.test("app.html loads the public config, map-core, geo and the saved copy (no ranking.js, A11) before the shell, the sheet, the location and the map", () => {
+Deno.test("app.html loads the public config, map-core, the card's actions, geo and the saved copy (no ranking.js) before the shell, the sheet, the location and the map", () => {
   const { document } = parseHTML(html);
   const scripts = [...document.querySelectorAll("script[src]")].map((n) => n.getAttribute("src"));
-  assert.deepEqual(scripts, ["js/main.js", "js/config.js", "js/map-core.js", "js/geo.js",
+  assert.deepEqual(scripts, ["js/main.js", "js/config.js", "js/map-core.js", "js/place-actions.js", "js/geo.js",
     "js/places-store.js", "js/kitchen.js", "js/suggest.js", "js/app-shell.js", "js/app-sheet.js", "js/app-location.js",
     "js/app-map.js"]);
 });
@@ -320,7 +320,8 @@ Deno.test("the card and the panels never cover the map attribution", () => {
   assert.ok(/\.app-sheet \{[^}]*bottom: var\(--app-attribution-clearance\);/.test(css));
 });
 
-Deno.test("A11: no script the app loads can vote or keep a voter token or the list of voted places", async () => {
+// A11 kept votes out of the app; ADR-014 (2026-12-09) brings «Lo recomiendo» in, through js/place-actions.js only.
+Deno.test("only js/place-actions.js, among the scripts the app loads, can vote or keep a voter token or the voted list", async () => {
   const { document } = parseHTML(html);
   const queue = [...document.querySelectorAll("script[src]")].map((n) => n.getAttribute("src"));
   queue.push("apps/mobile/native/native.js");
@@ -331,7 +332,7 @@ Deno.test("A11: no script the app loads can vote or keep a voter token or the li
     seen.add(file);
     const source = await Deno.readTextFile(file);
     for (const key of ["celiacmap-voter-token", "celiacmap-voted", "celiacmap-vote-last", "place_votes"]) {
-      assert.ok(!source.includes(key), `${file} mentions ${key}`);
+      assert.ok(file === "js/place-actions.js" || !source.includes(key), `${file} mentions ${key}`);
     }
     const dir = file.slice(0, file.lastIndexOf("/") + 1);
     for (const [, spec] of source.matchAll(/(?:import|from)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g)) {
@@ -344,5 +345,6 @@ Deno.test("A11: no script the app loads can vote or keep a voter token or the li
       queue.push(out.join("/"));
     }
   }
-  assert.ok(seen.has("js/app-sheet.js") && seen.has("js/app-pins.js") && seen.size >= 12, [...seen].join(", "));
+  assert.ok(seen.has("js/app-sheet.js") && seen.has("js/app-pins.js") && seen.has("js/place-actions.js") && seen.size >= 12,
+    [...seen].join(", "));
 });

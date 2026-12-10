@@ -114,7 +114,7 @@
     panelEl.classList.add("is-open");
     panelEl.inert = false;
     panelEl.setAttribute("aria-hidden", "false");
-    // Let js/ranking.js wire the .pp-vote button and reflect the voted state.
+    if (window.CeliacMapPlaceActions) window.CeliacMapPlaceActions.mount(panelBody, p);
     try {
       document.dispatchEvent(new CustomEvent("celiacmap:panel-open", { detail: p.id }));
     } catch (e) {}
@@ -179,13 +179,6 @@
       if (e.key === "Escape" && panelEl.classList.contains("is-open")) {
         closePanel();
         if (previousView) map.setView(previousView.center, previousView.zoom, { animate: false });
-      }
-    });
-    // "Reportar error" is a placeholder for now.
-    panelBody.addEventListener("click", function (e) {
-      var t = e.target;
-      if (t && t.getAttribute && t.getAttribute("data-pp-report") !== null) {
-        e.preventDefault();
       }
     });
   }
@@ -727,6 +720,32 @@
   var nearbyExplained = false;
   var nearbyState = null;
   var placesLoaded = false;
+
+  // A shared link, https://celiacmap.org/?lugar=<id> (ADR-014): once the places load, open that one. The parameter
+  // leaves the address bar so a reload does not open it again; only a uuid is read.
+  function linkedPlaceId() {
+    var loc = window.location;
+    var m = loc && /[?&]lugar=([^&#]*)/.exec(loc.search || "");
+    if (!m) return null;
+    try { return decodeURIComponent(m[1]); } catch (e) { return ""; }
+  }
+  function openLinkedPlace() {
+    var id = linkedPlaceId();
+    if (id === null) return;
+    var loc = window.location;
+    if (window.history && window.history.replaceState) {
+      try { window.history.replaceState(null, "", loc.pathname + (loc.hash || "")); } catch (e) {}
+    }
+    var actions = window.CeliacMapPlaceActions;
+    if (!actions || !actions.isPlaceId(id)) return;
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].place.id === id) {
+        document.dispatchEvent(new CustomEvent("celiacmap:open-place", { detail: { id: id } }));
+        return;
+      }
+    }
+    setStatus("linkGone");
+  }
   var userLayer = L.layerGroup().addTo(map);
   var geoSupported = !!(geo && navigator.geolocation && window.isSecureContext !== false);
 
@@ -1031,6 +1050,7 @@
       refresh();
       if (nearbyPosition) frameNearby();
       else frameVisible();
+      openLinkedPlace();
     })
     .catch(function () {
       setStatus("error");

@@ -158,7 +158,7 @@
 
     "ranking.eyebrow": "Ranking",
     "ranking.title": "Community favorites",
-    "ranking.lead": "The places the community recommends most. Vote for yours.",
+    "ranking.lead": "The places the community recommends most. Recommend yours.",
     "ranking.note": "Only places published on the map. Votes order the ranking: they don't approve places or change their label. CeliacMap does not inspect or certify places: always confirm at the venue.",
     "ranking.top3.title": "Community top 3",
     "ranking.top3.link": "See the full ranking →",

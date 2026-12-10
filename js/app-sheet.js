@@ -152,7 +152,8 @@
       (distance ? '<p class="app-place-distance">' + core.esc(distance) + "</p>" : "") +
       (address ? '<p class="app-place-address">' + core.esc(address) + "</p>" : "") +
       '<div class="app-actions">' + actions + "</div>" +
-      contactHtml(p)
+      contactHtml(p) +
+      '<div class="app-place-community" data-place-actions></div>'
     );
   }
 
@@ -188,6 +189,7 @@
     if (current.mode === "place") {
       title.textContent = current.place.name || "";
       body.innerHTML = placeHtml(current.place);
+      if (window.CeliacMapPlaceActions) window.CeliacMapPlaceActions.mount(body, current.place);
     } else {
       title.textContent = stackTitle(current.places.length);
       body.innerHTML = stackHtml(current.places);

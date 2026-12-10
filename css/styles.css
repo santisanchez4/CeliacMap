@@ -1128,13 +1128,68 @@ h1, h2, h3 {
   margin-top: 22px;
   padding-top: 16px;
   border-top: 1px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
 }
-.pp-report { font-size: 0.82rem; color: var(--color-text-muted); }
-.pp-report:hover { color: var(--color-primary); text-decoration: underline; }
+
+/* ------------------------- Place actions (ADR-014) ----------------- */
+/* «Lo recomiendo», «Compartir» and «Reportar un problema», filled by js/place-actions.js in the web's panel and the
+   app's sheet. */
+.place-recommend-count { margin: 0 0 10px; color: var(--color-text-muted); font-size: 0.9rem; }
+.place-actions-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.place-action {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.place-action:hover { background: var(--color-primary); color: var(--color-bg); }
+.place-action--primary { background: var(--color-primary); color: var(--color-bg); }
+.place-action.is-done, .place-action:disabled {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  background: transparent;
+  cursor: default;
+}
+.place-report-toggle {
+  margin-top: 14px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.place-report-toggle:hover { color: var(--color-primary); }
+.place-report { margin-top: 10px; }
+.place-report[hidden] { display: none; }
+.place-report-reasons { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px; }
+.place-report-reasons legend { margin-bottom: 6px; font-weight: 600; color: var(--color-text); }
+.place-report-reason { display: flex; align-items: flex-start; gap: 8px; min-height: 36px; padding: 6px 0; line-height: 1.35; }
+.place-report-reason input { margin-top: 2px; accent-color: var(--color-primary); }
+.place-report-note-label { display: block; margin-top: 10px; font-weight: 600; font-size: 0.9rem; }
+.place-report-note {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+.place-report-hint { margin: 6px 0 0; color: var(--color-text-muted); font-size: 0.8125rem; }
+.place-report-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.place-action-status { margin: 10px 0 0; font-size: 0.875rem; color: var(--color-text); }
+.place-action-status:empty { display: none; }
 
 /* Mobile: full-width bottom sheet sliding up from the bottom. */
 @media (max-width: 640px) {
@@ -1160,8 +1215,8 @@ h1, h2, h3 {
 
 /* ------------------------------ Ranking --------------------------- */
 /* 2-column section (list + sticky country/notes aside) that clones the
-   .features-layout grid. Rows reuse the .pp-* card language. The vote
-   button (.rk-vote / .pp-vote) is the only genuinely new UI element. */
+   .features-layout grid. Rows reuse the .pp-* card language. The
+   recommend button (.rk-vote) is the only genuinely new UI element. */
 .ranking-layout {
   display: grid;
   grid-template-columns: 1fr;
@@ -1196,8 +1251,7 @@ h1, h2, h3 {
 .rk-actions { display: flex; align-items: center; gap: 14px; flex: none; }
 .rk-count { color: var(--color-text-muted); font-size: 0.85rem; white-space: nowrap; }
 
-.rk-vote,
-.pp-vote {
+.rk-vote {
   font-family: var(--font-sans);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -1209,10 +1263,8 @@ h1, h2, h3 {
   white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.rk-vote:hover,
-.pp-vote:hover { background: var(--color-primary); color: var(--color-bg); }
-.rk-vote.is-voted, .rk-vote:disabled,
-.pp-vote.is-voted, .pp-vote:disabled {
+.rk-vote:hover { background: var(--color-primary); color: var(--color-bg); }
+.rk-vote.is-voted, .rk-vote:disabled {
   border-color: var(--color-border);
   color: var(--color-text-muted);
   background: transparent;

@@ -38,7 +38,8 @@
     status: {
       loading: { es: "Cargando lugares…", en: "Loading places…" },
       empty: { es: "Todavía no hay lugares para mostrar.", en: "No places to show yet." },
-      error: { es: "No se pudieron cargar los lugares.", en: "Couldn't load places." }
+      error: { es: "No se pudieron cargar los lugares.", en: "Couldn't load places." },
+      linkGone: { es: "Este lugar ya no está en el mapa.", en: "This place is no longer on the map." }
     },
     panel: {
       address: { es: "Dirección", en: "Address" },
@@ -47,8 +48,6 @@
       website: { es: "Sitio web", en: "Website" },
       social: { es: "Redes sociales", en: "Social media" },
       visit: { es: "Visitar sitio", en: "Visit website" },
-      report: { es: "Reportar un error", en: "Report an error" },
-      vote: { es: "Votar", en: "Vote" }
     },
     source: {
       social: { es: "Encontrado en redes sociales", en: "Found on social media" },
@@ -420,13 +419,8 @@
       html += '<div class="pp-badges"><span class="pp-badge pp-badge--source">' + esc(srcLabel) + "</span></div>";
     }
 
-    // The vote button carries only markup + label; js/ranking.js owns all
-    // vote logic and wires it when js/map.js fires celiacmap:panel-open.
-    html += '<div class="pp-footer">' +
-      '<a class="pp-report" href="#" data-pp-report>' + esc(P.report[l]) + "</a>" +
-      '<button type="button" class="pp-vote" data-place-id="' + esc(p.id) + '">' +
-        esc(P.vote[l]) + "</button>" +
-      "</div>";
+    // «Lo recomiendo», «Compartir» and «Reportar un problema»: js/place-actions.js fills it (ADR-014).
+    html += '<div class="pp-footer" data-place-actions></div>';
     return html;
   }
 
