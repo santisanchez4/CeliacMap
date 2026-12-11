@@ -6605,7 +6605,8 @@ Todo sale en una versión, 1.0.2 (10002), desde la rama del ADR-014. Decisiones 
     20 s después del modo avión). Primero trae los lugares; para el mapa base pide 1 byte del archivo y, si responde,
     descarta lo que guardó `pmtiles` y vuelve a pedir la cabecera (`setUrl`) o los mosaicos que fallaron, por su z/x/y
     (`map.refreshTiles`) (`js/app-map-session.js`). El aviso se va y ya no tapa la explicación de «Mi ubicación».
-    Verificado en el A03 con una compilación debug y la consola remota del WebView.
+    Reproducido y verificado en el A03 (ciudad con zoom, sin conexión → con conexión) con una compilación debug y la
+    consola remota del WebView.
   - *Pin tapado por la ficha:* el mapa movía el lugar un cuarto de la altura suponiendo la ficha a media altura; una
     ficha que entra entera es más alta. Ahora se mide la ficha ya abierta y el pin queda en el medio del mapa visible
     sobre ella (`aboveSheet` en `js/app-pins.js`). Desde la Lista, además, el mapa volvía a encuadrar Uruguay encima del
