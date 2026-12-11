@@ -197,6 +197,9 @@ rige desde el merge y la línea se saca (ver la enmienda de ADR-014).
   Necesita la revisión del texto por el responsable.
 - Mapa base (OSM / Protomaps): algunos nombres quedan tapados por los botones o por la atribución, y en EN se lee
   «Río de la Plata» porque es un dato de OSM.
+- Botón «Idioma» (`.lang-toggle`): después de tocarlo queda con el borde verde hasta que se toca en otra parte (el
+  `:hover` pegado de un teléfono, el mismo del arreglo 3 de la ficha; la regla está desde el primer commit). Va dentro de
+  `@media (hover: hover)`, con su test. Visto en la regresión del 2026-12-10.
 
 ## Fuera de esta versión
 
