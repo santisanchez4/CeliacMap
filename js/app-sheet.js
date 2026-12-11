@@ -120,10 +120,8 @@
     var html = "";
     if (!showsContact(p)) return "";
     if (p.phone) {
-      var tel = String(p.phone).replace(/[^\d+]/g, "");
       html += '<div class="pp-field"><span class="pp-field-label">' + core.esc(P.phone[l]) + "</span>" +
-        '<span class="pp-field-value"><a class="pp-link" href="tel:' + core.esc(tel) + '">' + core.ICONS.phone +
-        core.esc(p.phone) + "</a></span></div>";
+        '<span class="pp-field-value">' + core.phoneHtml(p, "app-action") + "</span></div>";
     }
     if (p.opening_hours) {
       html += '<div class="pp-field"><span class="pp-field-label">' + core.esc(P.hours[l]) + "</span>" +
@@ -152,7 +150,8 @@
       (distance ? '<p class="app-place-distance">' + core.esc(distance) + "</p>" : "") +
       (address ? '<p class="app-place-address">' + core.esc(address) + "</p>" : "") +
       '<div class="app-actions">' + actions + "</div>" +
-      contactHtml(p)
+      contactHtml(p) +
+      '<div class="app-place-community" data-place-actions></div>'
     );
   }
 
@@ -174,9 +173,27 @@
   }
 
   /* --------------------------- Open and close -------------------------- */
+  // Below full height the card does not scroll (css/app.css), so it always starts at the name and the label (1.0.2).
+  var head = sheet ? sheet.querySelector(".app-sheet-head") : null;
+
+  function markScrolled() {
+    if (head) head.classList.toggle("is-scrolled", body.scrollTop > 0);
+  }
+
+  // A card that fits opens at its own height, up to full (css/app.css .is-fit), so «Compartir» is never cut; a longer
+  // one stays at half height (1.0.2).
+  function fit() {
+    sheet.classList.remove("is-fit");
+    if (sheet.hidden || sheet.getAttribute("data-height") !== "half") return;
+    sheet.classList.add("is-fit");
+    if (body.scrollHeight > body.clientHeight + 1) sheet.classList.remove("is-fit");
+  }
+
   function setHeight(height) {
     sheet.setAttribute("data-height", height);
-    if (height === "peek") body.scrollTop = 0;
+    if (height !== "full") body.scrollTop = 0;
+    fit();
+    markScrolled();
     if (handle) {
       handle.setAttribute("aria-expanded", height === "full" ? "true" : "false");
     }
@@ -188,6 +205,7 @@
     if (current.mode === "place") {
       title.textContent = current.place.name || "";
       body.innerHTML = placeHtml(current.place);
+      if (window.CeliacMapPlaceActions) window.CeliacMapPlaceActions.mount(body, current.place);
     } else {
       title.textContent = stackTitle(current.places.length);
       body.innerHTML = stackHtml(current.places);
@@ -201,6 +219,8 @@
     if (sheet.hidden) setHeight("half");
     sheet.hidden = false;
     body.scrollTop = 0;
+    fit();
+    markScrolled();
     title.focus();
   }
 
@@ -217,6 +237,10 @@
       if (event.key === "Escape") close();
     });
     body.addEventListener("click", function (event) {
+      // «Reportar un problema» below full height: the form opens where it can be read and scrolled.
+      var report = event.target && event.target.closest ? event.target.closest('[data-place-action="report"]') : null;
+      if (report && sheet.getAttribute("data-height") !== "full") setHeight("full");
+      setTimeout(fit, 0);
       var item = event.target && event.target.closest ? event.target.closest("[data-place-id].app-list-item") : null;
       if (!item || !current || current.mode !== "stack") return;
       var id = item.getAttribute("data-place-id");
@@ -246,25 +270,40 @@
 
   if (sheet && handle) {
     var startY = null;
+    var fromCard = false;    // a drag that starts on the card is not followed by a click on the handle
     var dragged = false;
     handle.addEventListener("click", function () {
       if (dragged) { dragged = false; return; }
       var height = sheet.getAttribute("data-height");
       setHeight(height === "full" ? "half" : height === "half" ? "full" : "half");
     });
-    var head = sheet.querySelector(".app-sheet-grab");
-    (head ? [handle, head] : [handle]).forEach(function (node) {
+    var grab = sheet.querySelector(".app-sheet-grab");
+    (grab ? [handle, grab] : [handle]).forEach(function (node) {
       node.addEventListener("pointerdown", function (event) {
         startY = event.clientY;
+        fromCard = false;
         dragged = false;
       });
     });
+    // Below full height a swipe on the card moves the sheet; at full height the card scrolls.
+    if (body) {
+      body.addEventListener("pointerdown", function (event) {
+        if (sheet.getAttribute("data-height") === "full") return;
+        startY = event.clientY;
+        fromCard = true;
+      });
+      body.addEventListener("scroll", function () {
+        // Below full height nothing scrolls the card, not even a script (the label stays under the name).
+        if (sheet.getAttribute("data-height") !== "full" && body.scrollTop) body.scrollTop = 0;
+        markScrolled();
+      });
+    }
     document.addEventListener("pointerup", function (event) {
       if (startY === null) return;
       var dy = event.clientY - startY;
       startY = null;
       if (Math.abs(dy) < DRAG_PX) return;
-      dragged = true;
+      if (!fromCard) dragged = true;
       step(dy > 0 ? -1 : 1);
     });
     document.addEventListener("pointercancel", function () { startY = null; });

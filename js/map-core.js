@@ -38,7 +38,8 @@
     status: {
       loading: { es: "Cargando lugares…", en: "Loading places…" },
       empty: { es: "Todavía no hay lugares para mostrar.", en: "No places to show yet." },
-      error: { es: "No se pudieron cargar los lugares.", en: "Couldn't load places." }
+      error: { es: "No se pudieron cargar los lugares.", en: "Couldn't load places." },
+      linkGone: { es: "Este lugar ya no está en el mapa.", en: "This place is no longer on the map." }
     },
     panel: {
       address: { es: "Dirección", en: "Address" },
@@ -47,8 +48,6 @@
       website: { es: "Sitio web", en: "Website" },
       social: { es: "Redes sociales", en: "Social media" },
       visit: { es: "Visitar sitio", en: "Visit website" },
-      report: { es: "Reportar un error", en: "Report an error" },
-      vote: { es: "Votar", en: "Vote" }
     },
     source: {
       social: { es: "Encontrado en redes sociales", en: "Found on social media" },
@@ -301,6 +300,10 @@
       '<svg class="pp-ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">' +
       '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ' +
       'd="M5 4h3l1.5 5-2 1.5a11 11 0 0 0 5 5l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+    chat:
+      '<svg class="pp-ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">' +
+      '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ' +
+      'd="M4 20l1.4-4.2A8 8 0 1 1 8.2 18.6Z"/></svg>',
     external:
       '<svg class="pp-ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">' +
       '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ' +
@@ -322,6 +325,26 @@
     return ICONS.external;
   }
 
+  // The stored hours are Google's weekday_text in Spanish («lunes: 9:00–20:00», «domingo: Cerrado»). In English only the
+  // day and the words are shown translated (1.0.2); the times and the stored data stay as they are, and a line in any
+  // other format is shown as it is.
+  var DAYS_EN = { lunes: "Monday", martes: "Tuesday", "miércoles": "Wednesday", miercoles: "Wednesday", jueves: "Thursday",
+    viernes: "Friday", "sábado": "Saturday", sabado: "Saturday", domingo: "Sunday" };
+  var WORDS_EN = { cerrado: "Closed", "abierto 24 horas": "Open 24 hours", "abierto las 24 horas": "Open 24 hours" };
+  var TIMES = /^\d{1,2}(:\d{2})?\s*[–-]\s*\d{1,2}(:\d{2})?(\s*,\s*\d{1,2}(:\d{2})?\s*[–-]\s*\d{1,2}(:\d{2})?)*$/;
+
+  function hoursLine(line) {
+    line = String(line);
+    if (lang() !== "en") return line;
+    var m = /^([^:]+):\s*(.+)$/.exec(line.trim());
+    if (!m) return line;
+    var day = DAYS_EN[m[1].trim().toLowerCase()];
+    var rest = m[2].trim();
+    if (!day) return line;
+    if (WORDS_EN[rest.toLowerCase()]) return day + ": " + WORDS_EN[rest.toLowerCase()];
+    return TIMES.test(rest) ? day + ": " + rest : line;
+  }
+
   // Render Google's weekday_text (Monday-first) with today's line highlighted.
   function hoursHtml(h) {
     var weekday = Array.isArray(h) ? h : (h && h.weekday_text) || null;
@@ -332,10 +355,35 @@
     var items = weekday
       .map(function (line, i) {
         var cls = i === todayIdx ? ' class="pp-hours-today"' : "";
-        return "<li" + cls + ">" + esc(line) + "</li>";
+        return "<li" + cls + ">" + esc(hoursLine(line)) + "</li>";
       })
       .join("");
     return '<ul class="pp-hours">' + items + "</ul>";
+  }
+
+  // A Uruguayan mobile (09 + 7 digits, or +598 9 + 7 digits) on a place in Uruguay: its WhatsApp link, without the
+  // leading 0 (1.0.2). Anything else (a landline, a number in Argentina, an odd length): "".
+  function whatsappUrl(p) {
+    if (!p || p.country !== "Uruguay" || !p.phone) return "";
+    var digits = String(p.phone).replace(/\D/g, "");
+    if (/^09\d{7}$/.test(digits)) return "https://wa.me/598" + digits.slice(1);
+    if (/^5989\d{7}$/.test(digits)) return "https://wa.me/" + digits;
+    return "";
+  }
+
+  // The number, «Llamar» and, for a Uruguayan mobile, «WhatsApp» (opened outside: Capacitor hands it to WhatsApp or the
+  // browser). Nothing is sent to CeliacMap. `cls` is each card's link class.
+  function phoneHtml(p, cls) {
+    var number = String(p.phone);
+    var call = '<a class="' + cls + ' pp-call" href="tel:' + esc(number.replace(/[^\d+]/g, "")) + '" aria-label="' +
+      esc(tr("Llamar al ", "Call ") + number) + '">' + ICONS.phone + esc(tr("Llamar", "Call")) + "</a>";
+    var wa = whatsappUrl(p);
+    var chat = wa
+      ? '<a class="' + cls + ' pp-whatsapp" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer" aria-label="' +
+        esc(tr("Escribir por WhatsApp al " + number, "Message " + number + " on WhatsApp")) + '">' + ICONS.chat +
+        "WhatsApp</a>"
+      : "";
+    return '<span class="pp-phone">' + esc(number) + '</span><span class="pp-phone-actions">' + call + chat + "</span>";
   }
 
   function field(label, valueHtml) {
@@ -390,13 +438,7 @@
       "</div>" + levelNoteHtml(p) + warningHtml(p);
 
     html += '<div class="pp-fields">';
-    if (p.phone) {
-      var tel = String(p.phone).replace(/[^\d+]/g, "");
-      html += field(
-        P.phone[l],
-        '<a class="pp-link" href="tel:' + esc(tel) + '">' + ICONS.phone + esc(p.phone) + "</a>"
-      );
-    }
+    if (p.phone) html += field(P.phone[l], phoneHtml(p, "pp-link"));
     if (p.opening_hours) html += field(P.hours[l], hoursHtml(p.opening_hours));
     if (p.website) {
       html += field(
@@ -420,13 +462,8 @@
       html += '<div class="pp-badges"><span class="pp-badge pp-badge--source">' + esc(srcLabel) + "</span></div>";
     }
 
-    // The vote button carries only markup + label; js/ranking.js owns all
-    // vote logic and wires it when js/map.js fires celiacmap:panel-open.
-    html += '<div class="pp-footer">' +
-      '<a class="pp-report" href="#" data-pp-report>' + esc(P.report[l]) + "</a>" +
-      '<button type="button" class="pp-vote" data-place-id="' + esc(p.id) + '">' +
-        esc(P.vote[l]) + "</button>" +
-      "</div>";
+    // «Lo recomiendo», «Compartir» and «Reportar un problema»: js/place-actions.js fills it (ADR-014).
+    html += '<div class="pp-footer" data-place-actions></div>';
     return html;
   }
 
@@ -452,6 +489,8 @@
     shortAddress: shortAddress,
     directionsUrl: directionsUrl,
     hoursHtml: hoursHtml,
+    whatsappUrl: whatsappUrl,
+    phoneHtml: phoneHtml,
     socialIcon: socialIcon,
     ICONS: ICONS
   };

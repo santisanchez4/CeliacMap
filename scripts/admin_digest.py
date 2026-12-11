@@ -20,6 +20,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
 from agents.admin_notify import DEFAULT_SENDER, SUBJECT_PREFIX
+from agents.review_handler import report_line
 from agents.validator_agent import PENDING_ADMIN_FLAG
 from scripts.moderate_opinions import from_the_form
 from scripts.partners_admin import PAST_DUE_GRACE_DAYS
@@ -167,7 +168,7 @@ def build_digest(db, since: str | None = None, today: date | None = None) -> tup
         counts["reportes negativos"] = len(negative)
         lines = [f"REPORTES NEGATIVOS ({len(negative)}) — no se publican"]
         for r in negative:
-            lines.append(f"- {_place_label(r)}: {r.get('description')}")
+            lines.append(f"- {_place_label(r)}: {report_line(r)}")
         lines.append("  python -m scripts.review_queue --warnings")
         sections.append(lines)
 

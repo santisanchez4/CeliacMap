@@ -61,6 +61,7 @@ from agents.evidence_finder import (
     verification_label,
 )
 from agents.manual_overrides import manual_override_marker
+from agents.review_handler import report_line
 from agents.validator_agent import _OWNER_HEALTH_RE, PENDING_ADMIN_FLAG, REVIEWED_NO_EVIDENCE_FLAG
 
 _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE)
@@ -116,7 +117,7 @@ def _print_place(db, p: dict, out, *, reports: bool = False) -> None:
             f" · preparación {suggestion.get('celiac_prep') or 'sin dato'}")
     if reports:
         for r in _safe(lambda: db.fetch_recent_negative_reports(p["id"], days=WARNING_DAYS)):
-            out(f"  reporte:   {r.get('created_at')} · {r.get('description')}")
+            out(f"  reporte:   {r.get('created_at')} · {report_line(r)}")
 
 
 def _safe(fn, default=()):

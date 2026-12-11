@@ -158,7 +158,7 @@
 
     "ranking.eyebrow": "Ranking",
     "ranking.title": "Community favorites",
-    "ranking.lead": "The places the community recommends most. Vote for yours.",
+    "ranking.lead": "The places the community recommends most. Recommend yours.",
     "ranking.note": "Only places published on the map. Votes order the ranking: they don't approve places or change their label. CeliacMap does not inspect or certify places: always confirm at the venue.",
     "ranking.top3.title": "Community top 3",
     "ranking.top3.link": "See the full ranking →",
@@ -262,12 +262,6 @@
     "privacy.notice.send": "By sending, you accept the",
     "privacy.notice.link": "privacy policy (in Spanish)",
     "footer.sources": "Neighbourhood boundaries the assistant uses (simplified):",
-    "notice.lead": "Notice: from 17 December 2026, the",
-    "notice.policy": "privacy policy",
-    "notice.and": "and",
-    "notice.terms": "terms",
-    "notice.rest": "1.2.2 apply. They add reporting a problem from a place's card, by choosing a reason, and recommending places in the app too. Both are sent with a random identifier, without your name or email.",
-    "notice.more": "See the changes",
     "footer.sources.mvd": "Montevideo: Intendencia de Montevideo, from INE (free use, Res. 640/10)",
     "footer.sources.caba": "Buenos Aires: Government of the City of Buenos Aires (GCBA)",
 
@@ -303,7 +297,21 @@
     "app.tab.map": "Map",
     "app.tab.list": "List",
     "app.tab.suggest": "Suggest",
-    "app.tab.more": "More"
+    "app.tab.more": "More",
+    "meta.title": "CeliacMap — Map of gluten-free places",
+    "a11y.home": "CeliacMap home",
+    "a11y.mainNav": "Main navigation",
+    "a11y.openMenu": "Open menu",
+    "a11y.search": "Search a place by name",
+    "a11y.clearSearch": "Clear search",
+    "a11y.suggestions": "Place suggestions",
+    "a11y.mapFilters": "Map filters",
+    "a11y.city": "Choose a city",
+    "a11y.map": "Map of gluten-free places",
+    "a11y.nearby": "Near me",
+    "a11y.rankingCountry": "Ranking country",
+    "a11y.footerNav": "Footer links",
+    "a11y.partnerLogo": "Bienestar Gluten Free logo"
   };
 
   var i18nNodes = Array.prototype.slice.call(
@@ -334,6 +342,14 @@
     ESHref[node.getAttribute("data-i18n-href")] = node.getAttribute("href") || "";
   });
 
+  // Screen-reader labels and alt texts (1.0.2): the Spanish default is the markup's own value.
+  var i18nAttrNodes = [];
+  [["data-i18n-aria", "aria-label"], ["data-i18n-alt", "alt"]].forEach(function (pair) {
+    Array.prototype.forEach.call(document.querySelectorAll("[" + pair[0] + "]"), function (node) {
+      i18nAttrNodes.push({ node: node, key: node.getAttribute(pair[0]), attr: pair[1], es: node.getAttribute(pair[1]) || "" });
+    });
+  });
+
   function applyLang(lang) {
     var dict = lang === "en" ? EN : ES;
     i18nNodes.forEach(function (node) {
@@ -349,6 +365,10 @@
       var key = node.getAttribute("data-i18n-href");
       var val = lang === "en" ? EN[key] : ESHref[key];
       if (val) node.setAttribute("href", val);
+    });
+    i18nAttrNodes.forEach(function (item) {
+      var val = lang === "en" ? EN[item.key] : item.es;
+      if (val) item.node.setAttribute(item.attr, val);
     });
     document.documentElement.setAttribute("lang", lang);
     try { localStorage.setItem("celiacmap-lang", lang); } catch (e) {}

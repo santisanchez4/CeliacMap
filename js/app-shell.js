@@ -138,6 +138,13 @@
     showStatus(PLACES_NOTICE[reason] || "places-error", 0);
   });
   document.addEventListener("celiacmap:lang", renderSavedDate);
+  // The connection came back and the places are current again (app-map.js, 1.0.2).
+  document.addEventListener("celiacmap:app-places-online", function () {
+    savedAt = null;
+    if (statusTimer) clearTimeout(statusTimer);
+    statusTimer = null;
+    if (status) status.hidden = true;
+  });
 
   document.addEventListener("celiacmap:app-open-place", function () { closeFilters(false); });
   document.addEventListener("celiacmap:app-open-stack", function () { closeFilters(false); });

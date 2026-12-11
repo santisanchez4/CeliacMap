@@ -6557,6 +6557,75 @@ a mostrarse en el mapa.
 Tests: `tests/frontend_app_location.test.js` reescrito primero (en rojo: 11 de 17 fallaban; el de la desincronización
 fallaba porque la posición quedaba guardada al salir del mapa).
 
+### App 1.0.2 y web: compartir, reportar con motivo y «Lo recomiendo» (ADR-014), política 1.2.2 desde el merge, llamar / WhatsApp, textos en inglés y arreglos del A03 (2026-12-10)
+
+Todo sale en una versión, 1.0.2 (10002), desde la rama del ADR-014. Decisiones del responsable del 2026-12-10:
+
+- **ADR-014 completo** (motivos en `place_reports.reason`, aplicado en producción; `review_handler` sin modelo para los
+  motivos y sin bajar la etiqueta; `js/place-actions.js` en la ficha de la web y de la app; `?lugar=<id>`;
+  `@capacitor/share` 8.0.3). «Reportar un problema» y «Lo recomiendo» se ven desde que sale la versión, en la web y en la
+  app; la web pasa de «Votar» a «Lo recomiendo» en el mismo momento.
+- **La 1.2.2 rige desde el merge, sin esperar al 17.** El responsable considera que el cambio no es «importante» en el
+  sentido de la §11: no suma datos personales, solo un motivo y un identificador al azar. La §11 pide avisar en el sitio
+  antes de aplicar un cambio importante, sin un plazo mínimo; la línea de aviso estuvo publicada desde el 2026-12-10 a las
+  00:44. Los siete días eran una convención del plan, no de la política. Por eso:
+  - la política y los términos dicen «Versión 1.2.2 · Última actualización: 11 de diciembre de 2026» (la fecha del merge),
+    y el resumen «Qué cambió en la versión 1.2.2» empieza «Desde el 11 de diciembre de 2026»;
+  - se sacan la línea de aviso (sitio, páginas legales y «Más» de la app) y el control de fecha que se había preparado
+    (`js/terms-date.js`, con las páginas `privacidad-1.2.1.html` / `terminos-1.2.1.html`). La 1.2.1 queda en el historial
+    de git; `tests/frontend_policy_notice.test.js` controla que no vuelvan.
+  - las viñetas «Recomendar» y «Reportar» de la ficha de Play se cargan con esta versión.
+- **«Llamar» y «WhatsApp» en la ficha (web y app).** El número sigue a la vista con «Llamar» (`tel:`); un celular uruguayo
+  (09 + 7 dígitos, o +598 9…) en un lugar de Uruguay suma «WhatsApp» (`https://wa.me/5989XXXXXXX`, sin el 0, abierto fuera
+  de la app). Fijos y números de Argentina: solo «Llamar». Aparece solo donde ya aparece el teléfono (en la app, D9).
+  No manda nada a CeliacMap: no cambia la política ni Seguridad de los datos. **Límite medido el 2026-12-10 (solo
+  lectura):** ninguno de los 76 teléfonos ni de los 62 horarios aprobados de Uruguay tiene todavía fila en
+  `place_field_sources` (T10b pendiente); se muestran por la misma regla que en la 1.0.1, y T12 vacía los que no se
+  confirmen.
+- **Horario en inglés.** Los datos son el `weekday_text` de Google en español («lunes: 9:00–20:00», «domingo: Cerrado»,
+  «Abierto 24 horas»). En EN se traducen solo al mostrarlos el día y esas palabras; las horas y lo guardado no cambian, y
+  una línea con otro formato se muestra tal cual. La fuente del horario frente a ADR-012 queda para decidir aparte.
+- **Textos en español con la página en inglés:** las etiquetas para lectores de pantalla y el `alt` del logo de la landing
+  (`data-i18n-aria` / `data-i18n-alt` en `js/main.js`), el título de la pestaña y la brújula y el nombre del mapa de la app
+  (`MAP_LOCALE` en `js/app-map.js`). Los nombres, direcciones, ciudades y comentarios son datos y no se traducen.
+- **Revisión en el Galaxy A03 y sus arreglos** (capturas en `%USERPROFILE%\celiacmap-apk\capturas-102\`, fuera del repo):
+  - *Etiqueta tapada* (1.0.1 en EN, Bicoque): a media altura un deslizamiento sobre el contenido lo desplazaba bajo el
+    nombre. Ahora, por debajo de la altura completa, el contenido no se desplaza (ni por un script) y el deslizamiento cambia
+    la altura; en altura completa sí, con una línea bajo el nombre.
+  - *«Compartir» cortado a media altura:* una ficha cuyo contenido entra se abre a su propia altura, con el máximo de la
+    altura completa (`.is-fit`); una más larga, a media altura como antes. «Reportar un problema» abre la ficha completa.
+  - *Mensajes del formulario fuera de la vista* («Elegí un motivo.», «Gracias…», «Esperá…», error): cada respuesta, y el
+    formulario al abrirse, se desplaza lo justo para quedar a la vista.
+  - *Botón pintado después de un toque:* era `:hover`, que en un teléfono queda pegado. Los `:hover` de la ficha van dentro
+    de `@media (hover: hover)`; el contorno de foco sigue con `:focus-visible`.
+  - *Sin conexión → con conexión* (venía de la 1.0.0): el mapa quedaba sin mosaicos y el aviso «Sin conexión» no se iba
+    hasta reiniciar. `pmtiles` guarda para siempre la cabecera o el directorio que fallaron, y MapLibre no vuelve a pedir
+    un mosaico que dio error (lo marca «cargando» y espera un pedido que ya terminó). Ahora, tras un fallo, la app sigue
+    probando sola (2 s, 5 s, 15 s y después una vez por minuto, o enseguida con `online`; en el A03 la red tardó más de
+    20 s después del modo avión). Primero trae los lugares; para el mapa base pide 1 byte del archivo y, si responde,
+    descarta lo que guardó `pmtiles` y vuelve a pedir la cabecera (`setUrl`) o los mosaicos que fallaron, por su z/x/y
+    (`map.refreshTiles`) (`js/app-map-session.js`). El aviso se va y ya no tapa la explicación de «Mi ubicación».
+    Reproducido y verificado en el A03 (ciudad con zoom, sin conexión → con conexión) con una compilación debug y la
+    consola remota del WebView.
+  - *Pin tapado por la ficha:* el mapa movía el lugar un cuarto de la altura suponiendo la ficha a media altura; una
+    ficha que entra entera es más alta. Ahora se mide la ficha ya abierta y el pin queda en el medio del mapa visible
+    sobre ella (`aboveSheet` en `js/app-pins.js`). Desde la Lista, además, el mapa volvía a encuadrar Uruguay encima del
+    movimiento hacia el lugar: un movimiento recién empezado (`movestart`) también termina ese encuadre.
+  - *La vista del mapa al volver de una página legal:* se conserva (centro y zoom) en `sessionStorage`, que el sistema
+    borra al cerrar la app. Nunca después de usar «Mi ubicación» en esa página: el mapa puede estar centrado en la persona
+    (D4), así que en ese caso no se guarda y se borra la anterior.
+  - Para la 1.0.3 (en el plan): las páginas legales en inglés (con revisión del texto por el responsable) y detalles del
+    mapa base de OSM (nombres tapados por los botones o la atribución, «Río de la Plata» en EN).
+  - Regresión en el A03 antes del PR (2026-12-10, APK final firmado con la clave de subida, ES y EN): los arreglos de la
+    1.0.1 y de la 1.0.2, todos OK. Observaciones previas, no regresiones: un cuadro negro de menos de medio segundo entre la
+    pantalla de inicio y el shell (igual en la 1.0.1), y el borde verde del botón de idioma después de tocarlo (el mismo
+    `:hover` pegado, en `.lang-toggle` desde el primer commit). La brújula no se pudo mostrar por adb (hay que girar el
+    mapa con dos dedos); su texto en EN sale del mismo objeto de idioma que «Map», que sí se verificó.
+
+Tests: `frontend_policy_notice` (sin aviso, sin control de fecha, sin la 1.2.1), `frontend_place_actions`,
+`frontend_place_contact` (nuevo), `frontend_i18n_en` (nuevo), `frontend_app_reconnect` (nuevo), `frontend_app_sheet`,
+`frontend_legal`; cada uno empezó en rojo.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.

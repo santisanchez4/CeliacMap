@@ -14,15 +14,13 @@
 ## 1. Qué es CeliacMap
 
 CeliacMap es un mapa de lugares sin gluten en Uruguay y Argentina, en el sitio celiacmap.org y en la app para Android,
-hecho como proyecto personal por Santiago Sánchez (Fray Bentos, Río Negro, Uruguay). Podés buscar lugares, votarlos,
-sugerir lugares nuevos, dejar comentarios y consultar a un asistente automático (el chat); en la app, por ahora, podés
-ver el mapa y la lista y sugerir lugares. Es gratis y no necesita una cuenta. Los comercios pueden contratar un patrocinio pago, el
+hecho como proyecto personal por Santiago Sánchez (Fray Bentos, Río Negro, Uruguay). Podés buscar lugares, recomendarlos con “Lo recomiendo”, compartirlos, reportar un problema, sugerir lugares nuevos, dejar comentarios y consultar a un asistente automático (el chat); en la app, por ahora, podés ver el mapa y la lista, recomendar, compartir y reportar lugares, y sugerir lugares nuevos. Es gratis y no necesita una cuenta. Los comercios pueden contratar un patrocinio pago, el
 programa CeliacMap Aliado (sección 5), que no cambia nada de lo que el mapa dice sobre los lugares.
 
 Al usar el sitio o la app aceptás estos términos y la [Política de privacidad](politica-de-privacidad.md). Si no estás de
-acuerdo, no uses los formularios, los votos ni el chat.
+acuerdo, no uses los formularios, “Lo recomiendo” ni el chat.
 
-Cualquier persona puede mirar el mapa. Si sos menor de 18 años, usá los formularios, los votos y el chat con el
+Cualquier persona puede mirar el mapa. Si sos menor de 18 años, usá los formularios, “Lo recomiendo” y el chat con el
 acompañamiento de una persona adulta responsable.
 
 ## 2. Las etiquetas no son una garantía médica
@@ -58,13 +56,13 @@ acompañamiento de una persona adulta responsable.
   lo confirmás. Si le contás que es apto un lugar que CeliacMap todavía está verificando, lo registra en ese momento
   como una recomendación para revisión. Las recomendaciones que llegan por el chat no se publican.
 
-## 4. Comentarios, sugerencias y votos
+## 4. Comentarios, sugerencias y “Lo recomiendo”
 
 ### Qué podés mandar
 
 - Sugerencias de lugares que existen de verdad.
 - Recomendaciones y reportes de problemas basados en tu experiencia.
-- Un voto por lugar desde cada navegador.
+- Un “Lo recomiendo” por lugar desde cada navegador o instalación de la app.
 
 ### Qué no está permitido
 
@@ -73,7 +71,7 @@ acompañamiento de una persona adulta responsable.
 - Insultos, discriminación, amenazas o acoso.
 - Información que sabés que es falsa, reseñas pagadas o hechas por el propio negocio o por su competencia.
 - Publicidad, spam, links engañosos o envíos automatizados.
-- Votar muchas veces el mismo lugar desde navegadores distintos.
+- Recomendar muchas veces el mismo lugar desde navegadores o instalaciones distintos.
 
 ### Tu nombre en las recomendaciones
 
@@ -92,10 +90,8 @@ acompañamiento de una persona adulta responsable.
   de problema** nunca se publica: lo usamos para volver a revisar el lugar.
 - Podemos no publicar, o sacar después, cualquier recomendación que no cumpla estas reglas o que deje de corresponder
   (por ejemplo, si el lugar sale del mapa, su recomendación deja de verse).
-- Un comentario, un voto o un reporte **no cambia por sí solo** la etiqueta de un lugar ni si aparece en el mapa. Son
-  evidencia que después evalúa el sistema de revisión o una persona. La excepción son los reportes de problemas: según
-  reglas fijas, varios reportes distintos pueden hacer que un lugar muestre el aviso “Reportado por la comunidad” o
-  salga del mapa hasta que una persona lo revise.
+- Un comentario, un “Lo recomiendo” o un reporte **no cambia** la etiqueta de un lugar, ni por sí solo si aparece en el mapa. Son
+  evidencia que después evalúa el sistema de revisión o una persona. La excepción son los reportes de problemas: según reglas fijas y el motivo elegido, un reporte puede hacer que el lugar muestre el aviso “Reportado por la comunidad”, y varios reportes distintos de que cerró o de que ya no tiene opciones sin gluten pueden hacer que salga del mapa hasta que una persona lo revise.
 - Si mandás un comentario, nos das permiso para mostrarlo en CeliacMap (si es una recomendación aprobada) y para usarlo
   al revisar el lugar. Si más adelante querés que lo saquemos, escribinos a hola@celiacmap.org.
 

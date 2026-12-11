@@ -546,23 +546,27 @@ class SupabaseClient:
         )
         return res.data or []
 
-    def fetch_recent_negative_report_count(self, place_id: str, days: int = 30) -> int:
+    def fetch_recent_negative_report_count(
+        self, place_id: str, days: int = 30, reasons: tuple | None = None
+    ) -> int:
         """Distinct negative reports about a place in the last ``days`` (audit plan step 7).
 
-        "Distinct" = by ``reporter_token`` (one per browser); a report without a token (the
-        chatbot, older rows) counts on its own. A weak defense — the token lives in the
-        browser — backed by the threshold and the admin's review.
+        "Distinct" = by ``reporter_token`` (one per browser or app install); a report without a
+        token (the chatbot, older rows) counts on its own. A weak defense — the token lives in
+        the browser — backed by the threshold and the admin's review. ``reasons`` keeps only
+        reports with one of those reasons (``None`` in it = a report without one, ADR-014).
         """
         cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
         res = (
             self._db.table("place_reports")
-            .select("id, reporter_token")
+            .select("id, reporter_token, reason")
             .eq("place_id", place_id)
             .eq("report_type", "negative")
             .gte("created_at", cutoff)
             .execute()
         )
-        return len({r.get("reporter_token") or f"id:{r.get('id')}" for r in (res.data or [])})
+        rows = [r for r in (res.data or []) if reasons is None or r.get("reason") in reasons]
+        return len({r.get("reporter_token") or f"id:{r.get('id')}" for r in rows})
 
     def set_community_warning(self, place_id: str, at: str | None) -> None:
         """Set (ISO timestamp) or clear (None) the public "reportado por la comunidad" warning."""
@@ -651,7 +655,7 @@ class SupabaseClient:
         cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
         res = (
             self._db.table("place_reports")
-            .select("id, description, reporter_token, created_at")
+            .select("id, reason, description, reporter_token, created_at")
             .eq("place_id", place_id)
             .eq("report_type", "negative")
             .gte("created_at", cutoff)
@@ -698,7 +702,7 @@ class SupabaseClient:
     def fetch_place_reports_since(self, since: str, limit: int = 200) -> list[dict]:
         res = (
             self._db.table("place_reports")
-            .select("id, report_type, description, author_name, place_name_text, created_at, "
+            .select("id, report_type, reason, description, author_name, place_name_text, created_at, "
                     "place_id, places(name, city, country, safety_level)")
             .gte("created_at", since)
             .order("created_at")

@@ -156,6 +156,8 @@ body.app {
 }
 
 .app-status[hidden] { display: none; }
+/* While «Mi ubicación» explains or answers, the offline line waits: they share the top of the map (1.0.2). */
+#app-locate:not([hidden]) ~ #app-status { display: none; }
 
 /* «Mi ubicación» (A6): the same pill as the status, with its actions; in Lista, a bar above the places. */
 .app-locate-text { margin: 0; }
@@ -249,8 +251,6 @@ body.app {
   color: var(--color-text-muted);
 }
 
-.app-notice { margin-top: 12px; color: var(--color-text-muted); font-size: 0.875rem; line-height: 1.5; }
-.app-notice a { color: var(--green-deep); text-decoration: underline; text-underline-offset: 2px; }
 
 .app-links {
   margin-top: 24px;
@@ -429,6 +429,11 @@ body.app {
 
 .app-place[data-height="peek"] { height: 172px; }
 .app-place[data-height="half"] { height: 54%; }
+/* A card that fits opens at its own height, up to full, so nothing at its end is cut (js/app-sheet.js, 1.0.2). */
+.app-place[data-height="half"].is-fit {
+  height: auto;
+  max-height: calc(100% - var(--app-attribution-clearance) - 16px - env(safe-area-inset-top));
+}
 .app-place[data-height="full"] {
   height: calc(100% - var(--app-attribution-clearance) - 16px - env(safe-area-inset-top));
 }
@@ -458,6 +463,18 @@ body.app {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* Below full height the card does not scroll: a swipe on it moves the sheet (js/app-sheet.js), so the label under the
+   name is never scrolled away (1.0.2). At full height it scrolls, with a line under the name. */
+.app-place:not([data-height="full"]) .app-place-body {
+  overflow-y: hidden;
+  touch-action: none;
+}
+
+.app-place .app-sheet-head.is-scrolled {
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 8px;
 }
 
 .app-place-distance,
@@ -496,6 +513,16 @@ body.app {
 }
 
 .app-place .pp-fields { margin-top: 14px; }
+
+/* Phone: the number, «Llamar» and, for a Uruguayan mobile, «WhatsApp» (1.0.2), with the app's touch size. */
+.app-place .pp-phone { display: block; }
+.app-place .pp-phone-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* «Lo recomiendo», «Compartir», «Reportar un problema» (ADR-014): same rules as the web, with the app's touch size. */
+.app-place-community { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--color-border); }
+.app-place-community .place-action { min-height: 44px; font-size: 0.9375rem; }
+.app-place-community .place-report-toggle { min-height: 44px; }
+.app-place-community .place-report-reason { min-height: 44px; align-items: center; }
 
 /* --------------------------- Lists of places ----------------------- */
 .app-list-count {

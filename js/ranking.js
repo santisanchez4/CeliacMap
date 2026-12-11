@@ -1,8 +1,7 @@
 /* =====================================================================
    CeliacMap — js/ranking.js
-   Community ranking (ADR-005). A "vote" is a single anonymous POST to the
-   place_votes table (INSERT-only RLS; a duplicate returns 409/23505, which
-   we treat as success — the server dedup). The list is read straight off
+   Community ranking (ADR-005). A recommendation («Lo recomiendo», ADR-014)
+   is sent by js/place-actions.js, the same code as the place's card. The list is read straight off
    the denormalized places.vote_count column via the same approved-places
    REST endpoint the map uses — no coordinates, no geocoding, no server
    code. Votes have NO authority over places.status; they only order places
@@ -14,43 +13,36 @@
   "use strict";
 
   var cfg = window.CELIACMAP_CONFIG || {};
-  if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return;
+  var actions = window.CeliacMapPlaceActions;
+  if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !actions) return;
 
   var REST = cfg.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1";
   var AUTH = { apikey: cfg.SUPABASE_ANON_KEY, Authorization: "Bearer " + cfg.SUPABASE_ANON_KEY };
 
   var TOP_N = 12;
-  var COOLDOWN_MS = 10000;
-  var TOKEN_KEY = "celiacmap-voter-token";
-  var VOTED_KEY = "celiacmap-voted";
-  var LAST_KEY = "celiacmap-vote-last";
   var COUNTRY_KEY = "celiacmap-ranking-country";
   var DEFAULT_COUNTRY = "Argentina";
 
   var MSG = {
     es: {
-      vote: "Votar",
-      voted: "✓ Votado",
-      one: "voto",
-      many: "votos",
-      empty: "Todavía no hay votos de la comunidad. Cuando la gente empiece a recomendar sus lugares sin gluten, el ranking aparece acá.",
-      top3Empty: "Todavía no hay votos en este país.",
+      vote: "Lo recomiendo",
+      voted: "Lo recomendás",
+      empty: "Todavía no hay recomendaciones de la comunidad. Cuando la gente empiece a recomendar sus lugares sin gluten, el ranking aparece acá.",
+      top3Empty: "Todavía no hay recomendaciones en este país.",
       country: "País del ranking",
       loadError: "No se pudo cargar el ranking.",
-      voteError: "No se pudo votar. Probá de nuevo en un momento.",
-      cooldown: "Esperá un momento antes de votar de nuevo."
+      voteError: "No se pudo enviar. Revisá tu conexión y probá de nuevo.",
+      cooldown: "Esperá un momento antes de recomendar otro lugar."
     },
     en: {
-      vote: "Vote",
-      voted: "✓ Voted",
-      one: "vote",
-      many: "votes",
-      empty: "No community votes yet. Once people start recommending their gluten-free places, the ranking shows up here.",
-      top3Empty: "No votes in this country yet.",
+      vote: "I recommend it",
+      voted: "You recommend it",
+      empty: "No community recommendations yet. Once people start recommending their gluten-free places, the ranking shows up here.",
+      top3Empty: "No recommendations in this country yet.",
       country: "Ranking country",
       loadError: "Couldn't load the ranking.",
-      voteError: "Couldn't vote. Try again in a moment.",
-      cooldown: "Wait a moment before voting again."
+      voteError: "Couldn't send it. Check your connection and try again.",
+      cooldown: "Wait a moment before recommending another place."
     }
   };
   var SAFE = {
@@ -80,7 +72,7 @@
     if (level === "gluten_free_100") return "pp-badge--dedicated";
     return level === "celiac_friendly" || level === "options_available" ? "pp-badge--options" : "pp-badge--source";
   }
-  function votesLabel(n) { return n + " " + (n === 1 ? t("one") : t("many")); }
+  function votesLabel(n) { return actions.countText(n); }
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -88,53 +80,9 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  /* --------------------------- localStorage ----------------------- */
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-
-  function voterToken() {
-    var tok = lsGet(TOKEN_KEY);
-    if (tok && tok.length >= 8) return tok;
-    tok = (window.crypto && crypto.randomUUID)
-      ? crypto.randomUUID()
-      : "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
-    lsSet(TOKEN_KEY, tok);
-    return tok;
-  }
-  function votedSet() {
-    try { return JSON.parse(lsGet(VOTED_KEY) || "[]") || []; } catch (e) { return []; }
-  }
-  function hasVoted(id) { return votedSet().indexOf(id) !== -1; }
-  function markVoted(id) {
-    var s = votedSet();
-    if (s.indexOf(id) === -1) { s.push(id); lsSet(VOTED_KEY, JSON.stringify(s)); }
-  }
-  function coolingDown() {
-    return Date.now() - (parseInt(lsGet(LAST_KEY), 10) || 0) < COOLDOWN_MS;
-  }
-
-  /* ---------------------------- Cast a vote ---------------------- */
-  // Resolves to "ok" (new vote) | "already" | "cooldown" | "error".
-  function castVote(placeId) {
-    if (hasVoted(placeId)) return Promise.resolve("already");
-    if (coolingDown()) return Promise.resolve("cooldown");
-    return fetch(REST + "/place_votes", {
-      method: "POST",
-      headers: {
-        apikey: cfg.SUPABASE_ANON_KEY,
-        Authorization: "Bearer " + cfg.SUPABASE_ANON_KEY,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify({ place_id: placeId, voter_token: voterToken() })
-    }).then(function (res) {
-      // 2xx = new vote; 409 = duplicate (place_votes unique constraint) —
-      // both mean "your vote is counted". Verified in Fase B.
-      if (res.ok) { markVoted(placeId); lsSet(LAST_KEY, String(Date.now())); return "ok"; }
-      if (res.status === 409) { markVoted(placeId); return "already"; }
-      return "error";
-    }).catch(function () { return "error"; });
-  }
+  function hasVoted(id) { return actions.hasRecommended(id); }
 
   function paintVoted(btn) {
     if (!btn) return;
@@ -151,7 +99,7 @@
       if (!placeId || btn.disabled) return;
       if (hasVoted(placeId)) { paintVoted(btn); return; }
       btn.disabled = true;
-      castVote(placeId).then(function (r) {
+      actions.recommend(placeId).then(function (r) {
         if (r === "ok" || r === "already") paintVoted(btn);
         else btn.disabled = false;
         if (onResult) onResult(r, placeId);
@@ -329,19 +277,8 @@
 
   if (listEl) selectCountry(country);
 
-  /* ----------------- Vote button inside the map panel ----------- */
-  // js/map.js renders <button class="pp-vote" data-place-id> in .pp-footer
-  // and dispatches "celiacmap:panel-open" with the place id after each
-  // (re)build. All vote logic stays here.
-  // The web's place panel, or the app's place sheet (app.html).
-  var panelEl = document.getElementById("place-panel") || document.getElementById("app-place");
-  if (panelEl) {
-    document.addEventListener("celiacmap:panel-open", function (e) {
-      var id = e && e.detail;
-      var btn = panelEl.querySelector(".pp-vote");
-      if (!btn) return;
-      if (id && hasVoted(id)) { paintVoted(btn); return; }
-      attachVote(btn, function (r, pid) { if (r === "ok") bumpCount(pid); });
-    });
-  }
+  // A recommendation made on a place's card (js/place-actions.js) moves the same count here.
+  document.addEventListener("celiacmap:recommended", function (e) {
+    if (e && e.detail) bumpCount(e.detail);
+  });
 })();

@@ -267,3 +267,10 @@ export function touchBox(point) {
   const half = TOUCH_PX / 2;
   return [[point.x - half, point.y - half], [point.x + half, point.y + half]];
 }
+
+// Where the camera moves so a place sits in the middle of the map above the sheet (1.0.2: the sheet's real top, since
+// a card that fits can be taller than half). null: the pin is already well above it. `always`: from the list.
+export function aboveSheet(pinY, sheetTop, height, always = false, margin = 48) {
+  if (!always && pinY < sheetTop - margin) return null;
+  return (sheetTop - height) / 2;
+}

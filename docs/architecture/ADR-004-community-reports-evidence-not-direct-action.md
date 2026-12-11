@@ -126,3 +126,26 @@ del 2026-08-18 pasó de 0,95 a `needs_review`), así que cualquiera podía ocult
 
 El principio de este ADR no cambia: el reporte es evidencia, y el que decide sacar un lugar sigue
 siendo el umbral o el Validator, nunca el texto del reporte por sí solo.
+
+## Enmienda 2026-12-10: motivos desde la ficha y la etiqueta nunca cambia sola
+
+Decisión del responsable del 2026-12-09 ([ADR-014](ADR-014-compartir-reportar-recomendar.md)). Un reporte enviado desde la
+ficha de un lugar trae un motivo (`place_reports.reason`) y **nunca pasa por el modelo**:
+
+| Motivo | Aviso público | Salida del mapa | Admin |
+|---|---|---|---|
+| No es 100% sin gluten (`not_100`) | Sí | **Nunca**: sigue teniendo opciones | Sí: el 100% lo decide solo el admin |
+| Ya no tiene opciones sin gluten (`no_gf_options`) | Sí | Con 3 reportes distintos en 30 días | Sí |
+| Cerró o se mudó (`closed_moved`) | Sí | Con 3 reportes distintos en 30 días | Sí |
+| Dirección, horario o teléfono incorrecto (`wrong_info`) | No | Nunca | Sí, solo para su revisión |
+| Otro (`other`) | No | Nunca | Sí, solo para su revisión |
+
+- **Para el umbral de 3** cuentan esos dos motivos y los reportes sin motivo (el formulario «Contanos» y el chat). Nunca
+  cuentan «No es 100%», un dato incorrecto ni «Otro».
+- **Los reportes sin motivo siguen como en la enmienda anterior:** re-evaluación, aviso, umbral y contaminación
+  creíble.
+- **La re-evaluación ya no baja `safety_level`.** Cambia lo de la enmienda anterior: «nunca sube el `safety_level`» pasa
+  a ser «nunca lo cambia». Cuando un lugar sale del mapa, solo cambian `status` y el encabezado de la nota. El admin
+  decide la etiqueta al revisarlo.
+- **La nota de un reporte llega al admin por email** y aparece en el resumen diario y en `review_queue`. Nunca se
+  publica y nunca va a `agent_log`.

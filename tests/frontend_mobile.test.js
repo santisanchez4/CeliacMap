@@ -68,8 +68,10 @@ Deno.test("no backup and no transfer to a new phone: the places copy and the pre
   }
 });
 
-Deno.test("dependencies are pinned and limited to Capacitor core, Android and the App plugin", () => {
-  assert.deepEqual(Object.keys(pkg.dependencies).sort(), ["@capacitor/android", "@capacitor/app", "@capacitor/core"]);
+// ADR-014 (2026-12-09): @capacitor/share is the second plugin, for «Compartir» (Android's chooser, no permission).
+Deno.test("dependencies are pinned and limited to Capacitor core, Android, the App plugin and the Share plugin", () => {
+  assert.deepEqual(Object.keys(pkg.dependencies).sort(),
+    ["@capacitor/android", "@capacitor/app", "@capacitor/core", "@capacitor/share"]);
   assert.deepEqual(Object.keys(pkg.devDependencies), ["@capacitor/cli"]);
   for (const version of [...Object.values(pkg.dependencies), ...Object.values(pkg.devDependencies)]) {
     assert.ok(/^\d+\.\d+\.\d+$/.test(version), `${version} is not an exact version`);

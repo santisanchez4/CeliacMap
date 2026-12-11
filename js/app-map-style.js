@@ -23,6 +23,9 @@ export function keepFramed(map, bounds, options) {
     return [c.lng, c.lat, map.getZoom(), map.getBearing()];
   };
   let framed = view();
+  let fitting = false;
+  // A move that has only just started (easeTo from Lista) has not changed the camera yet: it ends the framing too (1.0.2).
+  map.on("movestart", () => { if (!fitting) framed = null; });
   map.on("resize", () => {
     if (!framed) return;
     const now = view();
@@ -30,7 +33,9 @@ export function keepFramed(map, bounds, options) {
       framed = null;
       return;
     }
+    fitting = true;
     map.fitBounds(bounds, options);
+    fitting = false;
     framed = view();
   });
 }

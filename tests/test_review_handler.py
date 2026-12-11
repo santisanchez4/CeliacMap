@@ -7,8 +7,9 @@ that a mock was called. Same rigor as test_outreach_reply_handler.py.
 
 What a report does to the map follows the owner decision of 2026-09-24 (audit plan
 step 7): 1-2 distinct reports in 30 days -> public warning, the place stays; 3, or one
-credible contamination report -> needs_review (off the map). A report never raises the
-level and never erases or overturns an admin's manual decision (step 3).
+credible contamination report -> needs_review (off the map). A report never changes the
+level (ADR-014, 2026-12-09) and never erases or overturns an admin's manual decision (step 3).
+A report sent from a place's card carries a reason (ADR-014) and never goes to the model.
 """
 
 from __future__ import annotations
@@ -40,12 +41,14 @@ def make_report(
     place_id="place-1",
     report_type="negative",
     description="Fui la semana pasada y ya no tienen menu sin TACC.",
+    reason=None,
 ):
     return {
         "id": id,
         "place_id": place_id,
         "report_type": report_type,
         "description": description,
+        "reason": reason,
     }
 
 
@@ -220,7 +223,8 @@ def test_the_third_distinct_report_hides_the_place(count, outcome):
     db.fetch_recent_negative_report_count.return_value = count
 
     assert handler.handle("place-1", "report-1")["outcome"] == outcome
-    db.fetch_recent_negative_report_count.assert_called_once_with("place-1", days=30)
+    db.fetch_recent_negative_report_count.assert_called_once_with(
+        "place-1", days=30, reasons=("no_gf_options", "closed_moved", None))
     if outcome == "hidden":
         assert db.update_place_validation.call_args.kwargs["status"] == "needs_review"
 
@@ -269,16 +273,20 @@ def test_hiding_never_raises_the_safety_level():
 
     handler.handle("place-1", "report-1")
 
-    assert db.update_place_validation.call_args.kwargs["safety_level"] == "options_available"
+    assert db.update_place_validation.call_args.kwargs["safety_level"] is None
 
 
-def test_hiding_can_lower_the_safety_level():
+def test_hiding_never_lowers_the_safety_level_either():
+    """ADR-014 (owner decision 2026-12-09): a report never changes the label on its own. Taking the
+    place off the map sends it to the admin, who decides the level."""
     handler, db, llm = make_handler()
-    llm.complete_json.return_value = HIDING_VERDICT  # celiac_friendly -> options_available
+    llm.complete_json.return_value = HIDING_VERDICT  # the model proposes celiac_friendly -> options_available
 
     handler.handle("place-1", "report-1")
 
-    assert db.update_place_validation.call_args.kwargs["safety_level"] == "options_available"
+    kwargs = db.update_place_validation.call_args.kwargs
+    assert kwargs["status"] == "needs_review"
+    assert kwargs["safety_level"] is None
 
 
 def test_hiding_a_manual_override_keeps_the_admin_record_and_level():
@@ -298,7 +306,7 @@ def test_hiding_a_manual_override_keeps_the_admin_record_and_level():
 
 def test_hiding_a_place_with_only_a_data_correction_header_is_not_treated_as_an_admin_decision():
     """A geography / not-a-business header (2026-09-25) is not an admin safety call: the model's
-    re-evaluation applies to the level and confidence, and the note text is still kept below."""
+    re-evaluation applies to the confidence (never to the level, ADR-014), and the note text is still kept below."""
     handler, db, llm = make_handler()
     notes = "CORRECCIÓN MANUAL 2026-09-25: país/ciudad corregidos según la dirección.\n\nEl Validator dejó 0.87."
     db.fetch_place_by_id.return_value = make_place(safety_level="gluten_free_100", validation_notes=notes)
@@ -308,7 +316,7 @@ def test_hiding_a_place_with_only_a_data_correction_header_is_not_treated_as_an_
 
     kwargs = db.update_place_validation.call_args.kwargs
     assert kwargs["status"] == "needs_review"
-    assert kwargs["safety_level"] == "options_available"  # lowered by the report, not held at the admin's level
+    assert kwargs["safety_level"] is None  # a report never changes the level (ADR-014)
     assert kwargs["confidence"] is not None and kwargs["category"] == "cafe"
     assert kwargs["notes"].endswith(notes)
 
@@ -458,3 +466,142 @@ def test_handle_survives_claims_fetch_failure():
 
     assert "skipped" not in result
     llm.complete_json.assert_called_once()
+
+
+# --- ADR-014: a report from a place's card carries a reason ------------------------
+# Owner decisions of 2026-12-09: no reason goes to the model; «No es 100%», «Ya no tiene opciones» and «Cerró o se
+# mudó» set the public warning; only the last two count towards (and trigger) taking the place off the map; «Dirección,
+# horario o teléfono incorrecto» and «Otro» only reach the admin. A report never changes the label.
+
+WARNED = ("not_100", "no_gf_options", "closed_moved")
+ADMIN_ONLY = ("wrong_info", "other")
+
+
+def reason_handler(reason, *, count=1, description=None, notifier=None, safety_level="gluten_free_100"):
+    handler, db, llm = make_handler()
+    db.fetch_place_by_id.return_value = make_place(safety_level=safety_level)
+    db.fetch_place_report_by_id.return_value = make_report(reason=reason, description=description)
+    db.fetch_recent_negative_report_count.return_value = count
+    llm.complete_json.side_effect = AssertionError("a report with a reason never goes to the model")
+    if notifier is not None:
+        handler.notifier = notifier
+    return handler, db, llm
+
+
+@pytest.mark.parametrize("reason", WARNED + ADMIN_ONLY)
+def test_no_reason_calls_the_model(reason):
+    handler, db, llm = reason_handler(reason)
+    handler.handle("place-1", "report-1")
+    llm.complete_json.assert_not_called()
+    db.update_place_report_status.assert_called_once_with("report-1", "processed")
+
+
+@pytest.mark.parametrize("reason", WARNED)
+def test_three_reasons_set_the_public_warning_and_leave_the_place_as_it_is(reason):
+    handler, db, _ = reason_handler(reason)
+
+    result = handler.handle("place-1", "report-1")
+
+    assert result == {"place_id": "place-1", "status": "approved", "outcome": "warning", "reason": reason}
+    assert db.set_community_warning.call_args.args[0] == "place-1"
+    db.update_place_validation.assert_not_called()
+
+
+@pytest.mark.parametrize("reason", ADMIN_ONLY)
+def test_wrong_info_and_other_only_reach_the_admin(reason):
+    notifier = MagicMock()
+    handler, db, _ = reason_handler(reason, count=9, description="El teléfono ya no es ese.", notifier=notifier)
+
+    result = handler.handle("place-1", "report-1")
+
+    assert result == {"place_id": "place-1", "status": "approved", "outcome": "admin", "reason": reason}
+    db.set_community_warning.assert_not_called()
+    db.update_place_validation.assert_not_called()
+    db.fetch_recent_negative_report_count.assert_not_called()
+    subject, text = notifier.urgent.call_args.args
+    assert not subject.startswith("URGENTE") and "El teléfono ya no es ese." in text
+
+
+def test_not_100_never_takes_the_place_off_the_map():
+    handler, db, _ = reason_handler("not_100", count=7)
+
+    assert handler.handle("place-1", "report-1")["outcome"] == "warning"
+    db.update_place_validation.assert_not_called()
+    db.fetch_recent_negative_report_count.assert_not_called()
+
+
+def test_not_100_goes_to_the_admin_saying_only_the_admin_decides_the_100():
+    notifier = MagicMock()
+    handler, _, _ = reason_handler("not_100", notifier=notifier)
+
+    handler.handle("place-1", "report-1")
+
+    subject, text = notifier.urgent.call_args.args
+    assert "No es 100% sin gluten" in subject
+    assert "El 100% lo decidís vos" in text
+    assert "(sin nota)" in text
+
+
+@pytest.mark.parametrize("reason", ("no_gf_options", "closed_moved"))
+@pytest.mark.parametrize("count, outcome", [(1, "warning"), (2, "warning"), (3, "hidden"), (4, "hidden")])
+def test_closed_and_no_options_take_the_place_off_the_map_on_the_third_report(reason, count, outcome):
+    notifier = MagicMock()
+    handler, db, _ = reason_handler(reason, count=count, safety_level="celiac_friendly", notifier=notifier)
+    db.fetch_place_by_id.return_value = make_place(safety_level="celiac_friendly", validation_notes="Nota previa.")
+
+    result = handler.handle("place-1", "report-1")
+
+    assert result["outcome"] == outcome
+    db.fetch_recent_negative_report_count.assert_called_once_with(
+        "place-1", days=30, reasons=("no_gf_options", "closed_moved", None))
+    if outcome == "hidden":
+        kwargs = db.update_place_validation.call_args.kwargs
+        assert kwargs["status"] == "needs_review"
+        assert set(kwargs) == {"status", "notes"}  # level, confidence and category are left as they are
+        assert kwargs["notes"].startswith("RETIRADO DEL MAPA POR REPORTES") and kwargs["notes"].endswith("Nota previa.")
+        db.set_community_warning.assert_not_called()
+        assert notifier.urgent.call_args.args[0].startswith("URGENTE: retirado del mapa")
+    else:
+        db.update_place_validation.assert_not_called()
+
+
+def test_a_reason_report_count_failure_counts_it_once():
+    handler, db, _ = reason_handler("closed_moved")
+    db.fetch_recent_negative_report_count.side_effect = RuntimeError("db down")
+
+    assert handler.handle("place-1", "report-1")["outcome"] == "warning"
+
+
+def test_an_unknown_reason_only_reaches_the_admin():
+    handler, db, _ = reason_handler("bogus")
+
+    assert handler.handle("place-1", "report-1")["outcome"] == "admin"
+    db.set_community_warning.assert_not_called()
+    db.update_place_validation.assert_not_called()
+
+
+def test_a_reason_report_without_a_note_is_not_an_error():
+    handler, db, _ = reason_handler("closed_moved", description=None)
+
+    assert handler.handle("place-1", "report-1")["outcome"] == "warning"
+    db.update_place_report_status.assert_called_once_with("report-1", "processed")
+
+
+def test_a_reason_report_persist_failure_is_skipped():
+    handler, db, _ = reason_handler("not_100")
+    db.set_community_warning.side_effect = RuntimeError("db down")
+
+    assert handler.handle("place-1", "report-1") == {"skipped": "persist failed"}
+    db.update_place_report_status.assert_not_called()
+
+
+def test_a_reason_report_is_logged_without_its_note():
+    handler, db, _ = reason_handler("wrong_info", description="Mi teléfono es 099 123 456")
+    handler.log = MagicMock()
+
+    handler.handle("place-1", "report-1")
+
+    action, details = handler.log.call_args.args[:2]
+    assert action == "review_reason_routed"
+    assert details["reason"] == "wrong_info" and details["outcome"] == "admin"
+    assert "099" not in str(details)

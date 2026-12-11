@@ -307,10 +307,11 @@ async function rankingFixture({ votes, fail = false }) {
   const { window, document } = parseHTML(html);
   const store = new Map();
   const urls = [];
+  const localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
   const context = {
-    window: { CELIACMAP_CONFIG: { SUPABASE_URL: "https://fixture.invalid", SUPABASE_ANON_KEY: "fixture" } },
+    window: { CELIACMAP_CONFIG: { SUPABASE_URL: "https://fixture.invalid", SUPABASE_ANON_KEY: "fixture" }, localStorage },
     document, CustomEvent: window.CustomEvent, Date, setTimeout, clearTimeout,
-    localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    localStorage,
     fetch: async url => {
       urls.push(String(url));
       if (fail) return { ok: false, status: 500, json: async () => ({}) };
@@ -318,6 +319,10 @@ async function rankingFixture({ votes, fail = false }) {
       return { ok: true, json: async () => votes[country] || [] };
     },
   };
+  context.window.fetch = context.fetch;
+  // ranking.js sends a recommendation through js/place-actions.js (ADR-014), which needs map-core.
+  vm.runInNewContext(await Deno.readTextFile("js/map-core.js"), context);
+  vm.runInNewContext(await Deno.readTextFile("js/place-actions.js"), context);
   vm.runInNewContext(source, context);
   const settle = () => new Promise(resolve => setTimeout(resolve, 0));
   await settle();
