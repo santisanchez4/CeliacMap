@@ -200,6 +200,10 @@ rige desde el merge y la línea se saca (ver la enmienda de ADR-014).
 - Botón «Idioma» (`.lang-toggle`): después de tocarlo queda con el borde verde hasta que se toca en otra parte (el
   `:hover` pegado de un teléfono, el mismo del arreglo 3 de la ficha; la regla está desde el primer commit). Va dentro de
   `@media (hover: hover)`, con su test. Visto en la regresión del 2026-12-10.
+- Email de reporte al admin (`ReviewHandler._alert_admin_reason`): «Qué podés hacer» depende del motivo. Para
+  `not_100`, `no_gf_options` y `closed_moved` (ponen el aviso) sigue sugiriendo `--warnings` y `--clear-warning`; para
+  `wrong_info` y `other` (no ponen aviso) no sugiere `--clear-warning`. Con su test. Visto en la prueba de Bicoque del
+  2026-12-11.
 
 ## Fuera de esta versión
 
