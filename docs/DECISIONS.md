@@ -6599,9 +6599,17 @@ Todo sale en una versión, 1.0.2 (10002), desde la rama del ADR-014. Decisiones 
   - *Botón pintado después de un toque:* era `:hover`, que en un teléfono queda pegado. Los `:hover` de la ficha van dentro
     de `@media (hover: hover)`; el contorno de foco sigue con `:focus-visible`.
   - *Sin conexión → con conexión* (venía de la 1.0.0): el mapa quedaba sin mosaicos y el aviso «Sin conexión» no se iba
-    hasta reiniciar. `pmtiles` guarda para siempre la cabecera que falló; ahora, con el evento `online` y hasta tres
-    reintentos (`js/app-map-session.js`), se descarta y la fuente vuelve a pedir los mosaicos, se traen los lugares y el
-    aviso se va. Ese aviso ya no tapa la explicación de «Mi ubicación».
+    hasta reiniciar. `pmtiles` guarda para siempre la cabecera o el directorio que fallaron, y MapLibre no vuelve a pedir
+    un mosaico que dio error (lo marca «cargando» y espera un pedido que ya terminó). Ahora, tras un fallo, la app sigue
+    probando sola (2 s, 5 s, 15 s y después una vez por minuto, o enseguida con `online`; en el A03 la red tardó más de
+    20 s después del modo avión). Primero trae los lugares; para el mapa base pide 1 byte del archivo y, si responde,
+    descarta lo que guardó `pmtiles` y vuelve a pedir la cabecera (`setUrl`) o los mosaicos que fallaron, por su z/x/y
+    (`map.refreshTiles`) (`js/app-map-session.js`). El aviso se va y ya no tapa la explicación de «Mi ubicación».
+    Verificado en el A03 con una compilación debug y la consola remota del WebView.
+  - *Pin tapado por la ficha:* el mapa movía el lugar un cuarto de la altura suponiendo la ficha a media altura; una
+    ficha que entra entera es más alta. Ahora se mide la ficha ya abierta y el pin queda en el medio del mapa visible
+    sobre ella (`aboveSheet` en `js/app-pins.js`). Desde la Lista, además, el mapa volvía a encuadrar Uruguay encima del
+    movimiento hacia el lugar: un movimiento recién empezado (`movestart`) también termina ese encuadre.
   - *La vista del mapa al volver de una página legal:* se conserva (centro y zoom) en `sessionStorage`, que el sistema
     borra al cerrar la app. Nunca después de usar «Mi ubicación» en esa página: el mapa puede estar centrado en la persona
     (D4), así que en ese caso no se guarda y se borra la anterior.

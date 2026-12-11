@@ -4,7 +4,7 @@
 //   until something moves the map.
 // deno test --allow-read --no-lock --node-modules-dir=none tests/frontend_app_qa.test.js
 import assert from "node:assert/strict";
-import { DOUBLE_TAP_MS, DOUBLE_TAP_PX, tapGate } from "../js/app-pins.js";
+import { DOUBLE_TAP_MS, DOUBLE_TAP_PX, tapGate, aboveSheet } from "../js/app-pins.js";
 import { URUGUAY_BOUNDS, keepFramed } from "../js/app-map-style.js";
 
 const mapSource = await Deno.readTextFile("js/app-map.js");
@@ -89,6 +89,7 @@ function fakeMap(camera) {
     fire: (name) => (handlers[name] || []).forEach((fn) => fn()),
     fitBounds(bounds, options) {
       this.fits++;
+      (handlers.movestart || []).forEach((fn) => fn());
       assert.deepEqual(bounds, URUGUAY_BOUNDS);
       assert.deepEqual(options, { padding: 32 });
       camera.zoom = 5.5 + this.fits / 10;
@@ -112,6 +113,18 @@ Deno.test("while nothing moved the map, each resize frames Uruguay again (opened
   camera.zoom -= 1;
   map.fire("resize");
   assert.equal(map.fits, 2, "and it never frames again");
+});
+
+Deno.test("1.0.2: a move that has only just started (a place from Lista) ends the framing before the next resize", () => {
+  // A03: back from Lista the map resized while easeTo had not moved the camera yet, and it framed Uruguay over it.
+  const camera = { lng: -55.8, lat: -32.5, zoom: 4.2, bearing: 0 };
+  const map = fakeMap(camera);
+  keepFramed(map, URUGUAY_BOUNDS, { padding: 32 });
+  map.fire("resize");
+  assert.equal(map.fits, 1, "its own framing does not end it");
+  map.fire("movestart");
+  map.fire("resize");
+  assert.equal(map.fits, 1, "another move started: the view is that move's");
 });
 
 Deno.test("a rotation alone also ends the framing, and app-map.js calls it right after creating the map", () => {
@@ -146,4 +159,18 @@ Deno.test("the first Play version is 1.0.0 and versionCode = major×10000 + mino
   assert.ok(Number(code[1]) >= 10000, "never below the first Play version (1.0.0 = 10000)");
   const shown = (await Deno.readTextFile("app.html")).match(/<span id="app-version">([^<]+)<\/span>/);
   assert.equal(shown[1], name.slice(1).join("."), "Más shows the same version as the build");
+});
+
+Deno.test("1.0.2: the tapped place stays above the sheet as it really opens (a card that fits can be taller than half)", () => {
+  // A03, AR card at its own height: the sheet top at 300 px of a 1300 px map hid the pin, which sat at 380.
+  assert.equal(aboveSheet(380, 300, 1300), -500, "the pin goes to the middle of the map above the sheet");
+  assert.equal(aboveSheet(100, 300, 1300), null, "already well above it: the map does not move");
+  assert.equal(aboveSheet(270, 300, 1300), -500, "just above the sheet edge still moves it (48 px margin)");
+  assert.equal(aboveSheet(380, 300, 1300, true), -500, "from the list it always centres, with its zoom");
+  const taps = mapSource.slice(mapSource.indexOf("function wireTaps"));
+  for (const name of ["celiacmap:app-open-place", "celiacmap:app-open-stack"]) {
+    const at = taps.indexOf(`emit("${name}"`);
+    assert.ok(at > 0 && taps.indexOf("keepAboveSheet(map,", at) > at, `${name}: the sheet opens first, then the map moves`);
+  }
+  assert.doesNotMatch(mapSource, /\* 0\.25/, "no more «a quarter of the height» guess");
 });

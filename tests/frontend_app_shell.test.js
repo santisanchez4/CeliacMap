@@ -244,7 +244,9 @@ Deno.test("the app's modules read no location and store nothing; two reads only:
     }
   }
   assert.ok(!/fetch\(|community_opinions|place_votes/.test(sheetSource), "A11: the sheet reads nothing");
-  assert.equal((mapSource.match(/fetch\(/g) || []).length, 1, "one read");
+  assert.equal((mapSource.match(/fetch\(/g) || []).length, 2, "the places, and (1.0.2) one byte of the tiles file");
+  assert.match(mapSource, /fetch\(TILES_URL, \{ headers: \{ Range: "bytes=0-0" \}, cache: "no-store" \}\)/,
+    "after a failure, to know their server answers again; it sends nothing");
   assert.ok(mapSource.includes("core.PLACES_QUERY"), "the same public columns as the web map");
   assert.ok(mapSource.includes("cfg.SUPABASE_ANON_KEY") && !/service_role/i.test(mapSource));
 });

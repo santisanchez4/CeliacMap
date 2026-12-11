@@ -14,10 +14,10 @@ import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import * as basemaps from "@protomaps/basemaps";
 import { ATTRIBUTION, MAX_BOUNDS, TILES_URL, URUGUAY_BOUNDS, keepFramed, mapStyle } from "./app-map-style.js";
-import { onReconnect, readView, reloadTiles, saveView } from "./app-map-session.js";
+import { keepTrying, readView, reloadTiles, saveView } from "./app-map-session.js";
 import {
   LAYER_IDS, PINS, PIN_CSS_PX, SOURCE_ID, COLORS, STACK_BADGE, USER_LOCATION_BEFORE, USER_SOURCE_ID, pinLayers,
-  placeFeatures, placesSource, tapGate, tapTarget, touchBox, userLocationData, userLocationLayers
+  aboveSheet, placeFeatures, placesSource, tapGate, tapTarget, touchBox, userLocationData, userLocationLayers
 } from "./app-pins.js";
 
 const container = document.getElementById("app-map");
@@ -162,11 +162,20 @@ async function addPins(map, places) {
   for (const layer of pinLayers()) map.addLayer(layer);
 }
 
-// Keeps the tapped place above the sheet: a place in the lower half of the map moves up to a quarter of its height.
-function keepAboveSheet(map, place, point) {
-  const height = container.clientHeight;
-  if (point && point.y < height * 0.45) return;
-  map.easeTo({ center: [place.lng, place.lat], offset: [0, -height * 0.25] });
+// Keeps the place in view above the sheet, measured once the sheet has opened at its real height (1.0.2).
+function keepAboveSheet(map, place, zoom) {
+  requestAnimationFrame(() => {
+    // Back from Lista the map was hidden and may still have that size: measure it as it is now.
+    map.resize();
+    const sheet = document.getElementById("app-place");
+    const height = container.clientHeight;
+    const top = sheet && !sheet.hidden
+      ? sheet.getBoundingClientRect().top - container.getBoundingClientRect().top
+      : height;
+    const offset = aboveSheet(map.project([place.lng, place.lat]).y, top, height, zoom !== undefined);
+    if (offset === null) return;
+    map.easeTo({ center: [place.lng, place.lat], offset: [0, offset], ...(zoom !== undefined ? { zoom } : {}) });
+  });
 }
 
 function wireTaps(map, byId) {
@@ -191,8 +200,8 @@ function wireTaps(map, byId) {
       const places = target.ids.map((id) => byId.get(id)).filter(Boolean);
       if (places.length) {
         gate.tap(Date.now(), event.point, () => {
-          keepAboveSheet(map, places[0], event.point);
           emit("celiacmap:app-open-stack", places);
+          keepAboveSheet(map, places[0]);
         });
       }
       return;
@@ -200,8 +209,8 @@ function wireTaps(map, byId) {
     const place = byId.get(target.id);
     if (!place) return;
     gate.tap(Date.now(), event.point, () => {
-      keepAboveSheet(map, place, event.point);
       emit("celiacmap:app-open-place", place);
+      keepAboveSheet(map, place);
     });
   });
 
@@ -209,12 +218,8 @@ function wireTaps(map, byId) {
   document.addEventListener("celiacmap:app-show-place", (event) => {
     const place = byId.get(event.detail);
     if (!place) return;
-    map.easeTo({
-      center: [place.lng, place.lat],
-      zoom: Math.max(map.getZoom(), 15),
-      offset: [0, -container.clientHeight * 0.25]
-    });
     emit("celiacmap:app-open-place", place);
+    keepAboveSheet(map, place, Math.max(map.getZoom(), 15));
   });
 }
 
@@ -313,10 +318,35 @@ function start() {
   map.addControl(new maplibregl.NavigationControl({ showZoom: false, visualizePitch: false }), "top-left");
   map.on("rotate", () => container.classList.toggle("is-rotated", Math.abs(map.getBearing()) > 0.5));
   // Offline the tiles fail (and pmtiles keeps the failure); the places come from the copy, or not at all.
-  let tilesFailed = false;
+  const failed = { header: false, tiles: new Map() };
   let placesFresh = false;
+  let again = null;
+  // After a failure it keeps trying until the connection is back (1.0.2): the tiles once their server answers, and the
+  // places if they came from the copy.
+  const recover = async () => {
+    if (!placesFresh && store) {
+      const rows = await fetchFresh();
+      await drawWhenReady(rows);
+      await store.save(rows, Date.now());
+      emit("celiacmap:app-places-online");
+    }
+    if (failed.header || failed.tiles.size) {
+      const probe = await fetch(TILES_URL, { headers: { Range: "bytes=0-0" }, cache: "no-store" });
+      if (!probe.ok) throw new Error("tiles " + probe.status);
+      const now = { header: failed.header, tiles: [...failed.tiles.values()] };
+      failed.header = false;
+      failed.tiles.clear();
+      reloadTiles(map, protocol, "protomaps", "pmtiles://" + TILES_URL, now);
+    }
+  };
+  const retry = () => { if (again) again(); else again = keepTrying(window, recover); };
   map.on("error", (e) => {
-    if (e && e.sourceId === "protomaps") tilesFailed = true;
+    if (e && e.sourceId === "protomaps") {
+      const id = e.tile && e.tile.tileID && e.tile.tileID.canonical;
+      if (id) failed.tiles.set(id.z + "/" + id.x + "/" + id.y, { z: id.z, x: id.x, y: id.y });
+      else failed.header = true;
+      retry();
+    }
     console.warn("map error", e && e.error && e.error.message);
   });
 
@@ -331,20 +361,7 @@ function start() {
     placesError();
     return;
   }
-  store.boot(fetchFresh, drawWhenReady, Date.now()).catch(placesError);
-
-  // When the connection comes back: the tiles again, and the places if they came from the copy (1.0.2).
-  onReconnect(window, async () => {
-    if (tilesFailed || !placesFresh) {
-      reloadTiles(map, protocol, "protomaps", "pmtiles://" + TILES_URL);
-      tilesFailed = false;
-    }
-    if (placesFresh) return;
-    const rows = await fetchFresh();
-    await drawWhenReady(rows);
-    await store.save(rows, Date.now());
-    emit("celiacmap:app-places-online");
-  });
+  store.boot(fetchFresh, drawWhenReady, Date.now()).catch(placesError).finally(() => { if (!placesFresh) retry(); });
 }
 
 start();

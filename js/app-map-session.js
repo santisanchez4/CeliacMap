@@ -1,37 +1,64 @@
 /* =====================================================================
    CeliacMap — app-map-session.js (app.html, 1.0.2)
    Two things the map keeps within one session, used by app-map.js:
-   - when the connection comes back, it tries again (places and tiles)
-     without restarting the app;
+   - after a failure (no signal) it keeps trying, places and tiles, until
+     the connection is back, without restarting the app;
    - its view (centre and zoom) across a legal page, in the session's
      storage, which the system clears when the app closes. Never after
      «Mi ubicación»: the map may be centred on the person (ADR-013 D4).
    ===================================================================== */
 
-export const RETRY_MS = [1000, 4000, 10000];
+export const RETRY_MS = [2000, 5000, 15000, 60000];
 export const VIEW_KEY = "celiacmap:app-map-view";
 
-// Calls attempt() a moment after «online», and again after each failure, up to RETRY_MS.length times.
-export function onReconnect(win, attempt, delays = RETRY_MS) {
+// Tries attempt() after a moment, then after each failure with longer waits, ending at one try a minute, until it
+// works (A03: after airplane mode the network took longer than three tries). «online», where it fires, tries at once.
+// Returns a function that starts it again after a later failure.
+export function keepTrying(win, attempt, delays = RETRY_MS) {
+  let timer = null;
   let busy = false;
-  win.addEventListener("online", () => {
-    if (busy) return;
+  let armed = false;
+  let failures = 0;
+  const schedule = () => { timer = win.setTimeout(run, delays[Math.min(failures, delays.length - 1)]); };
+  function run() {
+    timer = null;
     busy = true;
-    let i = 0;
-    const tryOnce = () => Promise.resolve().then(attempt).then(() => { busy = false; }, () => {
-      i += 1;
-      if (i < delays.length) win.setTimeout(tryOnce, delays[i]);
-      else busy = false;
+    Promise.resolve().then(attempt).then(() => {
+      busy = false;
+      armed = false;
+      failures = 0;
+    }, () => {
+      busy = false;
+      failures += 1;
+      schedule();
     });
-    win.setTimeout(tryOnce, delays[0]);
+  }
+  win.addEventListener("online", () => {
+    if (!armed || busy) return;
+    if (timer !== null) win.clearTimeout(timer);
+    run();
   });
+  const arm = () => {
+    if (armed) return;
+    armed = true;
+    failures = 0;
+    schedule();
+  };
+  arm();
+  return arm;
 }
 
-// pmtiles keeps a failed archive header for ever: drop the archive objects and ask the source for its tiles again.
-export function reloadTiles(map, protocol, sourceId, url) {
+// pmtiles keeps a failed header or directory for ever: drop its archive objects. Then, if the header failed, the source
+// asks for it again; if only some tiles failed, those are asked for again by name (MapLibre's own reload never resends
+// an errored tile, seen on the A03).
+export function reloadTiles(map, protocol, sourceId, url, failed) {
   if (protocol && protocol.tiles) protocol.tiles.clear();
-  const source = map.getSource(sourceId);
-  if (source && typeof source.setUrl === "function") source.setUrl(url);
+  if (failed.header) {
+    const source = map.getSource(sourceId);
+    if (source && typeof source.setUrl === "function") source.setUrl(url);
+  } else if (failed.tiles.length) {
+    map.refreshTiles(sourceId, failed.tiles);
+  }
 }
 
 const round = (n, d) => Math.round(n * 10 ** d) / 10 ** d;
