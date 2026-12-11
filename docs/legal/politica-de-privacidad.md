@@ -1,10 +1,10 @@
 # Política de privacidad de CeliacMap
 
-**Versión 1.2.2 · Última actualización: 10 de diciembre de 2026**
+**Versión 1.2.2 · Última actualización: 11 de diciembre de 2026**
 
 ## Qué cambió en la versión 1.2.2
 
-Desde el 10 de diciembre de 2026:
+Desde el 11 de diciembre de 2026:
 
 - Podés reportar un problema desde la ficha de un lugar, en la web y en la app, eligiendo un motivo (por ejemplo, “Cerró o se mudó”) y, si querés, con una nota. El reporte no se publica.
 - El botón “Votar” de la web pasa a llamarse “Lo recomiendo” y ahora también está en la app. Cada lugar muestra cuántas personas lo recomiendan.

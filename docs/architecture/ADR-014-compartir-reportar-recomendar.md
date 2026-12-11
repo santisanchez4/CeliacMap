@@ -226,7 +226,7 @@ Decisión del responsable del 2026-12-10. El detalle está en `docs/DECISIONS.md
 
 - **Sin esperar siete días.** El responsable considera que el cambio no es «importante» en el sentido de la §11: no suma
   datos personales, solo un motivo y un identificador al azar. La §11 no fija un plazo y la línea de aviso estuvo publicada
-  desde el 2026-12-10. La política y los términos 1.2.2 rigen desde el merge de la 1.0.2 (10 de diciembre de 2026).
+  desde el 2026-12-10. La política y los términos 1.2.2 rigen desde el merge de la 1.0.2 (11 de diciembre de 2026).
 - **Desde que sale la versión:** «Reportar un problema» y «Lo recomiendo» en la web y en la app, y la web pasa de «Votar» a
   «Lo recomiendo». Sin control de fecha y sin línea de aviso. La 1.2.1 queda en el historial de git.
 - **Ficha.** Suma «Llamar» y, para un celular uruguayo, «WhatsApp» (`https://wa.me/598…`), con el mismo criterio que el

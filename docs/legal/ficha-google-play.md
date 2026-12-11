@@ -48,7 +48,7 @@ Contacto: hola@celiacmap.org
 
 **1.0.2 (ADR-014):** las cuatro viñetas nuevas (llamar y WhatsApp, compartir, recomendar, reportar) y las filas de
 Seguridad de los datos marcadas «1.0.2» se cargan en Play Console con esta versión, antes de enviarla a revisión. La
-política y los términos 1.2.2 rigen desde el merge (2026-12-10).
+política y los términos 1.2.2 rigen desde el merge (2026-12-11).
 
 ## Formulario «Seguridad de los datos» (borrador de respuestas)
 

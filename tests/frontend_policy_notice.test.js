@@ -27,7 +27,7 @@ Deno.test("no date control and no archived 1.2.1 pages: the new card actions sho
 Deno.test("the summary of 1.2.2 starts on the day it applies, not on a later date", async () => {
   const { document } = parseHTML(await read("privacidad.html"));
   const summary = squash(document.getElementById("cambios-1-2-2").nextElementSibling.textContent);
-  assert.equal(summary, "Desde el 10 de diciembre de 2026:");
+  assert.equal(summary, "Desde el 11 de diciembre de 2026:");
   for (const f of ["privacidad.html", "terminos.html", "docs/legal/politica-de-privacidad.md", "docs/legal/terminos-de-uso.md"]) {
     assert.doesNotMatch(await read(f), /17 de diciembre|Rige desde|Hasta el 16/, f);
   }
@@ -36,7 +36,7 @@ Deno.test("the summary of 1.2.2 starts on the day it applies, not on a later dat
 Deno.test("privacidad.html publishes 1.2.2 and keeps the summary of its changes at #cambios-1-2-2", async () => {
   const { document } = parseHTML(await read("privacidad.html"));
   assert.equal(squash(document.querySelector(".legal-version").textContent),
-    "Versión 1.2.2 · Última actualización: 10 de diciembre de 2026");
+    "Versión 1.2.2 · Última actualización: 11 de diciembre de 2026");
   const heading = document.getElementById("cambios-1-2-2");
   assert.equal(squash(heading.textContent), "Qué cambió en la versión 1.2.2");
   const text = squash(document.querySelector("main article.legal").textContent);
@@ -47,6 +47,6 @@ Deno.test("privacidad.html publishes 1.2.2 and keeps the summary of its changes 
 Deno.test("the terms publish 1.2.2 and name «Lo recomiendo», not votes", async () => {
   const { document } = parseHTML(await read("terminos.html"));
   assert.equal(squash(document.querySelector(".legal-version").textContent),
-    "Versión 1.2.2 · Última actualización: 10 de diciembre de 2026");
+    "Versión 1.2.2 · Última actualización: 11 de diciembre de 2026");
   assert.doesNotMatch(squash(document.querySelector("main article.legal").textContent), /\bvot(o|os|ar|arlos)\b/i);
 });

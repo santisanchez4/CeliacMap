@@ -6569,8 +6569,8 @@ Todo sale en una versión, 1.0.2 (10002), desde la rama del ADR-014. Decisiones 
   sentido de la §11: no suma datos personales, solo un motivo y un identificador al azar. La §11 pide avisar en el sitio
   antes de aplicar un cambio importante, sin un plazo mínimo; la línea de aviso estuvo publicada desde el 2026-12-10 a las
   00:44. Los siete días eran una convención del plan, no de la política. Por eso:
-  - la política y los términos dicen «Versión 1.2.2 · Última actualización: 10 de diciembre de 2026» (la fecha del merge),
-    y el resumen «Qué cambió en la versión 1.2.2» empieza «Desde el 10 de diciembre de 2026»;
+  - la política y los términos dicen «Versión 1.2.2 · Última actualización: 11 de diciembre de 2026» (la fecha del merge),
+    y el resumen «Qué cambió en la versión 1.2.2» empieza «Desde el 11 de diciembre de 2026»;
   - se sacan la línea de aviso (sitio, páginas legales y «Más» de la app) y el control de fecha que se había preparado
     (`js/terms-date.js`, con las páginas `privacidad-1.2.1.html` / `terminos-1.2.1.html`). La 1.2.1 queda en el historial
     de git; `tests/frontend_policy_notice.test.js` controla que no vuelvan.
@@ -6616,6 +6616,11 @@ Todo sale en una versión, 1.0.2 (10002), desde la rama del ADR-014. Decisiones 
     (D4), así que en ese caso no se guarda y se borra la anterior.
   - Para la 1.0.3 (en el plan): las páginas legales en inglés (con revisión del texto por el responsable) y detalles del
     mapa base de OSM (nombres tapados por los botones o la atribución, «Río de la Plata» en EN).
+  - Regresión en el A03 antes del PR (2026-12-10, APK final firmado con la clave de subida, ES y EN): los arreglos de la
+    1.0.1 y de la 1.0.2, todos OK. Observaciones previas, no regresiones: un cuadro negro de menos de medio segundo entre la
+    pantalla de inicio y el shell (igual en la 1.0.1), y el borde verde del botón de idioma después de tocarlo (el mismo
+    `:hover` pegado, en `.lang-toggle` desde el primer commit). La brújula no se pudo mostrar por adb (hay que girar el
+    mapa con dos dedos); su texto en EN sale del mismo objeto de idioma que «Map», que sí se verificó.
 
 Tests: `frontend_policy_notice` (sin aviso, sin control de fecha, sin la 1.2.1), `frontend_place_actions`,
 `frontend_place_contact` (nuevo), `frontend_i18n_en` (nuevo), `frontend_app_reconnect` (nuevo), `frontend_app_sheet`,
