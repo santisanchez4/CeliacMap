@@ -2,7 +2,7 @@
 
 El Updater conserva solo los campos (`website`, `phone`, `opening_hours`) registrados por UUID en `config/manual_contact_fields.json`. Una `APROBACIÓN MANUAL` protege la decisión de seguridad, no el contacto: desde el 2026-10-06 ya no congela ningún campo ([decisión](../DECISIONS.md#contact-data-frozen-only-by-the-registry-2026-10-06)). Un valor vacío registrado tampoco se rellena automáticamente.
 
-El registro contiene correcciones verificadas de Rikuras Malvín, Café Ramona Centro, Casa & Dispensa, La Commedia, Piu Cordón, ChocAra y NutriCiencia. Cada entrada enlaza el SQL de origen. No almacena valores alternativos: evita sobrescribir el valor actual, sin restaurarlo ni copiar datos de otra sucursal. Los lugares `source=manual` ya quedan fuera del Updater.
+El registro contiene correcciones verificadas de Rikuras Malvín, Café Ramona Centro, Casa & Dispensa, La Commedia, Piu Cordón, ChocAra, NutriCiencia y Rotiseria SIN Gluten (Gualeguaychú). Cada entrada enlaza el SQL de origen. No almacena valores alternativos: evita sobrescribir el valor actual, sin restaurarlo ni copiar datos de otra sucursal. Los lugares `source=manual` ya quedan fuera del Updater.
 
 Para una nueva corrección de estos campos: agregar el UUID/campos/fuente al registro, una regresión y un PR; hacer merge antes de aplicar el cambio de datos aprobado. Para permitir de nuevo la actualización Google, quitar el campo del registro. No inferir campos corregidos de prosa arbitraria ni cambiar las reglas del Validator sobre seguridad.
 

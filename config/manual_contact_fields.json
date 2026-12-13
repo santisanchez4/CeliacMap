@@ -26,5 +26,9 @@
   "7f145df1-b613-470b-8748-b5ee19d383ad": {
     "fields": ["website", "opening_hours"],
     "source": "db/fixes/2026-10-01-chocara-nutriciencia-data.sql"
+  },
+  "95028e87-1725-417d-bd45-4ede4131f182": {
+    "fields": ["phone"],
+    "source": "db/fixes/2026-12-12-rotiseria-sin-gluten-100.sql"
   }
 }
