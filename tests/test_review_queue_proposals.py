@@ -60,7 +60,7 @@ class DB:
     def fetch_place_by_id(self, pid):
         return self.places.get(pid)
 
-    def update_place(self, pid, patch):
+    def update_place(self, pid, patch, **kw):
         self.updates.append((pid, patch))
 
     def add_place_evidence(self, pid, source, text=None, url=None):

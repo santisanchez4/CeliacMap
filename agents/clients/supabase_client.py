@@ -22,6 +22,9 @@ logger = logging.getLogger("celiacmap.agent")
 # PostgREST's "table not found" (schema cache) and Postgres's undefined_table.
 MISSING_TABLE_CODES = {"PGRST205", "42P01"}
 
+# Header the database trigger places_protect_100 reads: it names the one place whose 100% this request may lower.
+LOWER_100_HEADER = "x-celiacmap-lower-100"
+
 
 def missing_table(error: Exception) -> bool:
     return getattr(error, "code", None) in MISSING_TABLE_CODES
@@ -244,14 +247,19 @@ class SupabaseClient:
         )
         return res.data or []
 
-    def update_place(self, place_id: str, patch: dict[str, Any]) -> None:
+    def update_place(self, place_id: str, patch: dict[str, Any], *, lower_100: bool = False) -> None:
         """Apply an arbitrary field patch to a place (used by the Updater).
 
         The updated_at trigger keeps that column fresh; a no-op patch is skipped.
+        ``lower_100`` is the admin's explicit decision to take this place away from gluten_free_100
+        (scripts/review_queue.py only): without it the database rejects the change.
         """
         if not patch:
             return
-        self._db.table("places").update(patch).eq("id", place_id).execute()
+        query = self._db.table("places").update(patch).eq("id", place_id)
+        if lower_100:
+            query.request.headers[LOWER_100_HEADER] = place_id
+        query.execute()
 
     def update_place_validation(
         self,
