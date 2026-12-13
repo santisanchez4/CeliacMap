@@ -771,10 +771,10 @@ def test_the_validator_never_leaves_a_100(source, reviews, evidence):
     assert out["status"] == "approved"  # the level is lowered; the verdict and the gates are untouched
 
 
-def test_a_place_already_stored_as_100_does_not_keep_it_through_a_malformed_level():
-    """The fallback to the row's own level cannot smuggle a 100 back in."""
+def test_a_malformed_level_never_publishes_a_place_already_stored_as_100():
+    """The row keeps its level (only a person takes a 100% away) but goes to the admin, never to the map."""
     out = _norm({"safety_level": "no-such-level"}, place={"source": "google_places", "safety_level": "gluten_free_100"})
-    assert out["safety_level"] == "celiac_friendly"
+    assert out["safety_level"] == "gluten_free_100" and out["status"] == "needs_review"
     assert PENDING_ADMIN_FLAG in out["flags"]
 
 

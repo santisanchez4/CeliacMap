@@ -448,6 +448,10 @@ class ValidatorAgent(BaseAgent):
         safety, cap_flags = self._apply_kitchen_caps(safety, place, claims)
         safety, signal_flags = self._apply_exclusive_signal_cap(safety, reviews, evidence)
         cap_flags += [f for f in signal_flags if f not in cap_flags]
+        at_100 = place.get("safety_level") == "gluten_free_100"
+        if at_100:
+            # Only a person assigns the 100%, so only a person takes it away (2026-12-12), with or without a manual note.
+            safety = "gluten_free_100"
 
         # Accept both the new field name and the legacy ones, defensively.
         confidence = self._clamp_confidence(
@@ -460,9 +464,16 @@ class ValidatorAgent(BaseAgent):
         flags = [f for f in self._coerce_flags(verdict.get("flags")) if not _OWNER_HEALTH_RE.search(f)]
         flags += [f for f in cap_flags if f not in flags]
 
+        status = self._decide_status(verdict_label, confidence)
+        if at_100 and status == "approved" and place.get("status") != "approved":
+            # The other half of the rule: the Validator never publishes a 100% by itself. The admin decides.
+            status = "needs_review"
+            if PENDING_ADMIN_FLAG not in flags:
+                flags.append(PENDING_ADMIN_FLAG)
+
         return {
             "verdict": verdict_label,
-            "status": self._decide_status(verdict_label, confidence),
+            "status": status,
             "category": category,
             "safety_level": safety,
             "confidence": confidence,

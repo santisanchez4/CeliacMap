@@ -241,7 +241,9 @@ def approve(db, place_id: str, level: str, note: str, apply: bool, out, evidence
         "flags": _without_queue_flags(place),
         "validation_notes": f"{header}\n\n{old_notes}" if old_notes else header,
     }
-    out(f"{place.get('name')}: {place.get('status')} → approved{map_change(place.get('status'), 'approved')} · {LEVEL_LABELS.get(safety)}")
+    lowers_100 = current == "gluten_free_100" and safety != current
+    out(f"{place.get('name')}: {place.get('status')} → approved{map_change(place.get('status'), 'approved')} · {LEVEL_LABELS.get(safety)}"
+        f"{' (BAJA de 100%)' if lowers_100 else ''}")
     out(f"  nota: {header}")
     _print_evidence(evidence, out)
     if not apply:
@@ -249,7 +251,7 @@ def approve(db, place_id: str, level: str, note: str, apply: bool, out, evidence
         return 0
     if evidence and not _save_evidence(db, place_id, evidence, out):
         return 1
-    db.update_place(place_id, patch)
+    db.update_place(place_id, patch, **({"lower_100": True} if lowers_100 else {}))
     out("Listo.")
     return 0
 

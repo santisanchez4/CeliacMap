@@ -49,6 +49,9 @@ python -m scripts.staging_db --project-ref egqclfomloqmddvlpepx --file db/migrat
 python -m scripts.seed_staging --project-ref egqclfomloqmddvlpepx [--apply]
 ```
 
+If production lowered a place from 100% that staging still has at 100%, `seed_staging` fails on the `places_protect_100` trigger:
+lower it in staging first with a SQL file that names the id (`set local celiacmap.lower_100 = '<id>';`).
+
 `--sql` still runs a function called from the SELECT: only call read functions.
 
 ## Bootstrap order (done once)

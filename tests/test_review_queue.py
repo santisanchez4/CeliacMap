@@ -17,12 +17,14 @@ class FakeDB:
         }
         self.suggestion = suggestion
         self.updates, self.warnings, self.inserted, self.statuses, self.queries = [], [], [], [], []
+        self.write_options = []
 
     def fetch_place_by_id(self, pid):
         return self.place if pid == PID else None
 
-    def update_place(self, pid, patch):
+    def update_place(self, pid, patch, **kw):
         self.updates.append((pid, patch))
+        self.write_options.append(kw)
 
     def set_community_warning(self, pid, at):
         self.warnings.append((pid, at))
@@ -182,3 +184,25 @@ def test_a_card_report_shows_its_reason_and_a_missing_note_is_not_none():
     assert "No es 100% sin gluten (también usan gluten): (sin nota)" in text
     assert "Otro: Cambiaron de dueño." in text
     assert not [line for line in text.splitlines() if "reporte:" in line and "None" in line]
+
+
+# --- lowering a 100% is always explicit (2026-12-12) --------------------------------------------------
+
+
+def at_100(**extra):
+    return {"id": PID, "name": "San Felipa", "status": "approved", "safety_level": "gluten_free_100", "flags": [],
+            "validation_notes": "APROBACIÓN MANUAL: 100%", "validation_confidence": 0.8, **extra}
+
+
+def test_the_admin_lowers_a_100_on_purpose_and_the_output_says_so():
+    db = FakeDB(at_100())
+    code, text = go(db, "--approve", PID, "--level", "options", "--note", "ahora cocina con gluten", "--apply")
+    assert code == 0 and "BAJA de 100%" in text
+    assert db.updates[0][1]["safety_level"] == "options_available" and db.write_options == [{"lower_100": True}]
+
+
+def test_any_other_approval_does_not_ask_to_lower_a_100():
+    for place, level in ((at_100(), "100"), (None, "options"), (None, "100")):
+        db = FakeDB(place)
+        _, text = go(db, "--approve", PID, "--level", level, "--note", "lo conozco", "--apply")
+        assert db.write_options == [{}] and "BAJA de 100%" not in text
