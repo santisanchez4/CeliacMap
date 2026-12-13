@@ -31,6 +31,10 @@ def test_contact_fields_are_frozen_only_by_the_registry_with_or_without_an_appro
     assert protected_contact_fields({"id": rikuras, "validation_notes": "APROBACIÓN MANUAL: lo conozco."}) == frozenset({"website"})
 
 
+def test_the_phone_from_the_rotiseria_official_page_is_frozen():
+    assert protected_contact_fields({"id": "95028e87-1725-417d-bd45-4ede4131f182"}) == frozenset({"phone"})
+
+
 def test_contact_correction_registry_has_valid_fields_and_auditable_sources():
     root = Path(__file__).resolve().parent.parent
     registry = json.loads((root / "config/manual_contact_fields.json").read_text(encoding="utf-8"))
