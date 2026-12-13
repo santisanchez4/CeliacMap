@@ -6626,6 +6626,40 @@ Tests: `frontend_policy_notice` (sin aviso, sin control de fecha, sin la 1.2.1),
 `frontend_place_contact` (nuevo), `frontend_i18n_en` (nuevo), `frontend_app_reconnect` (nuevo), `frontend_app_sheet`,
 `frontend_legal`; cada uno empezó en rojo.
 
+### Nada automático baja un 100%: regla en el Validator y trigger en la base (2026-12-12)
+
+**Qué pasó.** San Felipa (Gualeguaychú), confirmada por el administrador como 100%, se veía como «Tiene opciones sin gluten».
+No la bajó un agente: la bajó una tanda de SQL del 2026-11-06 sobre 199 lugares de Argentina. La confirmación del 24/9 estaba
+solo en un plan y no en su fila, así que la tanda la trató como un 100% puesto por el modelo. Ese SQL no quedó en `db/fixes`.
+
+**Decisión.** Desde el 2026-11-20 solo una persona asigna `gluten_free_100`; ahora también solo una persona lo quita, tenga o
+no la fila una nota manual. Dos capas:
+
+1. **Código.** `ValidatorAgent._normalize` conserva el nivel de una fila que ya está en 100%, diga lo que diga el modelo o los
+   topes A, B y C. Todos los que re-evalúan (Validator, respuesta de outreach, `revalidate_low_confidence`, `import_imm_source`)
+   pasan por ahí. La otra mitad: si esa fila no estaba publicada, un «approved» queda en `needs_review` con la marca «100%
+   pendiente de confirmación del administrador». El Validator nunca publica un 100% por su cuenta: en producción hay 33 filas
+   fuera del mapa que conservan un 100% viejo puesto por el modelo. El estado sí puede bajar (descartar, retirar por reportes).
+2. **Base.** El trigger `places_protect_100` rechaza cualquier `UPDATE` que saque a un lugar del 100% si la misma transacción no
+   lo nombra por id. En un script: `set local celiacmap.lower_100 = '<id>,<id>';` después del `begin`, con los ids escritos a
+   mano (no con una consulta que los junte: eso vuelve a ser una tanda a ciegas). Por REST: el encabezado
+   `x-celiacmap-lower-100`, que solo manda `scripts/review_queue.py`. No existe un valor «todos». La regla en código no habría
+   frenado la tanda del 6/11; el trigger sí.
+
+**Lo que cambia para el administrador.** `review_queue --approve ID --level options` sigue bajando un 100%, y ahora lo dice
+(«BAJA de 100%»). `--accept-proposals` igual: los ids los escribe una persona, y rechaza filas con decisión manual.
+`cap_unsupported_100` perdió el modo que bajaba el nivel: solo agrega la marca (`--flag-only` se acepta y no cambia nada).
+**Toda confirmación de un 100% se anota en la fila, aunque la etiqueta ya esté bien** (`APROBACIÓN MANUAL` + fila `admin`).
+
+**Límites.** El trigger no frena un `DELETE` ni un cambio de `status`. En staging, `seed_staging` falla si producción bajó un
+100% que staging todavía tiene: se baja ahí primero con el `set local`.
+
+**Verificación.** `tests/test_protect_admin_100.py`. El trigger se probó en un Postgres 16 en memoria (17 casos: con y sin
+autorización, por SQL y por encabezado, lote con un solo id, voto anónimo, doble aplicación y revert).
+
+**Cómo se aplica.** `db/migrations/2026-12-12-protect-admin-100.sql`: staging, después producción, cada una con el «dale». El
+código funciona con o sin el trigger, así que el orden respecto del merge no importa.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
@@ -7280,7 +7314,7 @@ every link, and its one-line-per-phase list of the finished phases. CLAUDE.md ke
 - **Partner program «CeliacMap Aliado» (2026-10-14)** — paid monthly sponsorship via Mercado Pago, built in staging first; map stays neutral (Option A), review before charging, visible only if paid + admin-approved; phase 0 = docs only, legal v1.2 drafts in separate files. [phase 0](#partner-program-celiacmap-aliado--phase-0-documents-2026-10-14) · [phase 1 staging](#partner-program--phase-1-staging-project-and-its-database-2026-10-15) · [frontend](#partner-program--phase-1-frontend-behind-the-switch-2026-10-17) · [ADR-011](architecture/ADR-011-partner-program-payments.md) · [plan](plans/PLAN-partner-program.md)
 - **Own data and store app — tasks A2–A5 (2026-12-03)** — [A2 map-core](#a2-lo-común-del-mapa-sale-a-jsmap-corejs-2026-12-03) · [A3 app.html](#a3-apphtml-el-esqueleto-de-la-app-2026-12-03) · [A4 pines](#a4-pines-grupos-y-leyenda-en-el-mapa-de-la-app-2026-12-03) · [A5 ficha](#a5-ficha-en-hoja-inferior-n-lugares-en-este-punto-y-pestaña-lista-2026-12-03)
 - **Own data (ADR-012) and store app (ADR-013) (2026-11-29 → 12-09)** — ADR-012: Google only for discovery, only `external_id` kept; ADR-013: Capacitor + `app.html` + MapLibre/PMTiles on R2, 2D, pins by shape, blue dot only with the map visible (D1–D8); since 2026-12-04 UY + AR; D9 (12-07): publish with Uruguay migrated, AR contact hidden in the app. [propuesta](#datos-propios-y-app-en-tiendas-propuestos-2026-11-29) · [plan ADR-012](#plan-de-datos-propios-adr-012-aprobado-2026-11-29) · [fase 1 + licencias](#fase-1-medida-y-licencias-de-geocodificación-2026-11-29) · [§3.2.3: T5 en pausa](#google-en-un-directorio-323-diii-t5-en-pausa-y-evaluación-de-alternativas-2026-11-29) · [Google en pausa](#pausa-temporal-de-los-pasos-que-usan-google-2026-11-29) · [prueba MapLibre](#prueba-de-maplibre--pmtiles-sin-teléfono-físico-2026-11-29) · [plan app](plans/PLAN-app-tiendas.md) · [ADR-013 aceptado](#adr-013-aceptado-app-con-maplibre--pmtiles-decisiones-d1d8-2026-12-03) · [UY + AR](#la-app-muestra-uruguay-y-argentina-mosaicos-uy--ar-z15-y-publicación-abierta-d9-2026-12-04) · [D9](#d9-la-app-se-publica-con-uruguay-migrado-y-sin-el-contacto-de-argentina-2026-12-07) · [A6 ubicación](#a6-la-ubicación-en-la-app-punto-azul-con-el-mapa-visible-distancias-y-lista-ordenada-2026-12-07) · [A7 copia](#a7-copia-de-los-lugares-de-uruguay-en-la-app-indexeddb-30-días-y-argentina-solo-en-línea-2026-12-07) · [A8 Sugerir y Más](#a8-pestañas-sugerir-y-más-en-la-app-y-atribución-fija-del-mapa-2026-12-07) · [A9 textos legales](#a9-política-y-términos-v12-para-la-app-ficha-de-google-play-y-sin-copias-de-seguridad-2026-12-07) · [A10 QA](#a10-qa-de-la-app-en-el-galaxy-a03-tres-errores-arreglados-2026-12-08) · [A11 Play](#a11-todo-listo-para-la-prueba-cerrada-de-google-play-y-producción-después-de-adr-012-uruguay-2026-12-08) · [1.0.1 sin landing ni chat](#app-101-nada-dentro-de-la-app-lleva-fuera-del-shell-sin-landing-ni-chat-y-privacidad--términos-vuelven-a-más-2026-12-09)
-- **Validator, evidence and overrides (2026-11-18 → 12-08)** — «sin gluten» = «sin TACC», the 100% only by a person, unsupported 100% labels lowered, Ramona. [sin gluten = sin TACC](#validator-sin-gluten-y-sin-tacc-pesan-igual--rubric-a3-una-sola-palabra-para-el-modelo-y-veredicto-estructurado-2026-11-18) · [100% solo por una persona](#el-100-lo-asigna-solo-una-persona-y-el-chequeo-de-exclusividad-ignora-frases-negadas-2026-11-20) · [100% sin respaldo baja, metodología v2](#el-100-sin-respaldo-propio-baja-acelu-sale-del-mapa-y-metodología-v2-2026-11-20) · [Ramona 100%](#ramona-montevideo-los-cuatro-locales-vuelven-a-espacio-100-sin-gluten-y-carrasco-entra-al-mapa-2026-12-08) · [nombre corregido + T8a](#ramona-carrasco-el-nombre-del-linktree-oficial-nombre-corregido-como-corrección-de-datos-y-el-updater-bloquea-reactivar-google-2026-12-08)
+- **Validator, evidence and overrides (2026-11-18 → 12-12)** — «sin gluten» = «sin TACC», the 100% only by a person, unsupported 100% labels lowered, Ramona. [sin gluten = sin TACC](#validator-sin-gluten-y-sin-tacc-pesan-igual--rubric-a3-una-sola-palabra-para-el-modelo-y-veredicto-estructurado-2026-11-18) · [100% solo por una persona](#el-100-lo-asigna-solo-una-persona-y-el-chequeo-de-exclusividad-ignora-frases-negadas-2026-11-20) · [100% sin respaldo baja, metodología v2](#el-100-sin-respaldo-propio-baja-acelu-sale-del-mapa-y-metodología-v2-2026-11-20) · [Ramona 100%](#ramona-montevideo-los-cuatro-locales-vuelven-a-espacio-100-sin-gluten-y-carrasco-entra-al-mapa-2026-12-08) · [nombre corregido + T8a](#ramona-carrasco-el-nombre-del-linktree-oficial-nombre-corregido-como-corrección-de-datos-y-el-updater-bloquea-reactivar-google-2026-12-08) · [nada automático baja un 100%](#nada-automático-baja-un-100-regla-en-el-validator-y-trigger-en-la-base-2026-12-12)
 
 ### Finished phases (✅)
 
