@@ -205,6 +205,13 @@ rige desde el merge y la línea se saca (ver la enmienda de ADR-014).
   `wrong_info` y `other` (no ponen aviso) no sugiere `--clear-warning`. Con su test. Visto en la prueba de Bicoque del
   2026-12-11.
 
+- Botón «WhatsApp» para celulares de Argentina (anotado el 2026-12-12, sin implementar; web y 1.0.3): `whatsappUrl`
+  (`js/map-core.js`) solo lo arma para celulares de Uruguay. Con `+54 9` + área + número (10 dígitos), el enlace es
+  `wa.me/549…`. Caso: Rotiseria SIN Gluten (Gualeguaychú), `+54 9 3446 53-4113`, que hoy muestra solo «Llamar». Dos cosas a
+  decidir: los celulares guardados como `011 15-…` (hay que sacar el 15 y el 0, y no confundirlos con un fijo) y que en la app
+  el contacto de Argentina sigue oculto (D9), así que primero se vería en la web. Con su test en
+  `tests/frontend_place_contact.test.js`.
+
 ## Fuera de esta versión
 
 - Estrellas, comentarios y cuentas.

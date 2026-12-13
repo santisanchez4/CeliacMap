@@ -278,6 +278,8 @@ Si un grupo no tiene fila, no está confirmado.
 > (2026-12-08), con el nombre de su linktree oficial y la dirección de la visita del administrador + un punto de OSM.
 > T8a: el Updater nunca reescribe `name` ni `address`, igual que `city` / `country` / `region` desde el 2026-11-20; una
 > diferencia va a `agent_log` y al digest. Si T8 llega antes, la absorbe.
+> Casos nuevos (2026-12-12), también expuestos: el nombre de Rotiseria SIN Gluten (Gualeguaychú; el contacto ya está protegido, el
+> nombre no) y las direcciones corregidas de Crisálida, La Casita by Cari y Dulces Tentaciones.
 
 ## 6. Geocodificación, licencias y atribución
 

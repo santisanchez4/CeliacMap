@@ -1,4 +1,5 @@
--- ENSAYO (termina en ROLLBACK). La versión que se aplica cambia solo la última línea por COMMIT.
+-- APLICADO en producción el 2026-12-12 (ensayo con ROLLBACK primero, después esta versión con COMMIT y verificación de solo lectura):
+-- 100% de 70 a 71, aprobados sigue en 391. Registro de auditoría: no se vuelve a correr (su guarda de entrada fallaría).
 -- 2026-12-12 · Rotisería El Maestro (Rocamora 257, Gualeguaychú): pasa a «Espacio 100% sin gluten» con la descripción de su página
 -- oficial de Facebook, que el administrador abrió y confirmó (misma dirección; última publicación vista: 2026-12-06).
 -- También: nombre actual «Rotiseria SIN Gluten», teléfono de esa página y social_url.
@@ -97,4 +98,4 @@ select p.name, p.status, p.safety_level, p.address, p.phone, p.social_url, p.val
        (select evidence from b) || ' -> ' || (select count(*) from public.place_evidence) as evidencias
   from public.places p join u on u.id = p.id;
 
-rollback;
+commit;
