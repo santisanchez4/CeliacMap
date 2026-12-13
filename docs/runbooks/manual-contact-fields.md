@@ -10,6 +10,8 @@ Trade-off: registro versionado pequeño, sin migración ni nueva columna públic
 
 Rating, cantidad de reseñas, nombre, dirección, categoría y tratamiento de cierres mantienen su lógica actual. `social_url` mantiene su política de solo rellenar si está vacío. Una protección de contacto no certifica la licencia de los datos.
 
+**Pendiente antes de reactivar Google (T8a, sin implementar):** este registro no protege el nombre ni la dirección, y el Updater los reescribe con los de Google. Un nombre corregido a mano, como el de Rotiseria SIN Gluten (2026-12-12), se perdería. Hoy no pasa porque `GOOGLE_PAUSED = True`. Detalle en [PLAN-datos-propios](../plans/PLAN-datos-propios.md), T8a: bloquea poner `GOOGLE_PAUSED` en `False`.
+
 ## Restauración de Rikuras Malvín — aplicada el 03-10-2026
 
 [SQL](../../db/fixes/2026-10-02-rikuras-malvin-website.sql), con final `ROLLBACK` (el archivo versionado es siempre un ensayo). Verifica UUID, Place ID, estado aprobado y URL anterior; exige exactamente una fila y comprueba que solo cambien `website`/`updated_at`.
