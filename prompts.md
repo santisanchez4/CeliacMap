@@ -2867,4 +2867,6 @@ avisar antes de mergear.
 **Resultado.** Rama `feat/suggestions-own-location`: `promote_suggestion_own_location` (Nominatim, nivel puerta, dedup por
 nombre + 150 m, procedencia `osm`, candidato `address_only`; RUBRIC sin cambios). Formularios sin fallas (grants y RLS de
 producción, archivos publicados = `main`, CORS, clic real con `fetch` interceptado). Detalle en `docs/DECISIONS.md`
-(«Revisión antes del anuncio de venta», 2026-12-18) y borrador en `docs/venta/borrador-anuncio.md`.
+(«Revisión antes del anuncio de venta», 2026-12-18). El borrador del anuncio se guardó primero en `docs/venta/` y se sacó
+del repo el mismo día por pedido del responsable (el repo es público): vive solo en la carpeta local `Claude outputs/`,
+ignorada por git.

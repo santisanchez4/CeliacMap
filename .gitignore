@@ -41,6 +41,8 @@ venv/
 
 # Generated / scratch outputs
 outputs/
+# Local working files for the owner (sale drafts, review lists): never published, the repo is public
+Claude outputs/
 
 # Evidence-finder proposal reports: third-party text and place ids, stale quickly (docs/runbooks/evidence-finder.md)
 db/checks/evidence-proposals/
