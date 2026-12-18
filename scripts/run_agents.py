@@ -27,6 +27,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from agents.clients.geocoder import recurring_client
 from agents.clients.google_places import GooglePlacesClient
 from agents.clients.llm import LLMClient
 from agents.clients.resend_client import ResendClient
@@ -124,6 +125,9 @@ class DryRunSupabase:
 
     def fetch_new_suggestions(self, limit: int = 50) -> list[dict]:
         return self._inner.fetch_new_suggestions(limit=limit)
+
+    def fetch_places_near(self, lat: float, lng: float, radius_deg: float = 0.003) -> list[dict]:
+        return self._inner.fetch_places_near(lat, lng, radius_deg=radius_deg)
 
     def fetch_needs_review_for_outreach(self, limit: int = 100) -> list[dict]:
         return self._inner.fetch_needs_review_for_outreach(limit=limit)
@@ -432,7 +436,14 @@ def run_pipeline(
         max(0, budget.remaining - VALIDATOR_RESERVE),
     )
     if GOOGLE_PAUSED:
-        summaries["suggestion"] = dict(paused)
+        # Without Google the suggestions are placed on OpenStreetMap (Nominatim, 15 s apart, capped). Nominatim is not
+        # a paid call, so it does not consume the combined budget.
+        own_cap = min(settings.max_suggestions_per_run, SUGGEST_MAX)
+        if own_cap > 0:
+            suggestion = SuggestionAgent(db, max_per_run=own_cap, geocoder=recurring_client(max_calls=own_cap))
+            summaries["suggestion"] = suggestion.run()
+        else:
+            summaries["suggestion"] = {"skipped": "max_suggestions_per_run is 0"}
     elif sug_cap > 0:
         suggestion = SuggestionAgent(db, places, max_per_run=sug_cap)
         summaries["suggestion"] = suggestion.run()

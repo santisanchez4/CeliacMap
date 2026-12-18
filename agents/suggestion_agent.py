@@ -23,15 +23,31 @@ The geocode→dedup→insert core lives in :func:`promote_suggestion`, shared ve
 with ``mcp_server/server.py::suggest_place`` so the on-demand MCP tool and the daily
 batch never diverge (the same pattern the MCP ``validate_place`` tool uses to reuse
 the canonical Validator ``RUBRIC``).
+
+While Google is paused (``config/google_pause.py``) the promoter places each suggestion
+without Google: :func:`promote_suggestion_own_location` geocodes the street address the
+person wrote with Nominatim / OpenStreetMap (one request, 15 s apart, hard cap), takes it
+only at house-number level, dedups by name + distance and records the location's
+provenance (``osm``). Anything less precise waits for the admin as ``needs_location``.
 """
 
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timezone
 from typing import Any, Optional
 
 from agents.base import BaseAgent
-from agents.clients.google_places import GooglePlacesClient
+from agents.clients.geocoder import (
+    CallBudgetExhausted,
+    NominatimClient,
+    NominatimUnavailable,
+    decide_location,
+    haversine_m,
+    own_location_patch,
+    recurring_client,
+)
+from agents.clients.google_places import GooglePlacesClient, names_match
 from agents.clients.supabase_client import SupabaseClient
 
 logger = logging.getLogger("celiacmap.agent")
@@ -40,6 +56,8 @@ ALLOWED_CATEGORIES = {"restaurant", "cafe", "shop"}
 # Provisional defaults; the Validator assigns the real category / safety level.
 DEFAULT_CATEGORY = "restaurant"
 DEFAULT_SAFETY_LEVEL = "options_available"  # conservative floor when evidence is thin
+# Dedup without a Google id: an existing place (any source, any status) whose name matches and lies this close.
+DUPLICATE_RADIUS_M = 150.0
 
 
 def promote_suggestion(
@@ -126,18 +144,116 @@ def promote_suggestion(
     }
 
 
+def find_nearby_duplicate(db: SupabaseClient, name: str, lat: float, lng: float) -> dict | None:
+    """An existing place (any source, any status) with a matching name within ``DUPLICATE_RADIUS_M``, or None."""
+    for row in db.fetch_places_near(lat, lng):
+        try:
+            distance = haversine_m((lat, lng), (float(row["lat"]), float(row["lng"])))
+        except (KeyError, TypeError, ValueError):
+            continue
+        if distance <= DUPLICATE_RADIUS_M and row.get("name") and names_match(name, row["name"]):
+            return row
+    return None
+
+
+def promote_suggestion_own_location(
+    db: SupabaseClient,
+    geocoder: NominatimClient,
+    *,
+    name: str,
+    city: str,
+    country: str,
+    address: Optional[str] = None,
+    category: Optional[str] = None,
+    evidence_url: Optional[str] = None,
+    notes: Optional[str] = None,
+    now: Optional[datetime] = None,
+) -> dict[str, Any]:
+    """Place a suggestion with the street address the person wrote, geocoded on OpenStreetMap, without Google.
+
+    One Nominatim request (structured street + city + country). The result is taken only at house-number level
+    (``decide_location`` with no reference point); a street, an area or no result leaves the suggestion for the admin.
+    The name stays the person's; the address, point, city, country and region come from the OSM result's own address.
+    There is no Google listing behind the candidate, so it goes to the Validator as ``address_only`` (the RUBRIC's
+    ``ubicacion_geocode`` caution applies unchanged).
+
+    Returns ``{"outcome": "promoted" | "duplicate" | "unresolved" | "insert_failed", "place_id", "external_id": None,
+    "name", "reason"}``. Nominatim errors propagate: the caller decides whether to stop the run.
+    """
+    base = {"place_id": None, "external_id": None, "name": name}
+    match = geocoder.geocode_address(address, city, country)
+    decision = decide_location(None, match, None)
+    if not decision.automatic or decision.match is None:
+        return {**base, "outcome": "unresolved", "reason": decision.reason}
+    patch = own_location_patch(decision.match)
+    if patch is None:
+        return {**base, "outcome": "unresolved", "reason": "fuera_de_uy_ar"}
+
+    duplicate = find_nearby_duplicate(db, name, patch["lat"], patch["lng"])
+    if duplicate:
+        return {**base, "outcome": "duplicate", "reason": "nombre_y_distancia", "duplicate_of": duplicate.get("id")}
+
+    candidate = {
+        **patch,
+        "name": name,
+        "external_id": None,
+        "source": "user",
+        "category": category if category in ALLOWED_CATEGORIES else DEFAULT_CATEGORY,
+        "safety_level": DEFAULT_SAFETY_LEVEL,
+        "social_url": evidence_url,
+        "geocode_method": "address_only",
+    }
+    inserted = db.insert_place_candidate(candidate)
+    if not inserted:
+        return {**base, "outcome": "insert_failed", "reason": "sin_fila"}
+
+    place_id = inserted.get("id")
+    captured_at = (now or datetime.now(timezone.utc)).isoformat()
+    try:
+        db.record_field_source(
+            place_id, "ubicacion", "osm", captured_at=captured_at, url=decision.match.osm_url,
+            note="Dirección de la sugerencia geocodificada en OpenStreetMap (Nominatim, nivel puerta).",
+        )
+    except Exception:  # noqa: BLE001 - the place exists; a missing provenance row only leaves location_source NULL
+        logger.exception("recording the location source failed for %s", place_id)
+    try:
+        db.add_place_evidence(place_id, "user", notes, evidence_url)
+    except Exception:  # noqa: BLE001 - evidence is best-effort
+        logger.exception("storing suggestion evidence failed for %s", place_id)
+    return {**base, "outcome": "promoted", "place_id": place_id, "reason": decision.reason}
+
+
 class SuggestionAgent(BaseAgent):
     name = "suggestion"
 
     def __init__(
         self,
         db: SupabaseClient,
-        places: GooglePlacesClient,
+        places: GooglePlacesClient | None = None,
         max_per_run: int = 50,
+        *,
+        geocoder: NominatimClient | None = None,
     ):
         super().__init__(db)
+        if (places is None) == (geocoder is None):
+            raise ValueError("SuggestionAgent needs exactly one of places (Google) or geocoder (own location)")
         self.places = places
+        self.geocoder = geocoder
         self.max_per_run = max_per_run
+
+    def _promote(self, s: dict) -> dict[str, Any]:
+        fields = dict(
+            name=s["name"],
+            city=s["city"],
+            country=s["country"],
+            address=s.get("address"),
+            category=s.get("category"),
+            evidence_url=s.get("evidence_url"),
+            notes=s.get("notes"),
+        )
+        if self.geocoder is not None:
+            return promote_suggestion_own_location(self.db, self.geocoder, **fields)
+        return promote_suggestion(self.db, self.places, **fields)
 
     def run(self) -> dict:
         if self.max_per_run <= 0:
@@ -151,17 +267,18 @@ class SuggestionAgent(BaseAgent):
         for s in suggestions:
             seen += 1
             try:
-                result = promote_suggestion(
-                    self.db,
-                    self.places,
-                    name=s["name"],
-                    city=s["city"],
-                    country=s["country"],
-                    address=s.get("address"),
-                    category=s.get("category"),
-                    evidence_url=s.get("evidence_url"),
-                    notes=s.get("notes"),
+                result = self._promote(s)
+            except (NominatimUnavailable, CallBudgetExhausted) as exc:
+                # Nominatim asked us to stop, or the run's cap is spent: the rest stay 'new' for the next run.
+                seen -= 1
+                self.log(
+                    "suggestion_geocoder_stopped",
+                    {"id": s.get("id"), "error": str(exc)},
+                    status="error" if isinstance(exc, NominatimUnavailable) else "success",
                 )
+                if isinstance(exc, NominatimUnavailable):
+                    errors += 1
+                break
             except Exception as exc:  # noqa: BLE001 - one bad lead must not abort the run
                 errors += 1
                 logger.exception("promote failed for suggestion %s", s.get("id"))
@@ -189,7 +306,8 @@ class SuggestionAgent(BaseAgent):
                 self.db.update_suggestion_status(s["id"], "duplicate")
                 self.log(
                     "suggestion_duplicate",
-                    {"name": result["name"], "external_id": result["external_id"]},
+                    {"name": result["name"], "external_id": result["external_id"],
+                     "duplicate_of": result.get("duplicate_of")},
                     status="success",
                 )
             elif outcome == "unresolved":
@@ -200,7 +318,8 @@ class SuggestionAgent(BaseAgent):
                 self.db.update_suggestion_status(s["id"], "needs_location")
                 self.log(
                     "suggestion_needs_location",
-                    {"id": s.get("id"), "name": result["name"], "address": s.get("address")},
+                    {"id": s.get("id"), "name": result["name"], "address": s.get("address"),
+                     "reason": result.get("reason")},
                     status="success",
                 )
             else:  # insert_failed — the upsert returned no row (an ignored
@@ -237,24 +356,26 @@ def main() -> int:
     from config.settings import get_settings
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    if GOOGLE_PAUSED:
-        # The promoter places each suggestion with Google Find Place: paused (config/google_pause.py). Suggestions stay
-        # in their table, unprocessed, until the pause is lifted.
-        print("Suggestion promoter skipped:", GOOGLE_PAUSE_REASON)
-        return 0
-
     settings = get_settings()
-    settings.require(
-        "supabase_url",
-        "supabase_service_role_key",
-        "google_maps_api_key",
-    )
-
-    db = SupabaseClient(settings.supabase_url, settings.supabase_service_role_key)
-    places = GooglePlacesClient(settings.google_maps_api_key)
-    agent = SuggestionAgent(
-        db, places, max_per_run=settings.max_suggestions_per_run
-    )
+    if GOOGLE_PAUSED:
+        # Google Find Place is paused (config/google_pause.py): place each suggestion on OpenStreetMap instead, one
+        # Nominatim request per suggestion at the recurring-job pace (15 s) with a hard cap. No Google client is built.
+        print("Google paused:", GOOGLE_PAUSE_REASON, "- suggestions are placed with OpenStreetMap")
+        settings.require("supabase_url", "supabase_service_role_key")
+        db = SupabaseClient(settings.supabase_url, settings.supabase_service_role_key)
+        geocoder = recurring_client(max_calls=max(0, settings.max_suggestions_per_run))
+        agent = SuggestionAgent(db, max_per_run=settings.max_suggestions_per_run, geocoder=geocoder)
+    else:
+        settings.require(
+            "supabase_url",
+            "supabase_service_role_key",
+            "google_maps_api_key",
+        )
+        db = SupabaseClient(settings.supabase_url, settings.supabase_service_role_key)
+        places = GooglePlacesClient(settings.google_maps_api_key)
+        agent = SuggestionAgent(
+            db, places, max_per_run=settings.max_suggestions_per_run
+        )
 
     summary = agent.run()
     print("Suggestion run complete:", summary)

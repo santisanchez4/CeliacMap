@@ -142,6 +142,20 @@ class SupabaseClient:
         )
         return bool(res.data)
 
+    def fetch_places_near(self, lat: float, lng: float, radius_deg: float = 0.003) -> list[dict]:
+        """Places of any source and status inside a ± ``radius_deg`` box around a point (dedup without a Google id)."""
+        res = (
+            self._db.table("places")
+            .select("id,name,lat,lng,status")
+            .gte("lat", lat - radius_deg)
+            .lte("lat", lat + radius_deg)
+            .gte("lng", lng - radius_deg)
+            .lte("lng", lng + radius_deg)
+            .limit(200)
+            .execute()
+        )
+        return res.data or []
+
     def fetch_places_by_status(self, status: str, limit: int = 100) -> list[dict]:
         res = (
             self._db.table("places")
