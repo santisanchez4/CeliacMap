@@ -2830,3 +2830,41 @@ Pidió aplicar A0 y avisar qué hace falta para A1.
 - L7: se leyeron la guía de la OSMF y la ODbL. Entra en el puerto seguro con tres condiciones y no bloquea A7.
 - Contraste mínimo del ámbar: 3,16:1.
 - Detalle en `docs/DECISIONS.md`.
+
+## 55. Revisión antes del anuncio de venta: pausa de Google, `mapa.celiacmap.org` y Supermercado Don José (2026-12-18)
+
+**Pedido del responsable** (resumen; sesión de revisión antes de publicar el anuncio de venta en PreRevMarket). Primero
+investigar y mostrar un plan por tema; nada de código, datos de producción ni Cloudflare hasta aprobar cada tema. Los 4 bugs
+de `celiacmap-qa` (BUGS.md, 14/12) no se tocan.
+1. **Pausa de Google:** resumir las opciones abiertas de `EVAL-descubrimiento-y-mapa-app.md` y de la entrada de la pausa;
+   medir las sugerencias sin procesar y la última corrida que sumó lugares; proponer 2–3 caminos sin Google Maps Platform
+   (costo, esfuerzo, riesgo legal); redactar un párrafo honesto para el anuncio. No cambiar `GOOGLE_PAUSED`.
+2. **`mapa.celiacmap.org` con 404:** buscar en todo el repo para qué se creó y si algo lo usa; si no, pasos para limpiarlo a
+   mano en Cloudflare (comandos de CLI sin ejecutar).
+3. **Supermercado Don José (Fray Bentos):** confirmar con Map scope y `skills/validator-rubric/SKILL.md` si queda afuera, qué
+   haría el pipeline, qué evidencia haría falta para reconsiderarlo y si está en `suggestions`. No cambiar la regla.
+Al final, documentar solo lo aprobado y registrar el prompt aquí.
+
+**Resultado (solo lecturas).** 0 sugerencias esperando (3 en toda la historia); última corrida con altas el 2026-11-01;
+Search ya rendía 3–4 aprobados por mes. Tres caminos: A (sugerencias + Nominatim), B / B' (Tavily, con o sin redes) y C (OSM
+`diet:gluten_free`, riesgo alto por licencias §3.1). `mapa.celiacmap.org` **sí se usa**: es el host de los mosaicos de la app,
+y el 404 es solo la raíz. Don José queda excluido por `agents/map_scope.py` y no estaba en `suggestions`.
+
+## 56. Aprobación: sugerencias con OpenStreetMap, conteo de `diet:gluten_free`, cola de `needs_review` y formularios (2026-12-18)
+
+**Pedido del responsable** (resumen):
+1. Camino A en una rama nueva desde `main`, con tests y PR; sin tocar `GOOGLE_PAUSED` ni el Updater. Medir C solo como conteo
+   local. Revisar el borrador L1b (lo envía él). B' por ahora no. Lista de los 55 `needs_review` de la corrida del 1/11
+   (nombre, ciudad, motivo del Validator, evidencia principal), ordenada de más a menos probable, sin cambiar estados.
+   Guardar el párrafo del anuncio en `docs/` como borrador de venta.
+2. `mapa.celiacmap.org` queda: registrar que el 404 de la raíz es esperado y que el bucket y el subdominio se transfieren en
+   una venta. No borrar `uy-20261128.pmtiles`.
+3. Anotar Don José como ejemplo de la regla de alcance; revisar sin insertar en producción que los formularios de la web y
+   de la app guarden bien.
+Extra: corregir en `CLAUDE.md` la ruta del SKILL.md. Todo en una rama, commits claros, este prompt y el anterior aquí, y
+avisar antes de mergear.
+
+**Resultado.** Rama `feat/suggestions-own-location`: `promote_suggestion_own_location` (Nominatim, nivel puerta, dedup por
+nombre + 150 m, procedencia `osm`, candidato `address_only`; RUBRIC sin cambios). Formularios sin fallas (grants y RLS de
+producción, archivos publicados = `main`, CORS, clic real con `fetch` interceptado). Detalle en `docs/DECISIONS.md`
+(«Revisión antes del anuncio de venta», 2026-12-18) y borrador en `docs/venta/borrador-anuncio.md`.

@@ -6660,6 +6660,63 @@ autorización, por SQL y por encabezado, lote con un solo id, voto anónimo, dob
 **Cómo se aplica.** `db/migrations/2026-12-12-protect-admin-100.sql`: staging, después producción, cada una con el «dale». El
 código funciona con o sin el trigger, así que el orden respecto del merge no importa.
 
+### Revisión antes del anuncio de venta: sugerencias sin Google, `mapa.celiacmap.org`, Supermercado Don José (2026-12-18)
+
+**Contexto.** Revisión de tres temas antes de publicar el anuncio de venta. Todo se midió solo leyendo (`SELECT` en
+producción, pedidos HTTP de lectura); el responsable aprobó cada tema por separado.
+
+**1. Impacto de la pausa de Google (medido el 2026-12-18).**
+- `suggestions`: 3 filas en toda la historia y **ninguna esperando** (`new`). 2 `promoted` (junio y septiembre) y 1 `rejected`
+  del 2026-12-09, una entrada de prueba sin datos reales.
+- Última corrida que sumó lugares: la mensual del **2026-11-01** (109 de Search + 4 de Social; hoy 3 aprobados, 55
+  `needs_review`, 55 descartados). Desde la pausa solo hubo altas manuales (10; la última, el 2026-12-13).
+- Rendimiento de Search en aprobados por mes: agosto 43 · septiembre 7 · octubre 4 · noviembre 3. En las ciudades de
+  `targets.yaml` ya estaba saturado: la pausa cuesta unos 3–4 aprobados automáticos y 40–55 pistas por mes.
+- Aprobados: 391 (333 `google_places`, 28 `social`, 28 `manual`, 2 `user`); 14 con `location_source = 'osm'`.
+
+**2. Camino A aprobado: las sugerencias se ubican con OpenStreetMap mientras dure la pausa.**
+- `promote_suggestion_own_location` (`agents/suggestion_agent.py`): un pedido a Nominatim por sugerencia (calle + ciudad +
+  país, 15 s entre pedidos, tope = `MAX_SUGGESTIONS_PER_RUN`). Se acepta solo a nivel de número de puerta
+  (`decide_location` sin punto de referencia); calle, zona, nada o fuera de UY/AR → `needs_location` para el admin.
+- El nombre es el de la persona; dirección, punto, ciudad, país y región salen de la dirección del resultado de OSM.
+  `external_id` queda NULL y la ubicación se registra como `osm` en `place_field_sources`.
+- Dedup sin id de Google: un lugar existente (cualquier origen y estado) con nombre que coincide (`names_match`) a ≤ 150 m
+  → `duplicate`.
+- El candidato llega al Validator como `address_only`: el párrafo `ubicacion_geocode` del RUBRIC aplica igual. **El RUBRIC no
+  cambia.** Lo esperable es `needs_review` y revisión del admin.
+- Corre en `suggestions-weekly.yml` y en el pipeline mensual; Nominatim no consume el presupuesto pago. 429 / 503 o el tope
+  cortan la corrida y el resto queda `new`.
+- **No cambian:** `GOOGLE_PAUSED = True` (solo se actualizó el docstring de `config/google_pause.py`), el Updater y T8a
+  (sigue bloqueante para quitar la pausa). La herramienta MCP `suggest_place` sigue usando Google y está fuera del
+  interruptor, como `review_queue`: no se usa durante la pausa.
+- B' (Tavily solo en la web abierta) queda para más adelante. La consulta L1b la envía el responsable.
+
+**3. Medición C: OSM `diet:gluten_free`, solo conteo local.** Extractos de Geofabrik del 2026-12-18 (ODbL), contados con
+pyosmium en la PC del responsable; no se guardó ni importó ningún objeto. Resultado: **Uruguay 8** objetos (todos `yes`: 3 restaurantes, 2 de comida rápida, 2 cafés, 1 supermercado) y **Argentina 107** (97 `yes`, 4 `only`, 1 `limited`, 5 `no`; sobre todo restaurantes, dietéticas, supermercados, cafés y panaderías). Con valor positivo son 110 en los dos países, contra 391 aprobados en el mapa: aun sin el problema de licencia, la etiqueta es escasa y declarativa (`yes` no distingue opciones de cocina exclusiva). Por licencias §3.1, tomar
+esa etiqueta o barrer un tipo de objeto saca la colección del puerto seguro: sigue siendo solo una medición.
+
+**4. `mapa.celiacmap.org` se queda como está.** Es el host de los mosaicos de la app (ADR-013 D3,
+`js/app-map-style.js` → `uy-ar-20261128.pmtiles`, 2,32 GB, desde la 1.0.0). El 404 en la raíz `/` es lo esperado en un bucket
+R2 sin `index`; los `.pmtiles` responden 200 / 206 con rangos. **El bucket `celiacmap-mapa` y el subdominio son parte de lo
+que se transfiere en una venta, y no se borran.** `uy-20261128.pmtiles` (201 MB, solo los APK de demo del 3 al 7 de
+diciembre) tampoco se borra por ahora.
+
+**5. Supermercado Don José (Fray Bentos), ejemplo de la regla de alcance.** Un tester lo sugirió «con opciones sin gluten».
+`out_of_scope_reason("Supermercado Don José")` lo excluye: empieza con «supermercado» y no tiene palabra de rubro especializado
+(regla del 2026-10-14). Search / Social no crean el candidato; por una sugerencia entraría `pending` y el Validator lo
+descartaría como `not_applicable`, sin llamar al modelo. No se carga. Para reconsiderarlo haría falta evidencia propia (sitio o
+cuenta oficial, o visita del admin) de un sector sin gluten dedicado, no una góndola; aun así sería una excepción explícita a
+la regla, que decide el responsable. La sugerencia no estaba en `suggestions`: llegó por otro canal.
+
+**6. Formularios de sugerencias (web y app) sin fallas.**
+- Producción (lectura): la política `public can submit suggestions` y los grants de INSERT por columna de anon cubren el
+  payload que manda `js/suggest.js` (`origin = 'community'`, `status` por defecto `new`, dirección de 2 a 200 caracteres).
+- `js/suggest.js`, `js/kitchen.js` y `js/config.js` publicados son iguales a `main`; el preflight CORS acepta
+  `https://celiacmap.org` y `https://localhost` (la app).
+- En Chrome, sobre el sitio servido en local y con `fetch` interceptado (nada salió a producción), un clic real en «Enviar
+  sugerencia» en `index.html` y en la pestaña Sugerir de `app.html` arma el `POST` correcto y muestra el mensaje de éxito.
+- Las suites del frontend (Deno, 365) pasan.
+
 ## Key risks to keep in mind — detalle completo (movido de CLAUDE.md)
 
 > The eight bullets of the original "Key risks to keep in mind" section, verbatim, one per heading.
@@ -7313,7 +7370,7 @@ every link, and its one-line-per-phase list of the finished phases. CLAUDE.md ke
 - **Privacy and legal texts (2026-09-29 → 10-06)** — `places` read by column grant, `owner_celiac` out (columns dropped 2026-10-14), retention windows, deletion requests, policy + terms v1.1 (edit the `.md` first). [grant](#places-public-read-by-column-grant--privacy-phase-1-2026-09-29) · [phase 1](#privacy-phase-1--owner_celiac-out-retention-ip-hmac-deletion-requests-2026-09-29) · [phase 2](#privacy-phase-2--retention-windows-and-providers-2026-09-30) · [v1.0](#privacy-policy-and-terms-of-use-published-v10-2026-10-05) · [v1.1](#legal-texts-v11--minors-clause-2026-10-06) · [Google reviews ToS](#google-places-reviews--tos-driven-access-restriction--30-day-expiration-2026-09-05)
 - **Partner program «CeliacMap Aliado» (2026-10-14)** — paid monthly sponsorship via Mercado Pago, built in staging first; map stays neutral (Option A), review before charging, visible only if paid + admin-approved; phase 0 = docs only, legal v1.2 drafts in separate files. [phase 0](#partner-program-celiacmap-aliado--phase-0-documents-2026-10-14) · [phase 1 staging](#partner-program--phase-1-staging-project-and-its-database-2026-10-15) · [frontend](#partner-program--phase-1-frontend-behind-the-switch-2026-10-17) · [ADR-011](architecture/ADR-011-partner-program-payments.md) · [plan](plans/PLAN-partner-program.md)
 - **Own data and store app — tasks A2–A5 (2026-12-03)** — [A2 map-core](#a2-lo-común-del-mapa-sale-a-jsmap-corejs-2026-12-03) · [A3 app.html](#a3-apphtml-el-esqueleto-de-la-app-2026-12-03) · [A4 pines](#a4-pines-grupos-y-leyenda-en-el-mapa-de-la-app-2026-12-03) · [A5 ficha](#a5-ficha-en-hoja-inferior-n-lugares-en-este-punto-y-pestaña-lista-2026-12-03)
-- **Own data (ADR-012) and store app (ADR-013) (2026-11-29 → 12-09)** — ADR-012: Google only for discovery, only `external_id` kept; ADR-013: Capacitor + `app.html` + MapLibre/PMTiles on R2, 2D, pins by shape, blue dot only with the map visible (D1–D8); since 2026-12-04 UY + AR; D9 (12-07): publish with Uruguay migrated, AR contact hidden in the app. [propuesta](#datos-propios-y-app-en-tiendas-propuestos-2026-11-29) · [plan ADR-012](#plan-de-datos-propios-adr-012-aprobado-2026-11-29) · [fase 1 + licencias](#fase-1-medida-y-licencias-de-geocodificación-2026-11-29) · [§3.2.3: T5 en pausa](#google-en-un-directorio-323-diii-t5-en-pausa-y-evaluación-de-alternativas-2026-11-29) · [Google en pausa](#pausa-temporal-de-los-pasos-que-usan-google-2026-11-29) · [prueba MapLibre](#prueba-de-maplibre--pmtiles-sin-teléfono-físico-2026-11-29) · [plan app](plans/PLAN-app-tiendas.md) · [ADR-013 aceptado](#adr-013-aceptado-app-con-maplibre--pmtiles-decisiones-d1d8-2026-12-03) · [UY + AR](#la-app-muestra-uruguay-y-argentina-mosaicos-uy--ar-z15-y-publicación-abierta-d9-2026-12-04) · [D9](#d9-la-app-se-publica-con-uruguay-migrado-y-sin-el-contacto-de-argentina-2026-12-07) · [A6 ubicación](#a6-la-ubicación-en-la-app-punto-azul-con-el-mapa-visible-distancias-y-lista-ordenada-2026-12-07) · [A7 copia](#a7-copia-de-los-lugares-de-uruguay-en-la-app-indexeddb-30-días-y-argentina-solo-en-línea-2026-12-07) · [A8 Sugerir y Más](#a8-pestañas-sugerir-y-más-en-la-app-y-atribución-fija-del-mapa-2026-12-07) · [A9 textos legales](#a9-política-y-términos-v12-para-la-app-ficha-de-google-play-y-sin-copias-de-seguridad-2026-12-07) · [A10 QA](#a10-qa-de-la-app-en-el-galaxy-a03-tres-errores-arreglados-2026-12-08) · [A11 Play](#a11-todo-listo-para-la-prueba-cerrada-de-google-play-y-producción-después-de-adr-012-uruguay-2026-12-08) · [1.0.1 sin landing ni chat](#app-101-nada-dentro-de-la-app-lleva-fuera-del-shell-sin-landing-ni-chat-y-privacidad--términos-vuelven-a-más-2026-12-09)
+- **Own data (ADR-012) and store app (ADR-013) (2026-11-29 → 12-09)** — ADR-012: Google only for discovery, only `external_id` kept; ADR-013: Capacitor + `app.html` + MapLibre/PMTiles on R2, 2D, pins by shape, blue dot only with the map visible (D1–D8); since 2026-12-04 UY + AR; D9 (12-07): publish with Uruguay migrated, AR contact hidden in the app. [propuesta](#datos-propios-y-app-en-tiendas-propuestos-2026-11-29) · [plan ADR-012](#plan-de-datos-propios-adr-012-aprobado-2026-11-29) · [fase 1 + licencias](#fase-1-medida-y-licencias-de-geocodificación-2026-11-29) · [§3.2.3: T5 en pausa](#google-en-un-directorio-323-diii-t5-en-pausa-y-evaluación-de-alternativas-2026-11-29) · [Google en pausa](#pausa-temporal-de-los-pasos-que-usan-google-2026-11-29) · [prueba MapLibre](#prueba-de-maplibre--pmtiles-sin-teléfono-físico-2026-11-29) · [plan app](plans/PLAN-app-tiendas.md) · [ADR-013 aceptado](#adr-013-aceptado-app-con-maplibre--pmtiles-decisiones-d1d8-2026-12-03) · [UY + AR](#la-app-muestra-uruguay-y-argentina-mosaicos-uy--ar-z15-y-publicación-abierta-d9-2026-12-04) · [D9](#d9-la-app-se-publica-con-uruguay-migrado-y-sin-el-contacto-de-argentina-2026-12-07) · [A6 ubicación](#a6-la-ubicación-en-la-app-punto-azul-con-el-mapa-visible-distancias-y-lista-ordenada-2026-12-07) · [A7 copia](#a7-copia-de-los-lugares-de-uruguay-en-la-app-indexeddb-30-días-y-argentina-solo-en-línea-2026-12-07) · [A8 Sugerir y Más](#a8-pestañas-sugerir-y-más-en-la-app-y-atribución-fija-del-mapa-2026-12-07) · [A9 textos legales](#a9-política-y-términos-v12-para-la-app-ficha-de-google-play-y-sin-copias-de-seguridad-2026-12-07) · [A10 QA](#a10-qa-de-la-app-en-el-galaxy-a03-tres-errores-arreglados-2026-12-08) · [A11 Play](#a11-todo-listo-para-la-prueba-cerrada-de-google-play-y-producción-después-de-adr-012-uruguay-2026-12-08) · [1.0.1 sin landing ni chat](#app-101-nada-dentro-de-la-app-lleva-fuera-del-shell-sin-landing-ni-chat-y-privacidad--términos-vuelven-a-más-2026-12-09) · [revisión pre-venta: sugerencias con OSM, `mapa.celiacmap.org`, Don José](#revisión-antes-del-anuncio-de-venta-sugerencias-sin-google-mapaceliacmaporg-supermercado-don-josé-2026-12-18)
 - **Validator, evidence and overrides (2026-11-18 → 12-12)** — «sin gluten» = «sin TACC», the 100% only by a person, unsupported 100% labels lowered, Ramona. [sin gluten = sin TACC](#validator-sin-gluten-y-sin-tacc-pesan-igual--rubric-a3-una-sola-palabra-para-el-modelo-y-veredicto-estructurado-2026-11-18) · [100% solo por una persona](#el-100-lo-asigna-solo-una-persona-y-el-chequeo-de-exclusividad-ignora-frases-negadas-2026-11-20) · [100% sin respaldo baja, metodología v2](#el-100-sin-respaldo-propio-baja-acelu-sale-del-mapa-y-metodología-v2-2026-11-20) · [Ramona 100%](#ramona-montevideo-los-cuatro-locales-vuelven-a-espacio-100-sin-gluten-y-carrasco-entra-al-mapa-2026-12-08) · [nombre corregido + T8a](#ramona-carrasco-el-nombre-del-linktree-oficial-nombre-corregido-como-corrección-de-datos-y-el-updater-bloquea-reactivar-google-2026-12-08) · [nada automático baja un 100%](#nada-automático-baja-un-100-regla-en-el-validator-y-trigger-en-la-base-2026-12-12)
 
 ### Finished phases (✅)
