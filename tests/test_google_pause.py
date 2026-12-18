@@ -38,9 +38,19 @@ def pipeline(monkeypatch):
     monkeypatch.setattr(run_agents, "load_targets", lambda: {})
     monkeypatch.setattr(run_agents, "SupabaseClient", lambda *a, **kw: SimpleNamespace(insert_agent_log=lambda *a, **kw: None))
     monkeypatch.setattr(run_agents, "LLMClient", lambda *a, **kw: object())
-    for name in ("GooglePlacesClient", "SearchAgent", "SocialAgent", "WebAgent", "SuggestionAgent", "UpdaterAgent",
-                 "TavilySearchClient"):
+    for name in ("GooglePlacesClient", "SearchAgent", "SocialAgent", "WebAgent", "UpdaterAgent", "TavilySearchClient"):
         monkeypatch.setattr(run_agents, name, forbidden(name))
+    monkeypatch.setattr(run_agents, "recurring_client", lambda **kw: ("osm-geocoder", kw))
+
+    class OwnLocationSuggestions:
+        def __init__(self, db, places=None, max_per_run=50, *, geocoder=None):
+            assert places is None, "no Google client while paused"
+            assert geocoder == ("osm-geocoder", {"max_calls": max_per_run})
+            calls.append("suggestion")
+
+        def run(self):
+            return {"seen": 0, "promoted": 0, "geocodes": 0, "errors": 0}
+    monkeypatch.setattr(run_agents, "SuggestionAgent", OwnLocationSuggestions)
     monkeypatch.setattr(run_agents, "ValidatorAgent", recorder("validator", calls, {"pending_seen": 0}))
     monkeypatch.setattr(run_agents, "OutreachAgent", recorder("outreach", calls, {"drafted": 0, "sent": 0}))
     monkeypatch.setattr(run_agents, "ReviewHandler", recorder("review", calls, {}))
@@ -68,15 +78,34 @@ def test_the_switch_is_on_and_documented():
 def test_paused_pipeline_runs_no_google_step_and_keeps_the_rest(pipeline):
     settings, calls = pipeline
     overall = run_agents.run_pipeline(settings, dry_run=False, budget_total=200)
-    for step in ("search", "social", "web", "suggestion", "updater"):
+    for step in ("search", "social", "web", "updater"):
         assert overall[step] == {"skipped": google_pause.GOOGLE_PAUSE_REASON}, step
-    assert calls == ["validator", "outreach", "review", "review.sweep"]
+    # Suggestions keep flowing without Google: placed on OpenStreetMap, outside the paid budget.
+    assert overall["suggestion"]["seen"] == 0
+    assert calls == ["suggestion", "validator", "outreach", "review", "review.sweep"]
     assert overall["budget_remaining"] == 200
 
 
-def test_the_weekly_promoter_exits_without_touching_google_or_the_database(monkeypatch, capsys):
+def test_the_weekly_promoter_places_suggestions_without_google(monkeypatch, capsys):
+    import config.settings as settings_module
+
+    built = []
     monkeypatch.setattr(google_pause, "GOOGLE_PAUSED", True)
-    monkeypatch.setattr(suggestion_agent, "SupabaseClient", forbidden("SupabaseClient"))
     monkeypatch.setattr(suggestion_agent, "GooglePlacesClient", forbidden("GooglePlacesClient"))
+    monkeypatch.setattr(suggestion_agent, "SupabaseClient", lambda *a: built.append("db") or "db")
+    monkeypatch.setattr(suggestion_agent, "recurring_client", lambda **kw: built.append(("osm", kw)) or "osm")
+    fake_settings = SimpleNamespace(
+        supabase_url="u", supabase_service_role_key="k", max_suggestions_per_run=20, require=lambda *names: None,
+    )
+    monkeypatch.setattr(settings_module, "get_settings", lambda: fake_settings)
+
+    class Agent:
+        def __init__(self, db, places=None, max_per_run=50, *, geocoder=None):
+            assert places is None and geocoder == "osm" and max_per_run == 20
+
+        def run(self):
+            return {"errors": 0}
+    monkeypatch.setattr(suggestion_agent, "SuggestionAgent", Agent)
     assert suggestion_agent.main() == 0
-    assert "skipped" in capsys.readouterr().out
+    assert built == ["db", ("osm", {"max_calls": 20})]
+    assert "OpenStreetMap" in capsys.readouterr().out

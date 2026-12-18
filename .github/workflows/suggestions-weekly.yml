@@ -7,8 +7,9 @@
 #   2. Validator: judges the pending queue (new suggestions included).
 # Nothing is published without the Validator; a place with no Google listing normally ends
 # in needs_review and the admin approves it (scripts/review_queue.py).
-# TEMPORARY PAUSE (2026-11-29, config/google_pause.py): step 1 uses Google Find Place, so it exits without doing
-# anything and the suggestions stay in their table; step 2 (Validator) still runs.
+# TEMPORARY PAUSE (2026-11-29, config/google_pause.py): Google Find Place is off. Since 2026-12-18 step 1 places each
+# suggestion on OpenStreetMap instead (Nominatim, one request every 15 s, capped at MAX_SUGGESTIONS_PER_RUN: 20
+# suggestions take about 5 minutes); step 2 (Validator) still runs.
 name: Suggestions - weekly run
 
 on:
